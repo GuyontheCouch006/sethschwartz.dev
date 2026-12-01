@@ -72,6 +72,8 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .station.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
 .station.mix{background:var(--blue);color:#fff}
 .station.train{background:var(--yellow)}
+.station.drill{background:#dcf5e8}
+.station.drill .blurb{color:var(--ink);margin-bottom:6px}
 .station.train .blurb{color:var(--ink);margin-bottom:0}
 .station.mix .blurb{color:#dbe7fb;margin-bottom:0}
 .tests{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start}
@@ -107,15 +109,30 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .opt.wrong{outline:6px solid var(--bad);outline-offset:0;opacity:.5}
 .opt.dim{opacity:.45}
 .opt.shake{animation:shake .35s}
+.opt{position:relative}
+.opts.locked .opt{pointer-events:none;background:#e4e9f4}
+.opts.locked .opt>*{visibility:hidden}
+.opt.xed{box-shadow:none;background:#eef1f6}
+.opt.xed>*{opacity:.35}
+.opt.xed::after{content:'';position:absolute;inset:6px;background:linear-gradient(to top right,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to top left,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px))}
+.steps3{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.steps3 i{font-style:normal;font-family:var(--display);font-weight:800;font-size:15px;padding:1px 12px;border-radius:999px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink-soft)}
+.steps3 i.on{background:var(--yellow);color:var(--ink)}
+.steps3 i.did{background:var(--ink);color:#fff}
+.lookbar{flex-basis:100%;height:12px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.lookbar i{display:block;height:100%;background:var(--blue);animation:look 3s linear forwards}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-weight:700;font-size:14px}
+@keyframes look{from{width:0}to{width:100%}}
 .fb{min-height:76px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
-.fb p{flex:1;min-width:200px}
+.fb p{flex:1;min-width:180px;max-height:8.6em;overflow:auto;align-self:stretch}
+.acts{display:flex;flex-direction:column;gap:8px;align-self:center}
 .fb b{font-family:var(--display);font-size:19px}
 .fb .good{color:var(--good)}.fb .bad{color:var(--bad)}
 @media (orientation:landscape) and (max-height:780px) and (min-width:700px){
-  .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:1180px;min-height:400px}
+  .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;max-width:1180px;min-height:400px;height:auto;min-height:100%}
   .top{grid-column:1/-1}
   .stem{grid-row:2/4}
-  .opts{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;max-width:430px}
+  .opts{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;max-width:390px}
   .fb{grid-column:2}
 }
 
@@ -755,7 +772,8 @@ const RANKS = [[0, 'Rookie'], [20, 'Pattern Spotter'], [50, 'Shape Detective'], 
 const MEDALS = [5, 15, 30], MEDAL_NAME = ['Bronze', 'Silver', 'Gold'];
 const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 4, sr: 3, sv: 3 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 14, sr: 13, sv: 13 }, name: 'Full practice test' } };
 const LET = 'ABCDE';
-const PACE = 37.5; // seconds per puzzle on the real test: 30 minutes for 48 puzzles
+const PACE = 37.5;
+const RUSH_MS = 6000; // a wrong answer given faster than this counts as rushed // seconds per puzzle on the real test: 30 minutes for 48 puzzles
 /* What each kind of wrong answer means: [name for grown-ups, advice for grown-ups, hint for the child] */
 const TAGS = {
   color: ['Color', 'Picks the right shape in the wrong color. Have them say the color out loud before choosing.', 'Look again at the colors.'],
@@ -778,7 +796,8 @@ const TAGS = {
 /* ---------- saved progress (kept on this tablet only) ---------- */
 const GRADE = 3; // NNAT Level D covers grades 3 and 4: same four kinds as grade 2, harder puzzles
 const fresh = () => ({ v: 1, grade: GRADE, stars: 0, streak: 0, best: 0, sound: true, rounds: 0, lvl: { pc: 2, ra: 2, sr: 2, sv: 2 }, up: { pc: 0, ra: 0, sr: 0, sv: 0 }, down: { pc: 0, ra: 0, sr: 0, sv: 0 },
-  by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [] });
+  by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [],
+  rush: { pc: 0, ra: 0, sr: 0, sv: 0 }, easy: { pc: 0, ra: 0, sr: 0, sv: 0 }, drill: { n: 0, clean: 0, xright: 0, best: 0 } });
 let S = fresh(), session = null, keyQs = [], timer = null, watching = null;
 function load() { try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { const old = o.grade !== GRADE; S = Object.assign(fresh(), o); if (old) { for (const t of TYPES) S.lvl[t] = Math.max(2, S.lvl[t] || 1); S.grade = GRADE; } } } } catch (e) { } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -826,8 +845,9 @@ function addStars(n) {
   const c = $('#starchip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   if (after > before) { toast('New rank: ' + RANKS[after][1] + '!'); confetti(); tone([523, 659, 784, 1047]); }
 }
-function record(type, ok, ms, tag) {
+function record(type, ok, ms, tag, q) {
   const b = S.by[type], m0 = medalsOf(type);
+  if (!ok && q) { if (q.level === 1) S.easy[type]++; if (ms > 0 && ms < RUSH_MS) S.rush[type]++; }
   b.n++; if (ok) b.ok++; b.ms += Math.max(0, Math.min(ms, 120000));
   if (tag) { S.tags[tag] = (S.tags[tag] || 0) + 1; S.tagT[type][tag] = (S.tagT[type][tag] || 0) + 1; }
   const m1 = medalsOf(type); if (m1 > m0) toast(MEDAL_NAME[m1 - 1] + ' medal in ' + TNAME[type] + '!');
@@ -863,7 +883,7 @@ const optInner = (q, i, small) => q.type === 'pc' ? `<canvas class="pc-opt" data
 
 /* ---------- home ---------- */
 function home() {
-  stopTimer(); session = null; keyQs = [];
+  stopTimer(); if (session && session.timer) clearTimeout(session.timer); session = null; keyQs = [];
   const r = rankOf(S.stars), next = RANKS[r + 1], lo = RANKS[r][0], pct = next ? Math.round(100 * (S.stars - lo) / (next[0] - lo)) : 100;
   const thumbs = {};
   const card = t => {
@@ -878,6 +898,7 @@ function home() {
     </div>
     <div class="cols">
       <div class="stations"><button class="station wide train" data-train="pc"><span><h3>Training</h3><p class="blurb">New here? Learn the steps for each kind of puzzle first.</p></span></button>
+        <button class="station wide drill" data-act="drill"><span><h3>Careful Drill</h3><p class="blurb">Look, cross out, check. Can you get 10 in a row with no mistakes?</p><span class="meta"><span>Best clean streak: ${S.drill.best}</span></span></span></button>
         ${TYPES.map(card).join('')}
         <button class="station wide mix" data-go="mix"><span><h3>Mixed Practice</h3><p class="blurb">All four kinds, one after another.</p></span></button></div>
       <aside class="tests">
@@ -927,20 +948,20 @@ function choose(i) {
     s.done = true; btns[i].classList.add('right'); btns.forEach((b, k) => { b.disabled = true; if (k !== i) b.classList.add('dim'); });
     const gain = first ? 2 : 1; s.stars += gain;
     if (first) {
-      record(t, true, ms); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
+      record(t, true, ms, null, q); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
       if (++S.up[t] >= 3 && S.lvl[t] < 3) { S.lvl[t]++; S.up[t] = 0; toast('Level ' + S.lvl[t] + ' puzzles unlocked!'); }
       else if (S.streak > 0 && S.streak % 5 === 0) toast(S.streak + ' in a row!');
     }
     addStars(gain); tone(first ? [660, 880] : [660]);
-    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
   } else {
     btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; s.tries++;
     const tag = q.tags[i];
-    if (first) { record(t, false, ms, tag); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
+    if (first) { record(t, false, ms, tag, q); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
     tone([200]);
     if (s.tries >= 2) {
       s.done = true; btns.forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('right'); });
-      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
       if (q.anim) watch(q);
     } else $('#fb').innerHTML = `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]} Try again.</p>`;
   }
@@ -960,6 +981,82 @@ function roundEnd() {
     <div class="panel"><p class="big">${ok} of ${s.total}</p><p class="lead">right on the first try. You earned ${s.stars} stars.</p></div>
     <div class="row"><button class="btn go" data-go="${s.type}">Another round of ${TNAME[s.type]}</button><button class="btn" data-view="home">Pick a new station</button></div></section>`;
   session = null; bar();
+}
+
+
+/* ---------- careful drill: look, cross out, check ---------- */
+function startDrill() { session = { mode: 'drill', streak: 0 }; drillQ(); }
+function drillQ() {
+  const s = session, r = Math.random(), t = r < .2 ? 'pc' : r < .5 ? 'ra' : r < .75 ? 'sr' : 'sv';
+  s.q = NN.gen(t, Math.random() < .6 ? 1 : 2); s.phase = 'look'; s.crossed = 0; s.sel = null; s.slip = false; s.t0 = Date.now();
+  const q = s.q;
+  view.innerHTML = `<section class="play">
+    <div class="top">
+      <button class="btn quiet" data-act="quit">Home</button>
+      <div class="where"><strong>Careful Drill</strong><span>${q.prompt}</span></div>
+      <div class="streak"><span>Clean streak</span><div class="dots" id="sdots"></div></div>
+    </div>
+    <div class="stem">${stemHTML(q)}</div>
+    <div class="opts locked" id="dopts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<button class="opt" data-dopt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`).join('')}</div>
+    <div class="fb" id="fb" aria-live="polite"></div></section>`;
+  paintQ(view, q); drillUI();
+  clearTimeout(s.timer); s.timer = setTimeout(() => { if (session === s && s.q === q && s.phase === 'look') { s.phase = 'cross'; drillUI(); } }, 3000);
+}
+function drillUI(msg) {
+  const s = session, o = $('#dopts'), fb = $('#fb'); if (!s || !o || !fb) return;
+  o.classList.toggle('locked', s.phase === 'look');
+  $('#sdots').innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < s.streak ? 'ok' : ''}"></i>`).join('');
+  $('#sdots').setAttribute('aria-label', `${s.streak} of 10`);
+  const step = s.phase === 'look' ? 0 : (s.phase === 'cross' && s.sel == null && s.crossed < 2) ? 1 : 2;
+  const chips = `<div class="steps3">${['Look', 'Cross out', 'Check'].map((w, i) => `<i class="${s.phase !== 'done' && i === step ? 'on' : (i < step || s.phase === 'done') ? 'did' : ''}">${i + 1} ${w}</i>`).join('')}</div>`;
+  let body;
+  if (s.phase === 'look') body = `<p>Look at the puzzle first. What is the rule?</p><div class="lookbar"><i></i></div>`;
+  else if (s.phase === 'done') body = msg;
+  else if (s.sel != null) body = `<p><b>You picked ${LET[s.sel]}.</b> Check it against the puzzle one more time.</p><button class="btn" data-act="dcross">Cross it out instead</button><button class="btn go" data-act="dlock">Lock it in</button>`;
+  else body = `<p>${msg ? msg + ' ' : ''}${s.crossed < 2 ? `Tap a choice that cannot be right. <b>${s.crossed} of 2</b> crossed out.` : 'Now tap your answer, or keep crossing out.'}</p>`;
+  fb.innerHTML = (s.phase === 'done' ? '' : chips) + body;
+}
+function drillTap(i) {
+  const s = session; if (!s || s.mode !== 'drill' || s.phase !== 'cross') return;
+  const btns = view.querySelectorAll('.opt'); if (btns[i].disabled) return;
+  if (s.crossed < 2) return drillCross(i);
+  s.sel = i; btns.forEach((b, k) => b.classList.toggle('picked', k === i)); drillUI();
+}
+function drillCross(i) {
+  const s = session, q = s.q, btns = view.querySelectorAll('.opt');
+  btns.forEach(b => b.classList.remove('picked')); s.sel = null;
+  if (i === q.answer) {
+    s.slip = true; s.streak = 0; S.drill.xright++; tone([200]);
+    btns[i].classList.remove('shake'); void btns[i].offsetWidth; btns[i].classList.add('shake');
+    drillUI(`<b class="bad">Look again at ${LET[i]}.</b> That one could be right. Your streak starts over.`);
+  } else {
+    btns[i].classList.add('xed'); btns[i].disabled = true; s.crossed++; tone([520]);
+    if (s.crossed === 4) { s.sel = q.answer; btns[q.answer].classList.add('picked'); drillUI(); }
+    else drillUI(`<b class="good">Yes, not ${LET[i]}.</b> ${q.whys[i] || ''}`);
+  }
+  save();
+}
+function drillLock() {
+  const s = session; if (!s || s.mode !== 'drill' || s.sel == null || s.phase !== 'cross') return;
+  const q = s.q, i = s.sel, ok = i === q.answer, clean = ok && !s.slip, btns = view.querySelectorAll('.opt');
+  s.phase = 'done'; btns.forEach((b, k) => { b.disabled = true; b.classList.remove('picked'); if (k === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+  S.drill.n++; record(q.type, ok, Date.now() - s.t0, ok ? null : q.tags[i], q);
+  if (clean) { s.streak++; S.drill.clean++; S.drill.best = Math.max(S.drill.best, s.streak); addStars(2); tone([660, 880]); }
+  else if (ok) { addStars(1); tone([660]); }
+  else { s.streak = 0; tone([200]); }
+  const head = ok ? `<p><b class="good">${clean ? 'Yes, ' + LET[i] + '! A clean one. +2 stars' : 'Yes, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>`
+    : `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} <b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>`;
+  drillUI(head + `<div class="acts">${watchBtn(q)}<button class="btn go" data-act="dnext">${s.streak >= 10 ? 'Finish' : 'Next puzzle'}</button></div>`);
+  bar(); save();
+}
+function drillNext() {
+  const s = session; if (!s || s.mode !== 'drill' || s.phase !== 'done') return;
+  if (s.streak < 10) return drillQ();
+  addStars(5); confetti(); tone([523, 659, 784, 1047]); save(); bar(); session = null;
+  view.innerHTML = `<section class="page"><h1>Ten in a row, no mistakes!</h1>
+    <div class="panel"><p class="lead">That is how to take the test. <b>Look</b> at the puzzle first. <b>Cross out</b> the ones that cannot be right. <b>Check</b> your pick before you move on. You earned 5 bonus stars.</p></div>
+    <p class="lead">Now try it without the locks. Say the three words in your head on every puzzle.</p>
+    <div class="row"><button class="btn go" data-test="mini">Take a mini test</button><button class="btn" data-act="drill">Drill again</button><button class="btn" data-view="home">Back to the gym</button></div></section>`;
 }
 
 /* ---------- tests ---------- */
@@ -1008,7 +1105,7 @@ function finishTest(timeUp) {
   if (!timeUp) leaveQ(); else s.ms[s.i] += Date.now() - s.t0;
   stopTimer();
   const by = { pc: [0, 0], ra: [0, 0], sr: [0, 0], sv: [0, 0] }; let ok = 0;
-  s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel]); });
+  s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel], sel == null ? null : q); });
   const secs = Math.min(TEST[s.kind].secs, Math.round((Date.now() - s.start) / 1000));
   S.tests.unshift({ d: Date.now(), kind: s.kind, code: s.code, n: s.qs.length, ok, secs, by }); S.tests = S.tests.slice(0, 12);
   addStars(ok); save(); bar();
@@ -1073,7 +1170,7 @@ function train(type) {
     <div class="row">${TYPES.map(t => `<button class="btn ${t === trainType ? 'blue' : ''}" data-train="${t}" aria-pressed="${t === trainType}">${TNAME[t]}</button>`).join('')}</div>
     <p class="lead">${L.what}</p>
     ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2><ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
-    <div class="panel"><h3>On test day</h3><ul class="tips"><li>Look at all five answers before you pick.</li><li>Stuck? Cross out the ones that cannot be right, pick the best one left, and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
+    <div class="panel"><h3>On test day</h3><ul class="tips"><li><b>Look</b> at the puzzle before you look at the answers.</li><li><b>Cross out</b> the answers that cannot be right.</li><li><b>Check</b> your pick against the puzzle before you move on. Easy puzzles count just as much as hard ones.</li><li>Stuck? Pick the best one left and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
     <div class="row"><button class="btn go" data-go="${trainType}">Practice ${TNAME[trainType]}</button></div></section>`;
   view.scrollTop = 0; paintKeys();
 }
@@ -1129,13 +1226,16 @@ function reportData() {
   });
   const seen = TYPES.filter(t => S.by[t].n >= 5), acc = t => S.by[t].ok / S.by[t].n, sec = t => S.by[t].ms / S.by[t].n / 1000;
   const weak = seen.slice().sort((a, b) => acc(a) - acc(b))[0], slow = seen.filter(t => sec(t) > PACE).sort((a, b) => sec(b) - sec(a))[0];
-  return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec };
+  const sum = o => TYPES.reduce((a, t) => a + (o[t] || 0), 0), top = o => TYPES.filter(t => o[t]).sort((a, b) => o[b] - o[a])[0];
+  return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec, rush: sum(S.rush), rushTop: top(S.rush), easy: sum(S.easy), easyTop: top(S.easy) };
 }
 function report() {
   stopTimer(); session = null;
   const R = reportData(), enough = R.n >= 8;
   const focus = [];
   if (R.weak) focus.push(`<li class="type"><b>${TNAME[R.weak]}</b><br>Lowest score so far: ${S.by[R.weak].ok} of ${S.by[R.weak].n} right on the first try. Do a round or two at this station first.</li>`);
+  if (R.rush >= 3) focus.push(`<li><b>Rushing</b>, ${R.rush} wrong answers given in under ${RUSH_MS / 1000} seconds${R.rushTop ? ', mostly in ' + TNAME[R.rushTop] : ''}<br>These are speed mistakes, not understanding gaps. Run the Careful Drill before more practice.</li>`);
+  if (R.easy >= 3) focus.push(`<li><b>Misses on easy puzzles</b>, ${R.easy} so far${R.easyTop ? ', mostly in ' + TNAME[R.easyTop] : ''}<br>Level 1 puzzles are ones they can do. A miss here is usually a skipped check.</li>`);
   for (const t of R.tags) focus.push(`<li><b>${TAGS[t.k][0]}</b>, missed ${t.count} times${t.where ? ', mostly in ' + TNAME[t.where] : ''}<br>${TAGS[t.k][1]}</li>`);
   if (R.slow) focus.push(`<li class="type"><b>Speed in ${TNAME[R.slow]}</b><br>About ${Math.round(R.sec(R.slow))} seconds per puzzle. The real test leaves about ${Math.round(PACE)} seconds each.</li>`);
   view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
@@ -1144,6 +1244,9 @@ function report() {
     <div class="panel stat3"><div><b>${R.n}</b>puzzles answered</div><div><b>${R.n ? Math.round(100 * R.ok / R.n) + '%' : 'n/a'}</b>right on the first try</div><div><b>${R.n ? Math.round(R.secs) + ' sec' : 'n/a'}</b>per puzzle (test pace is about ${Math.round(PACE)})</div></div>
     <h2>Where to focus</h2>
     ${!enough ? `<div class="panel"><p>Not enough puzzles yet. This fills in after about 8 answers.</p></div>` : focus.length ? `<ul class="focus">${focus.join('')}</ul>` : `<div class="panel"><p>No weak spot stands out. Keep mixing all four kinds, then try a timed test.</p></div>`}
+    <h2>Careful habits</h2>
+    <div class="panel stat3"><div><b>${R.rush}</b>rushed misses (wrong in under ${RUSH_MS / 1000} seconds)</div><div><b>${R.easy}</b>misses on easy puzzles</div><div><b>${S.drill.best}</b>best clean streak in the Careful Drill</div></div>
+    <p class="muted">Careful Drill so far: ${S.drill.n} puzzles, ${S.drill.clean} with no mistake. The right answer was crossed out ${S.drill.xright} ${S.drill.xright === 1 ? 'time' : 'times'}.</p>
     <h2>By puzzle kind</h2>
     <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], S.by[t].ok, S.by[t].n, `Level ${S.lvl[t]} of 3${S.by[t].n ? ', about ' + Math.round(R.sec(t)) + ' sec each' : ''}`, R.weak === t)).join('')}</div>
     <h2>Tests taken</h2>
@@ -1159,6 +1262,7 @@ function report() {
 function reportText() {
   const R = reportData(), L = ['Puzzle Gym report', `${R.n} puzzles, ${R.n ? Math.round(100 * R.ok / R.n) : 0}% right on the first try, about ${Math.round(R.secs)} sec each`];
   for (const t of TYPES) L.push(`${TNAME[t]}: ${S.by[t].ok} of ${S.by[t].n}, level ${S.lvl[t]}`);
+  L.push(`Rushed misses: ${R.rush}. Misses on easy puzzles: ${R.easy}. Best clean streak: ${S.drill.best}. Right answers crossed out: ${S.drill.xright}`);
   if (R.weak) L.push('Weakest kind: ' + TNAME[R.weak]);
   for (const t of R.tags) L.push(`Focus: ${TAGS[t.k][0]} (${t.count} misses)`);
   for (const t of S.tests) L.push(`Test ${t.code} (${t.kind}): ${t.ok} of ${t.n} in ${fmtTime(t.secs)}`);
@@ -1167,12 +1271,17 @@ function reportText() {
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick]'); if (!t || t.disabled) return;
+  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-dopt]'); if (!t || t.disabled) return;
   const d = t.dataset;
   if (d.go) startPractice(d.go);
   else if (d.test) testIntro(d.test);
   else if (d.view) { if (d.view === 'report') report(); else home(); }
   else if (d.opt) choose(+d.opt);
+  else if (d.dopt) drillTap(+d.dopt);
+  else if (d.act === 'drill') startDrill();
+  else if (d.act === 'dlock') drillLock();
+  else if (d.act === 'dcross') { if (session && session.sel != null) drillCross(session.sel); }
+  else if (d.act === 'dnext') drillNext();
   else if (d.watch) watch(d.watch === 'cur' ? session && session.q : keyQs[+d.watch]);
   else if (d.key) keyView(d.key);
   else if (d.train) train(d.train);
