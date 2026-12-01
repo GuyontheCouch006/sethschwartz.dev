@@ -1748,7 +1748,7 @@ const MEDALS = [5, 15, 30], MEDAL_NAME = ['Bronze', 'Silver', 'Gold'];
 const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 3, sr: 3, sv: 4 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 12, sr: 10, sv: 18 }, name: 'Full practice test' } };
 const LET = 'ABCDE';
 const BUILD = 'f252b54';                       // short fingerprint of the puzzle code this page was built from
-const REPORT_URL = '/*REPORT_URL*/'.replace(/^\/\*.*\*\/$/, ''); // where reports are sent, when one is set up
+const REPORT_URL = 'https://script.google.com/macros/s/AKfycbxxKYGCPuwua2rUUf0vzAdwEaBOHbUxDaZHCAhpmnfuLZe1T5KYKLxXqamt3MjEaQk/exec'.replace(/^\/\*.*\*\/$/, ''); // where reports are sent, when one is set up
 const REASONS = { two: 'Two answers look right', wrong: 'The right answer looks wrong', see: 'Hard to see the difference', explain: 'The explanation is confusing', other: 'Something else' };
 /* build a puzzle from a fresh seed and remember the seed, so a reported puzzle can be drawn again later */
 function make(type, level, kind) {
@@ -2307,10 +2307,14 @@ function saveReport(reason) {
 }
 /* reports leave the device only when a receiving address has been set up; they carry the puzzle id and reason, nothing about the child */
 function sendReports() {
-  if (!REPORT_URL) return; const un = S.reports.filter(r => !r.sent); if (!un.length) return;
+  if (!REPORT_URL) return;
+  /* a report is retried on later visits until the receiver answers "ok", up to three tries per receiving address */
+  S.reports.forEach(r => { if (r.u !== REPORT_URL) { r.u = REPORT_URL; r.tries = 0; } });
+  const un = S.reports.filter(r => !r.sent && (r.tries || 0) < 3); if (!un.length) return;
+  un.forEach(r => { r.tries = (r.tries || 0) + 1; }); save();
   try {
-    fetch(REPORT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ build: BUILD, reports: un.map(r => ({ id: r.id, kind: r.kind, type: r.type, level: r.level, reason: r.reason, t: r.t })) }) })
-      .then(() => { un.forEach(r => { r.sent = 1; }); save(); }).catch(() => { });
+    fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ build: BUILD, reports: un.map(r => ({ id: r.id, kind: r.kind, type: r.type, level: r.level, reason: r.reason, t: r.t })) }) })
+      .then(res => res.text()).then(t => { if (/^ok/.test(t)) { un.forEach(r => { r.sent = 1; }); save(); } }).catch(() => { });
   } catch (e) { }
 }
 function showReport(i) {
