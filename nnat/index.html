@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one workbook page on graph paper. Puzzle on top, answer tiles under it (beside it in landscape).
+     The interface is cut from the same outlined blue-and-yellow shapes as the puzzles. */
+  --paper:#e9eff7; --grid:#d3deed; --card:#ffffff; --ink:#16264a; --ink-soft:#44557a;
+  --blue:#2463c9; --yellow:#f6c42d; --good:#14875a; --bad:#cf3f38;
+  --display:'Grandstander','Trebuchet MS','Comic Sans MS',sans-serif;
+  --body:'Atkinson Hyperlegible','Verdana','Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--body);color:var(--ink);font-size:17px;line-height:1.4;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1;font-weight:800}
+p{margin:0}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+[hidden]{display:none !important}
+
+#app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px 10px;padding:10px 16px 8px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;background:none;border:0;padding:6px 2px;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--ink);background:var(--card);border-radius:999px;padding:3px 12px;font-weight:700;font-variant-numeric:tabular-nums;min-height:36px}
+.chip svg{width:22px;height:22px}
+.chip.bump{animation:bump .45s}
+button.chip{box-shadow:0 3px 0 var(--ink)}
+main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
+
+.btn{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:10px 18px;font-family:var(--display);font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--ink);min-height:50px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--yellow)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.quiet{box-shadow:none;border-width:2.5px;font-size:16px;min-height:44px;padding:6px 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* home */
+.home{max-width:1060px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.hello{display:flex;gap:14px 28px;align-items:flex-end;flex-wrap:wrap}
+.hello h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.01em}
+.hello .sub{color:var(--ink-soft);margin-top:4px}
+.rank{flex:1;min-width:240px;max-width:420px}
+.rank .line{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:5px}
+.meter{height:16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--yellow);border-right:2.5px solid var(--ink)}
+.cols{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.stations{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.station{text-align:left;border:3px solid var(--ink);border-radius:18px;background:var(--card);padding:10px;box-shadow:0 5px 0 var(--ink);display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:12px;align-items:center}
+.station:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.station .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:#f4f7fb}
+.station .thumb>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.station h3{font-size:21px}
+.station .blurb{color:var(--ink-soft);font-size:15px;margin:2px 0 6px}
+.station .meta{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;flex-wrap:wrap}
+.medals{display:inline-flex;gap:4px}
+.medals i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);background:transparent}
+.medals i.b{background:#c9844a}.medals i.s{background:#c3cbd8}.medals i.g{background:var(--yellow)}
+.station.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
+.station.mix{background:var(--blue);color:#fff}
+.station.train{background:var(--yellow)}
+.station.train .blurb{color:var(--ink);margin-bottom:0}
+.station.mix .blurb{color:#dbe7fb;margin-bottom:0}
+.tests{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.tests h2{font-size:26px}
+.tests p{color:#cdd7ea}
+.tests label{font-weight:700;display:block}
+.tests input,.page input[type=text]{width:100%;margin-top:6px;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--ink);min-height:50px}
+.tests .btn{color:var(--ink);box-shadow:0 4px 0 #000;text-align:left;display:flex;flex-direction:column;line-height:1.2}
+.tests .btn small{font-family:var(--body);font-weight:400;font-size:14px}
+.tests .link{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:8px 0;text-align:left;min-height:44px}
+@media (min-width:860px){.cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+@media (max-width:520px){.stations{grid-template-columns:minmax(0,1fr)}}
+
+/* play */
+.play{height:100%;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;max-width:900px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.where{flex:1;min-width:150px;display:flex;flex-direction:column}
+.where strong{font-family:var(--display);font-size:21px;line-height:1.1}
+.where span{color:var(--ink-soft)}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card)}
+.dots i.ok{background:var(--good)}.dots i.no{background:var(--bad)}.dots i.now{background:var(--yellow)}
+.clock{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
+.stem{position:relative;min-height:190px}
+.stem>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:720px;margin:0 auto}
+.opt{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:5px;box-shadow:0 4px 0 var(--ink);display:block}
+.opt svg,.opt canvas,.kopt svg,.kopt canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1);border-radius:8px}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt.picked{background:#d6e4fb;outline:5px solid var(--blue);outline-offset:0}
+.opt.right{background:#dcf5e8;outline:6px solid var(--good);outline-offset:0}
+.opt.wrong{outline:6px solid var(--bad);outline-offset:0;opacity:.5}
+.opt.dim{opacity:.45}
+.opt.shake{animation:shake .35s}
+.fb{min-height:76px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
+.fb p{flex:1;min-width:200px}
+.fb b{font-family:var(--display);font-size:19px}
+.fb .good{color:var(--good)}.fb .bad{color:var(--bad)}
+@media (orientation:landscape) and (max-height:780px) and (min-width:700px){
+  .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:1180px;min-height:400px}
+  .top{grid-column:1/-1}
+  .stem{grid-row:2/4}
+  .opts{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;max-width:430px}
+  .fb{grid-column:2}
+}
+
+/* pages: round end, test intro, results, report */
+.page{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.page h1{font-size:clamp(30px,5vw,44px)}
+.page h2{font-size:24px;margin-top:8px}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:16px;box-shadow:0 5px 0 var(--ink)}
+.lead{font-size:19px;max-width:60ch}
+.muted{color:var(--ink-soft)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,72px);line-height:1}
+.code{font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:.12em;background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:2px 14px;display:inline-block}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.barrow .meter i{background:var(--blue)}
+.barrow.weak .meter i{background:var(--bad)}
+.barrow small{color:var(--ink-soft);display:block;font-weight:400}
+.focus{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.focus li{border-left:8px solid var(--bad);background:#fbf0ef;border-radius:0 12px 12px 0;padding:10px 14px}
+.focus li.type{border-left-color:var(--blue);background:#edf3fd}
+.focus b{font-family:var(--display);font-size:18px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat3 div b{display:block;font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.barrow{grid-template-columns:minmax(0,1fr)}.stat3{grid-template-columns:minmax(0,1fr)}}
+
+.key{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:12px;display:grid;gap:10px}
+.key header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.key .num{font-family:var(--display);font-weight:800;font-size:20px;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;background:var(--yellow)}
+.key .kind{font-weight:700;flex:1}
+.tag{border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px;border:2.5px solid currentColor}
+.tag.ok{color:var(--good)}.tag.no{color:var(--bad)}.tag.skip{color:var(--ink-soft)}
+.key-body{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:14px;align-items:start}
+.key-stem{position:relative;aspect-ratio:3/2}
+.key-stem>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.key-opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kopt{border:2.5px solid #b7c4da;border-radius:10px;padding:3px;position:relative;background:var(--card);display:block}
+button.kopt{box-shadow:0 3px 0 #b7c4da}
+.let{display:block;text-align:center;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.1;padding-top:3px}
+.exmsg{margin:0 0 8px;min-height:1.4em}
+.exmsg .good{color:var(--good)}.exmsg .bad{color:var(--bad)}
+.whynot{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:15px;color:var(--ink-soft);max-width:62ch}
+.whynot li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
+.whynot b{font-family:var(--display);color:var(--ink)}
+.whynot li.mine{color:var(--bad);font-weight:700}
+.whynot li.mine b{color:var(--bad)}
+.kopt.right{border-color:var(--good);background:#dcf5e8;box-shadow:0 0 0 3px var(--good)}
+.kopt.wrong{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad)}
+.kopt .mark{display:block;text-align:center;font-size:12px;font-weight:700;line-height:1.2;padding-top:3px}
+.kopt.right .mark{color:var(--good)}.kopt.wrong .mark{color:var(--bad)}
+.why{max-width:60ch}
+.key .btn{margin-top:10px}
+@media (max-width:600px){.key-body{grid-template-columns:minmax(0,1fr)}.key-stem{max-width:260px}}
+
+.lesson{display:grid;gap:8px}
+.steps{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:10px;counter-reset:s;max-width:62ch}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;font-size:18px}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;border:2.5px solid var(--ink)}
+.steps li span{padding-top:4px}
+.tips{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}
+.key.hide .kopt.right{border-color:#b7c4da;background:none;box-shadow:none}
+.key.hide .mark,.key.hide .why,.key.hide .whynot,.key.hide [data-watch]{display:none}
+/* watch-it-move sheet */
+#modal{position:fixed;inset:0;background:rgba(22,38,74,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:18px;max-width:560px;width:100%;display:grid;gap:14px;box-shadow:0 6px 0 var(--ink);max-height:100%;overflow:auto}
+.sheet h2{font-size:28px}
+.anim{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr);gap:12px;align-items:center}
+.anim figure{margin:0;text-align:center;font-weight:700}
+.anim svg{display:block;width:100%;aspect-ratio:1;border:2.5px solid #b7c4da;border-radius:12px;background:#f4f7fb;overflow:visible}
+.anim .arrow{font-family:var(--display);font-size:34px;font-weight:800}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;font-size:19px;padding:10px 20px;border-radius:999px;z-index:30;box-shadow:0 4px 0 var(--yellow);max-width:calc(100% - 32px);text-align:center}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@keyframes bump{40%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.opt.shake,.chip.bump{animation:none}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button class="brand" data-view="home" aria-label="Puzzle Gym home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="17" height="17" rx="3" fill="#2463c9" stroke="#16264a" stroke-width="2.5"/><circle cx="21" cy="21" r="9" fill="#f6c42d" stroke="#16264a" stroke-width="2.5"/></svg>
+      Puzzle Gym
+    </button>
+    <span class="spacer"></span>
+    <span class="chip" id="streak">Best run 0</span>
+    <span class="chip" id="starchip"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -9.4L2.3 -3.2L8.9 -2.9L3.7 1.2L5.5 7.6L0 3.9L-5.5 7.6L-3.7 1.2L-8.9 -2.9L-2.3 -3.2Z" fill="#f6c42d" stroke="#16264a" stroke-width="2" stroke-linejoin="round"/></svg><b id="stars">0</b><span>stars</span></span>
+    <button class="chip" id="sound" data-act="sound" aria-pressed="true">Sound on</button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+/* Puzzle engine: builds nonverbal-reasoning puzzles with one right answer and four
+   wrong answers that each break a single named rule. No DOM access in this file. */
+const NN = (() => {
+'use strict';
+let R = Math.random;
+const rand = () => R();
+/* seed() makes every puzzle after it repeatable, so one test code gives the same test on every tablet */
+function seed(s) { let a = s >>> 0; R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function unseed() { R = Math.random; }
+const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rnd = n => Math.floor(rand() * n);
+const pick = a => a[rnd(a.length)];
+const coin = () => rand() < 0.5;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mod = (a, n) => ((a % n) + n) % n;
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const COL = { blue: '#2463c9', yellow: '#f6c42d', white: '#ffffff', ink: '#16264a' };
+const RGB = [[36, 99, 201], [246, 196, 45], [255, 255, 255], [22, 38, 74]];
+const CNAME = { blue: 'blue', yellow: 'yellow', white: 'white', ink: 'dark blue' };
+const FILLS = ['blue', 'yellow', 'white', 'ink'];
+const SYM = ['circle', 'square', 'diamond', 'pentagon', 'hexagon', 'star', 'cross'];
+const DIR = ['triangle', 'arrow', 'semi', 'tee'];
+const HOLD = ['circle', 'square', 'diamond', 'hexagon', 'pentagon'];
+const INNER = ['circle', 'square', 'diamond', 'star', 'cross'];
+const SNAME = { circle: 'circle', square: 'square', diamond: 'diamond', pentagon: 'pentagon', hexagon: 'hexagon', star: 'star', cross: 'plus sign', triangle: 'triangle', arrow: 'arrow', semi: 'half circle', tee: 'T shape' };
+
+/* ---------- words, so every explanation can describe the exact puzzle on screen ---------- */
+const NUM = ['zero', 'one', 'two', 'three', 'four'];
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const joinAnd = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function dirSay(f) {
+  const r = mod(f.rot || 0, 360) / 90, way = ['up', 'right', 'down', 'left'][r];
+  if (f.shape === 'semi') return 'with its round side facing ' + way;
+  if (f.shape === 'tee') return 'with its bar ' + ['at the top', 'on the right', 'at the bottom', 'on the left'][r];
+  return 'pointing ' + way;
+}
+function desc(f, bare) {
+  const n = f.count || 1;
+  let s = n > 1 ? `${NUM[n]} ${CNAME[f.fill]} ${SNAME[f.shape]}s` : `${f.size === 'small' ? 'small ' : ''}${CNAME[f.fill]} ${SNAME[f.shape]}`;
+  if (n === 1 && !bare) s = an(s);
+  if (f.inner) s += ` with ${an(CNAME[f.inner.fill] + ' ' + SNAME[f.inner.shape])} inside`;
+  if (DIR.includes(f.shape)) s += ' ' + dirSay(f);
+  return s;
+}
+const the = f => 'the ' + desc(f, true);
+
+/* ---------- figure drawing ---------- */
+const n1 = v => (Math.round(v * 10) / 10);
+const P = pts => 'M' + pts.map(p => n1(p[0]) + ' ' + n1(p[1])).join('L') + 'Z';
+const reg = (n, r, a0) => { const pts = []; for (let i = 0; i < n; i++) { const a = (a0 + i * 360 / n) * Math.PI / 180; pts.push([r * Math.cos(a), r * Math.sin(a)]); } return pts; };
+const SHAPE = {
+  circle: r => `<circle r="${n1(r)}"/>`,
+  square: r => `<rect x="${n1(-.84 * r)}" y="${n1(-.84 * r)}" width="${n1(1.68 * r)}" height="${n1(1.68 * r)}" rx="${n1(.06 * r)}"/>`,
+  diamond: r => `<path d="${P(reg(4, r * 1.08, -90))}"/>`,
+  pentagon: r => `<path d="${P(reg(5, r * 1.04, -90))}"/>`,
+  hexagon: r => `<path d="${P(reg(6, r * 1.02, 0))}"/>`,
+  star: r => { const pts = []; for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * .46 : r * 1.1; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); } return `<path d="${P(pts)}"/>`; },
+  cross: r => { const a = .36 * r, b = r; return `<path d="${P([[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]])}"/>`; },
+  triangle: r => `<path d="${P([[0, -r], [.95 * r, .8 * r], [-.95 * r, .8 * r]])}"/>`,
+  arrow: r => `<path d="${P([[0, -r], [.85 * r, -.05 * r], [.36 * r, -.05 * r], [.36 * r, r], [-.36 * r, r], [-.36 * r, -.05 * r], [-.85 * r, -.05 * r]])}"/>`,
+  semi: r => `<path d="M${n1(-r)} ${n1(.45 * r)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(r)} ${n1(.45 * r)}Z"/>`,
+  tee: r => `<path d="${P([[-.9 * r, -.9 * r], [.9 * r, -.9 * r], [.9 * r, -.3 * r], [.32 * r, -.3 * r], [.32 * r, .9 * r], [-.32 * r, .9 * r], [-.32 * r, -.3 * r], [-.9 * r, -.3 * r]])}"/>`
+};
+function fig(f) {
+  const n = f.count || 1, small = f.size === 'small';
+  const pos = n === 1 ? [[50, 50]] : n === 2 ? [[29, 50], [71, 50]] : n === 3 ? [[50, 29], [28, 71], [72, 71]] : [[29, 29], [71, 29], [29, 71], [71, 71]];
+  const r = n === 1 ? (small ? 19 : 35) : 16;
+  let s = '';
+  for (const [x, y] of pos) {
+    s += `<g transform="translate(${x} ${y}) rotate(${f.rot || 0})" fill="${COL[f.fill]}" stroke="${COL.ink}" stroke-width="${n === 1 ? 3.2 : 2.6}" stroke-linejoin="round">${SHAPE[f.shape](r)}</g>`;
+    if (f.inner && n === 1) s += `<g transform="translate(${x} ${y})" fill="${COL[f.inner.fill]}" stroke="${COL.ink}" stroke-width="2.4" stroke-linejoin="round">${SHAPE[f.inner.shape](r * .36)}</g>`;
+  }
+  return s;
+}
+const sig = f => [f.shape, f.fill, (f.count || 1) > 1 ? '-' : (f.size || 'big'), DIR.includes(f.shape) ? mod(f.rot || 0, 360) : 0, f.inner ? f.inner.shape + ':' + f.inner.fill : '-', f.count || 1].join('|');
+const base = o => Object.assign({ size: 'big', rot: 0, count: 1 }, o);
+
+/* A grid of picture boxes; null marks the empty box. ops puts + and = between columns. */
+function matrix(cells, cols, ops) {
+  const s = 100, pad = 12, gx = ops ? 30 : 10, gy = 10, rows = Math.ceil(cells.length / cols);
+  const W = 2 * pad + cols * s + (cols - 1) * gx, H = 2 * pad + rows * s + (rows - 1) * gy;
+  let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puzzle grid with one empty box"><rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="#f4f7fb" stroke="${COL.ink}" stroke-width="3.5"/>`;
+  cells.forEach((c, i) => {
+    const col = i % cols, row = Math.floor(i / cols), x = pad + col * (s + gx), y = pad + row * (s + gy);
+    o += `<g transform="translate(${x} ${y})">` + (c === null
+      ? `<rect width="100" height="100" rx="9" fill="#e4e9f4" stroke="${COL.ink}" stroke-width="3" stroke-dasharray="9 7"/><text x="50" y="68" text-anchor="middle" font-size="52" font-weight="800" font-family="Grandstander, 'Trebuchet MS', sans-serif" fill="${COL.ink}">?</text>`
+      : `<rect width="100" height="100" rx="9" fill="#ffffff" stroke="#b7c4da" stroke-width="2"/>${c}`) + `</g>`;
+    if (ops && col < cols - 1) o += `<text x="${x + s + gx / 2}" y="${y + 60}" text-anchor="middle" font-size="30" font-weight="800" font-family="Grandstander, 'Trebuchet MS', sans-serif" fill="${COL.ink}">${ops[col]}</text>`;
+  });
+  return o + '</svg>';
+}
+
+function mutate(f, attr) {
+  const g = clone(f), n = f.count || 1;
+  if (attr === 'color') { g.fill = pick(FILLS.filter(c => c !== f.fill && !(f.inner && c === f.inner.fill))); }
+  else if (attr === 'shape') { g.shape = pick((DIR.includes(f.shape) ? DIR : f.inner ? HOLD : SYM).filter(s => s !== f.shape)); }
+  else if (attr === 'size') { if (n > 1 || f.inner) return null; g.size = f.size === 'small' ? 'big' : 'small'; }
+  else if (attr === 'turn') { if (!DIR.includes(f.shape)) return null; g.rot = mod((f.rot || 0) + pick([90, 180, 270]), 360); }
+  else if (attr === 'count') { if (f.inner || f.size === 'small') return null; g.count = pick([1, 2, 3, 4].filter(k => k !== n)); }
+  else if (attr === 'inside') {
+    if (!f.inner) return null;
+    if (coin()) g.inner.shape = pick(INNER.filter(s => s !== f.inner.shape)); else g.inner.fill = pick(FILLS.filter(c => c !== f.inner.fill && c !== f.fill));
+  }
+  return g;
+}
+
+/* Keep the first four wrong answers that look different from the right one and from each other. */
+function chooseD(correct, cands) {
+  const seen = new Set([sig(correct)]), out = [];
+  for (const c of cands) {
+    if (!c || !c.f) continue;
+    const s = sig(c.f); if (seen.has(s)) continue;
+    seen.add(s); out.push({ o: { svg: fig(c.f), sig: s }, tag: c.tag, why: c.why });
+    if (out.length === 4) break;
+  }
+  return out.length === 4 ? out : null;
+}
+function finish(type, level, stem, correctOpt, ds, explain, extra) {
+  const items = shuffle([{ o: correctOpt, tag: null, why: null }].concat(ds));
+  return Object.assign({ type, level, stem, options: items.map(i => i.o), tags: items.map(i => i.tag), whys: items.map(i => i.why || null), answer: items.findIndex(i => i.tag === null), explain, prompt: 'Which picture goes in the empty box?' }, extra || {});
+}
+const figOpt = f => ({ svg: fig(f), sig: sig(f) });
+
+/* ---------- reasoning by analogy ---------- */
+function genRA22(level) {
+  const combos = level === 1
+    ? [['color'], ['size'], ['turn'], ['count'], ['inside'], ['shape']]
+    : [['color', 'turn'], ['color', 'size'], ['size', 'turn'], ['count', 'color'], ['shape', 'color'], ['shape', 'size'], ['inside', 'color'], ['count', 'shape']];
+  const T = pick(combos), has = a => T.includes(a);
+  const A = base({ shape: has('turn') ? pick(DIR) : has('inside') ? pick(HOLD) : pick(SYM.concat('triangle')), fill: pick(['blue', 'yellow', 'white']) });
+  if (has('turn')) A.rot = pick([0, 90, 180, 270]);
+  if (has('size')) A.size = pick(['big', 'small']);
+  if (has('count')) A.count = pick([1, 2]);
+  const prm = {};
+  if (has('color')) prm.to = pick(FILLS.filter(c => c !== A.fill));
+  if (has('turn')) prm.d = level === 1 ? pick([90, 180]) : pick([90, 180, 270]);
+  if (has('count')) prm.k = (A.count === 1 && rand() < .4) ? 2 : 1;
+  if (has('shape')) prm.s2 = pick((DIR.includes(A.shape) ? DIR : SYM).filter(s => s !== A.shape));
+  const diffs = [];
+  if (!has('shape')) diffs.push('shape');
+  if (!has('color') && !has('inside')) diffs.push('color');
+  if (!has('size') && !has('count') && !has('inside')) diffs.push('size');
+  const dAttr = pick(diffs);
+  let C = clone(A);
+  if (dAttr === 'shape') C.shape = pick((has('turn') ? DIR : has('inside') ? HOLD : DIR.includes(A.shape) ? DIR : SYM).filter(s => s !== A.shape));
+  else if (dAttr === 'color') C.fill = pick(FILLS.filter(c => c !== A.fill));
+  else C.size = A.size === 'small' ? 'big' : 'small';
+  if (has('inside')) prm.inner = { shape: pick(INNER.filter(s => s !== A.shape && s !== C.shape)), fill: pick(FILLS.filter(c => c !== A.fill && c !== prm.to)) };
+  const apply = (f, only) => {
+    const g = clone(f), on = a => has(a) && (!only || only === a);
+    if (on('color')) g.fill = prm.to;
+    if (on('size')) g.size = g.size === 'small' ? 'big' : 'small';
+    if (on('turn')) g.rot = mod(g.rot + prm.d, 360);
+    if (on('count')) g.count += prm.k;
+    if (on('inside')) g.inner = clone(prm.inner);
+    if (on('shape')) g.shape = prm.s2;
+    return g;
+  };
+  const B = apply(A), D = apply(C), c = [];
+  const MISS = { color: 'The color did not change.', size: 'The size did not change.', turn: 'It did not turn.', count: 'No shapes were added.', inside: 'Nothing was put inside.', shape: 'The shape did not change.' };
+  const KEEP = { shape: 'The shape should stay the same.', color: 'The color should stay the same.', size: 'The size should stay the same.', turn: 'It should not turn.' };
+  c.push({ f: C, tag: 'nochange', why: 'Nothing changed. This is the same as the bottom picture.' });
+  if (T.length === 2) { c.push({ f: apply(C, T[0]), tag: T[1], why: MISS[T[1]] }); c.push({ f: apply(C, T[1]), tag: T[0], why: MISS[T[0]] }); }
+  for (const t of T) {
+    if (t === 'color') { const g = clone(D), pool = FILLS.filter(x => x !== C.fill && x !== prm.to && !(g.inner && x === g.inner.fill)); if (pool.length) { g.fill = pick(pool); c.push({ f: g, tag: 'color', why: 'It changed to the wrong color.' }); } }
+    if (t === 'turn') for (const dd of shuffle([90, 180, 270].filter(x => x !== prm.d)).slice(0, T.length === 1 ? 2 : 1)) { const g = clone(D); g.rot = mod(C.rot + dd, 360); c.push({ f: g, tag: 'turn', why: 'It turned the wrong amount.' }); }
+    if (t === 'count') for (const k2 of [D.count + 1, D.count - 1]) if (k2 >= 1 && k2 <= 4 && k2 !== C.count) { const g = clone(D); g.count = k2; c.push({ f: g, tag: 'count', why: 'It has the wrong number of shapes.' }); }
+    if (t === 'inside') { c.push({ f: mutate(D, 'inside'), tag: 'inside', why: 'The shape inside does not match the top row.' }); c.push({ f: mutate(D, 'inside'), tag: 'inside', why: 'The shape inside does not match the top row.' }); }
+    if (t === 'shape') { const g = mutate(D, 'shape'); if (g && g.shape !== C.shape) c.push({ f: g, tag: 'shape', why: 'It changed into the wrong shape.' }); }
+  }
+  c.push({ f: B, tag: 'copy', why: 'This is the answer from the top row. The bottom row starts with a different picture.' });
+  const rest = shuffle(['shape', 'color', 'size', 'turn'].filter(a => !has(a)));
+  for (let k = 0; k < 3; k++) for (const a of rest) c.push({ f: mutate(D, a), tag: a, why: KEEP[a] });
+  const ds = chooseD(D, c); if (!ds) return null;
+  const say = [], pl = (A.count || 1) > 1;
+  for (const t of T) {
+    if (t === 'color') say.push(`${pl ? 'they turn' : 'it turns'} ${CNAME[prm.to]}`);
+    if (t === 'size') say.push(A.size === 'small' ? 'it gets bigger' : 'it gets smaller');
+    if (t === 'turn') say.push(prm.d === 180 ? 'it turns upside down' : prm.d === 90 ? 'it makes a quarter turn to the right' : 'it makes a quarter turn to the left');
+    if (t === 'count') say.push(prm.k === 1 ? 'one more is added' : 'two more are added');
+    if (t === 'inside') say.push(`${an(CNAME[prm.inner.fill] + ' ' + SNAME[prm.inner.shape])} goes inside`);
+    if (t === 'shape') say.push(pl ? `they become ${SNAME[prm.s2]}s` : `it becomes ${an(SNAME[prm.s2])}`);
+  }
+  const explain = `In the top row, look at ${the(A)}: ${say.join(' and ')}. Do the same thing to ${the(C)}. The answer is ${desc(D)}.`;
+  const extra = has('turn') ? { anim: { kind: 'rot', deg: prm.d === 270 ? -90 : prm.d, from: fig(C), to: fig(D) } } : null;
+  return finish('ra', level, matrix([fig(A), fig(B), fig(C), null], 2), figOpt(D), ds, explain, extra);
+}
+function genRA33(level) {
+  const k = pick(['shape-color', 'shape-count', 'color-count', 'shape-inside', 'color-turn', 'shape-turn']);
+  const C3 = shuffle(FILLS).slice(0, 3);
+  let cell, names;
+  if (k === 'shape-color') { const S = shuffle(SYM.concat('triangle')).slice(0, 3); cell = (r, c) => base({ shape: S[r], fill: C3[c] }); names = ['shape', 'color']; }
+  else if (k === 'shape-count') { const S = shuffle(SYM.concat('triangle')).slice(0, 3), f0 = pick(FILLS); cell = (r, c) => base({ shape: S[r], fill: f0, count: c + 1 }); names = ['shape', 'count']; }
+  else if (k === 'color-count') { const s0 = pick(SYM.concat('triangle')); cell = (r, c) => base({ shape: s0, fill: C3[r], count: c + 1 }); names = ['color', 'count']; }
+  else if (k === 'shape-inside') {
+    const S = shuffle(HOLD).slice(0, 3), f0 = pick(['white', 'yellow', 'blue']), I = shuffle(INNER).slice(0, 3), IC = shuffle(FILLS.filter(x => x !== f0));
+    cell = (r, c) => base({ shape: S[r], fill: f0, inner: { shape: I[c], fill: IC[c] } }); names = ['shape', 'inside'];
+  }
+  else if (k === 'color-turn') { const s0 = pick(DIR), r0 = pick([0, 90, 180, 270]); cell = (r, c) => base({ shape: s0, fill: C3[r], rot: mod(r0 + 90 * c, 360) }); names = ['color', 'turn']; }
+  else { const S = shuffle(DIR).slice(0, 3), f0 = pick(FILLS), r0 = pick([0, 90, 180, 270]); cell = (r, c) => base({ shape: S[r], fill: f0, rot: mod(r0 + 90 * c, 360) }); names = ['shape', 'turn']; }
+  if (coin()) { const c0 = cell; cell = (r, c) => c0(c, r); names = [names[1], names[0]]; }
+  const mr = rand() < .65 ? 2 : rnd(3), mc = rand() < .65 ? 2 : rnd(3);
+  const word = { shape: 'shape', color: 'color', count: 'number of shapes', inside: 'inside shape', turn: 'direction' };
+  const val = (attr, f) => attr === 'shape' ? an(SNAME[f.shape]) : attr === 'color' ? 'the color ' + CNAME[f.fill] : attr === 'count' ? `${NUM[f.count]} shape${f.count > 1 ? 's' : ''}` : attr === 'inside' ? `${an(CNAME[f.inner.fill] + ' ' + SNAME[f.inner.shape])} inside` : 'a shape ' + dirSay(f);
+  const ans = cell(mr, mc), c = [];
+  for (let r = 0; r < 3; r++) if (r !== mr) c.push({ f: cell(r, mc), tag: names[0], why: `Wrong ${word[names[0]]} for this row. This row needs ${val(names[0], ans)}.` });
+  for (let q = 0; q < 3; q++) if (q !== mc) c.push({ f: cell(mr, q), tag: names[1], why: `Wrong ${word[names[1]]} for this column. This column needs ${val(names[1], ans)}.` });
+  const ds = chooseD(ans, shuffle(c)); if (!ds) return null;
+  const cells = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) cells.push(r === mr && q === mc ? null : fig(cell(r, q)));
+  const explain = `Look across: every row keeps the same ${word[names[0]]}. Look down: every column keeps the same ${word[names[1]]}. The empty box needs ${val(names[0], ans)} like the rest of its row, and ${val(names[1], ans)} like the rest of its column. The answer is ${desc(ans)}.`;
+  let extra = null;
+  if (names.includes('turn')) {
+    const nb = names[1] === 'turn' ? (mc > 0 ? [mr, mc - 1, 90] : [mr, mc + 1, -90]) : (mr > 0 ? [mr - 1, mc, 90] : [mr + 1, mc, -90]);
+    extra = { anim: { kind: 'rot', deg: nb[2], from: fig(cell(nb[0], nb[1])), to: fig(ans) } };
+  }
+  return finish('ra', level, matrix(cells, 3), figOpt(ans), ds, explain, extra);
+}
+
+/* ---------- serial reasoning ---------- */
+function genSR(level) {
+  const mr = level === 1 ? 2 : rnd(3), mc = level === 1 ? 2 : rnd(3), dir = pick([1, -1]);
+  const v = level >= 3 ? pick(['inner', 'turn', 'two']) : level === 2 ? 'two' : 'one';
+  let cell, c = [], explain, ans;
+  const others = () => [0, 1, 2].filter(q => q !== mc).map(q => cell(mr, q));
+  if (v === 'one') {
+    const S = shuffle(SYM.concat('triangle')).slice(0, 3), C3 = shuffle(FILLS).slice(0, 3);
+    const F = [0, 1, 2].map(i => base({ shape: S[i], fill: C3[i] }));
+    cell = (r, q) => F[mod(q - dir * r, 3)]; ans = cell(mr, mc);
+    c = F.filter(f => f !== ans).map(f => ({ f, tag: 'order', why: `${cap(the(f))} is already in this row.` }));
+    c.push({ f: mutate(ans, 'color'), tag: 'color', why: 'Right shape, wrong color.' }, { f: mutate(ans, 'size'), tag: 'size', why: 'It is the wrong size. The pictures stay the same size.' }, { f: mutate(ans, 'shape'), tag: 'shape', why: 'Right color, wrong shape.' }, { f: mutate(ans, 'color'), tag: 'color', why: 'Right shape, wrong color.' });
+    const o = others();
+    explain = `Every row has the same three pictures: ${joinAnd(F.map(f => desc(f)))}. They slide over one spot in each row. The row with the empty box already has ${the(o[0])} and ${the(o[1])}, so it needs ${the(ans)}.`;
+  } else if (v === 'two') {
+    const S = shuffle(SYM.concat('triangle')).slice(0, 3), C3 = shuffle(FILLS).slice(0, 3);
+    cell = (r, q) => base({ shape: S[mod(q - dir * r, 3)], fill: C3[mod(q + dir * r, 3)] }); ans = cell(mr, mc);
+    for (const x of C3) if (x !== ans.fill) c.push({ f: Object.assign(clone(ans), { fill: x }), tag: 'color', why: `Right shape, but there is already a ${CNAME[x]} one in this row.` });
+    for (const s of S) if (s !== ans.shape) c.push({ f: Object.assign(clone(ans), { shape: s }), tag: 'shape', why: `Right color, but there is already ${an(SNAME[s])} in this row.` });
+    const o = others();
+    explain = `Every row has each shape once and each color once. The row with the empty box already has ${an(SNAME[o[0].shape])} and ${an(SNAME[o[1].shape])}, so it needs ${an(SNAME[ans.shape])}. It already has ${CNAME[o[0].fill]} and ${CNAME[o[1].fill]}, so the color is ${CNAME[ans.fill]}. The answer is ${desc(ans)}.`;
+  } else if (v === 'inner') {
+    const S = shuffle(HOLD).slice(0, 3), f0 = pick(['white', 'yellow', 'blue']), I = shuffle(INNER).slice(0, 3), IC = shuffle(FILLS.filter(x => x !== f0));
+    cell = (r, q) => { const j = mod(q + dir * r, 3); return base({ shape: S[mod(q - dir * r, 3)], fill: f0, inner: { shape: I[j], fill: IC[j] } }); }; ans = cell(mr, mc);
+    for (let j = 0; j < 3; j++) if (I[j] !== ans.inner.shape) c.push({ f: Object.assign(clone(ans), { inner: { shape: I[j], fill: IC[j] } }), tag: 'inside', why: `Right outside shape, but the ${CNAME[IC[j]]} ${SNAME[I[j]]} is already inside another shape in this row.` });
+    for (const s of S) if (s !== ans.shape) c.push({ f: Object.assign(clone(ans), { shape: s }), tag: 'shape', why: `Right inside shape, but there is already ${an(SNAME[s])} in this row.` });
+    const o = others();
+    explain = `Every row has each outside shape once and each inside shape once. The row with the empty box already has ${an(SNAME[o[0].shape])} and ${an(SNAME[o[1].shape])}, so the outside is ${an(SNAME[ans.shape])}. The inside shape not used yet is the ${CNAME[ans.inner.fill]} ${SNAME[ans.inner.shape]}.`;
+  } else {
+    const s0 = pick(DIR), C3 = shuffle(FILLS).slice(0, 3), r0 = pick([0, 90, 180, 270]);
+    cell = (r, q) => base({ shape: s0, fill: C3[mod(q - dir * r, 3)], rot: mod(r0 + 90 * (q + r), 360) }); ans = cell(mr, mc);
+    for (const d of shuffle([90, 180, 270]).slice(0, 2)) c.push({ f: Object.assign(clone(ans), { rot: mod(ans.rot + d, 360) }), tag: 'turn', why: 'Right color, but it faces the wrong way for this step.' });
+    for (const x of C3) if (x !== ans.fill) c.push({ f: Object.assign(clone(ans), { fill: x }), tag: 'color', why: `It faces the right way, but there is already a ${CNAME[x]} one in this row.` });
+    explain = `The ${SNAME[s0]} makes a quarter turn at every step, across and down. In the empty box it is ${dirSay(ans)}. Every row has each color once, and this row still needs ${CNAME[ans.fill]}.`;
+  }
+  const ds = chooseD(ans, c); if (!ds) return null;
+  const cells = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) cells.push(r === mr && q === mc ? null : fig(cell(r, q)));
+  let extra = null;
+  if (v === 'turn') {
+    const nb = mc > 0 ? [mr, mc - 1, 90] : mr > 0 ? [mr - 1, mc, 90] : [0, 1, -90];
+    extra = { anim: { kind: 'rot', deg: nb[2], from: fig(cell(nb[0], nb[1])), to: fig(ans) } };
+  }
+  return finish('sr', level, matrix(cells, 3), figOpt(ans), ds, explain, extra);
+}
+
+/* ---------- spatial visualization ---------- */
+const EL = {
+  sq: `<rect x="27" y="27" width="46" height="46"/>`, circ: `<circle cx="50" cy="50" r="29"/>`, dia: `<path d="M50 13L87 50L50 87L13 50Z"/>`,
+  v: `<line x1="50" y1="11" x2="50" y2="89"/>`, h: `<line x1="11" y1="50" x2="89" y2="50"/>`,
+  d1: `<line x1="15" y1="15" x2="85" y2="85"/>`, d2: `<line x1="85" y1="15" x2="15" y2="85"/>`,
+  dot: `<circle cx="50" cy="50" r="10" fill="${COL.blue}" stroke-width="3"/>`,
+  tl: `<circle cx="16" cy="16" r="9" fill="${COL.yellow}" stroke-width="3"/>`, tr: `<circle cx="84" cy="16" r="9" fill="${COL.yellow}" stroke-width="3"/>`,
+  bl: `<circle cx="16" cy="84" r="9" fill="${COL.yellow}" stroke-width="3"/>`, br: `<circle cx="84" cy="84" r="9" fill="${COL.yellow}" stroke-width="3"/>`
+};
+const ELO = ['sq', 'circ', 'dia', 'v', 'h', 'd1', 'd2', 'dot', 'tl', 'tr', 'bl', 'br'];
+const SWAP = { v: ['h'], h: ['v'], d1: ['d2'], d2: ['d1'], circ: ['dia', 'sq'], sq: ['circ', 'dia'], dia: ['circ', 'sq'], tl: ['tr', 'bl'], tr: ['tl', 'br'], bl: ['br', 'tl'], br: ['bl', 'tr'], dot: [] };
+const ELN = { sq: 'square', circ: 'circle', dia: 'diamond', v: 'up-and-down line', h: 'side-to-side line', d1: 'slanted line from the top left', d2: 'slanted line from the top right', dot: 'blue dot in the middle', tl: 'yellow dot in the top left corner', tr: 'yellow dot in the top right corner', bl: 'yellow dot in the bottom left corner', br: 'yellow dot in the bottom right corner' };
+const elSay = set => joinAnd(ELO.filter(x => set.includes(x)).map(x => an(ELN[x])));
+const elSig = set => ELO.filter(e => set.includes(e)).join('+');
+const elFig = set => `<g fill="none" stroke="${COL.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">` + ELO.filter(e => set.includes(e)).map(e => EL[e]).join('') + `</g>`;
+function genSVcombine(level) {
+  const nP = level === 1 ? 1 : 2, nQ = level === 1 ? pick([1, 2]) : level === 2 ? 2 : pick([2, 3]);
+  const mk = () => { const a = shuffle(ELO); return [a.slice(0, nP), a.slice(nP, nP + nQ)]; };
+  const rowsN = level >= 3 ? 3 : 2, ex = [];
+  for (let i = 0; i < rowsN - 1; i++) ex.push(mk());
+  let Pp, Q, U, guard = 0;
+  do { [Pp, Q] = mk(); U = Pp.concat(Q); } while (ex.some(e => elSig(e[0].concat(e[1])) === elSig(U)) && ++guard < 20);
+  const c = [], not = ELO.filter(e => !U.includes(e));
+  const minus = e => U.filter(x => x !== e);
+  const gone = x => ({ set: minus(x), tag: 'missing', why: `The ${ELN[x]} is missing.` });
+  const added = x => ({ set: U.concat(x), tag: 'extra', why: `It has ${an(ELN[x])} that is in neither picture.` });
+  const swapOf = x => { const s = shuffle(SWAP[x].filter(y => !U.includes(y)))[0]; return s ? { set: minus(x).concat(s), tag: ['sq', 'circ', 'dia'].includes(x) ? 'shape' : 'place', why: `It has ${an(ELN[s])} where the ${ELN[x]} should be.` } : null; };
+  c.push(gone(pick(Q)), added(pick(not)));
+  for (const x of shuffle(U)) { const s = swapOf(x); if (s) c.push(s); }
+  c.push(gone(pick(Pp)), added(pick(not)));
+  if (Q.length > 1 || Pp.length > 1) { c.push({ set: Q, tag: 'missing', why: 'This is only one of the two pictures. The other one is missing.' }); c.push({ set: Pp, tag: 'missing', why: 'This is only one of the two pictures. The other one is missing.' }); }
+  for (const x of shuffle(U)) c.push(gone(x));
+  const seen = new Set([elSig(U)]), ds = [];
+  for (const x of c) { if (!x.set.length) continue; const s = elSig(x.set); if (seen.has(s)) continue; seen.add(s); ds.push({ o: { svg: elFig(x.set), sig: s }, tag: x.tag, why: x.why }); if (ds.length === 4) break; }
+  if (ds.length < 4) return null;
+  const rowsA = ex.map(e => [elFig(e[0]), elFig(e[1]), elFig(e[0].concat(e[1]))]); rowsA.push([elFig(Pp), elFig(Q), null]);
+  const down = level >= 2 && coin(), cells = []; let cols = 3;
+  if (down) { cols = rowsA.length; for (let j = 0; j < 3; j++) for (const r of rowsA) cells.push(r[j]); } else for (const r of rowsA) cells.push(r[0], r[1], r[2]);
+  const explain = `${down ? 'The top picture' : 'The first picture'} has ${elSay(Pp)}. The ${down ? 'one under it' : 'second one'} has ${elSay(Q)}. Put one on top of the other and you get ${elSay(U)}. Nothing is left out and nothing is added.`;
+  return finish('sv', level, matrix(cells, cols, level === 1 ? ['+', '='] : null), { svg: elFig(U), sig: elSig(U) }, ds, explain);
+}
+const GT = {
+  id: (G, n) => G.map(r => r.slice()),
+  r90: (G, n) => G.map((row, r) => row.map((_, c) => G[n - 1 - c][r])),
+  r180: (G, n) => G.map((row, r) => row.map((_, c) => G[n - 1 - r][n - 1 - c])),
+  r270: (G, n) => G.map((row, r) => row.map((_, c) => G[c][n - 1 - r])),
+  flip: (G, n) => G.map((row, r) => row.map((_, c) => G[r][n - 1 - c]))
+};
+const gSig = G => G.map(r => r.join('')).join('/');
+function gridFig(G) {
+  const n = G.length, s = 72 / n; let o = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o += `<rect x="${n1(14 + c * s)}" y="${n1(14 + r * s)}" width="${n1(s)}" height="${n1(s)}" fill="${[COL.white, COL.blue, COL.yellow][G[r][c]]}" stroke="${COL.ink}" stroke-width="2.6"/>`;
+  return o;
+}
+function randGrid(n) {
+  for (let t = 0; t < 200; t++) {
+    const G = []; for (let r = 0; r < n; r++) { G.push([]); for (let c = 0; c < n; c++) G[r].push(n === 2 ? rnd(3) : (rand() < .5 ? 0 : 1 + rnd(2))); }
+    const sigs = new Set(Object.keys(GT).map(k => gSig(GT[k](G, n))));
+    if (sigs.size === 5) return G;
+  }
+  return null;
+}
+function genSVturn(level) {
+  const n = level >= 3 ? 3 : 2, T = level >= 3 ? pick(['r90', 'r270', 'r180', 'flip']) : pick(['r90', 'r90', 'r180']);
+  const G1 = randGrid(n), G2 = randGrid(n); if (!G1 || !G2 || gSig(G1) === gSig(G2)) return null;
+  const TN = { id: 'not moved at all', r90: 'a quarter turn to the right', r270: 'a quarter turn to the left', r180: 'a half turn, so it ends upside down', flip: 'a mirror flip from side to side' };
+  const ds = [];
+  for (const k of Object.keys(GT)) {
+    if (k === T) continue;
+    const tag = k === 'id' ? 'nochange' : (T === 'flip' || k === 'flip') ? 'flip' : 'turn';
+    const g = GT[k](G2, n); ds.push({ o: { svg: gridFig(g), sig: gSig(g) }, tag, why: k === 'id' ? 'This is the bottom picture, not moved at all.' : `This is ${TN[k]}. The top row shows ${TN[T]}.` });
+  }
+  const ans = GT[T](G2, n);
+  /* follow one colored square from start to finish */
+  const move = { r90: (r, c) => [c, n - 1 - r], r270: (r, c) => [n - 1 - c, r], r180: (r, c) => [n - 1 - r, n - 1 - c], flip: (r, c) => [r, n - 1 - c] }[T];
+  const pos = (r, c) => n === 2 ? ['top', 'bottom'][r] + ' ' + ['left', 'right'][c] : (r === 1 && c === 1 ? 'center' : ['top', 'middle', 'bottom'][r] + ' ' + ['left', 'middle', 'right'][c]);
+  const spots = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const m = move(r, c); if (G2[r][c] && (m[0] !== r || m[1] !== c)) spots.push([r, c, m]); }
+  let track = '';
+  if (spots.length) {
+    const count = k => G2.reduce((a, row) => a + row.filter(x => x === k).length, 0);
+    spots.sort((a, b) => count(G2[a[0]][a[1]]) - count(G2[b[0]][b[1]]));
+    const s = spots[0]; track = ` Follow the ${['', 'blue', 'yellow'][G2[s[0]][s[1]]]} square in the ${pos(s[0], s[1])}: it ends up in the ${pos(s[2][0], s[2][1])}.`;
+  }
+  const explain = `In the top row the picture makes ${TN[T]}. Do the same to the bottom picture.` + track;
+  return finish('sv', level, matrix([gridFig(G1), gridFig(GT[T](G1, n)), gridFig(G2), null], 2), { svg: gridFig(ans), sig: gSig(ans) }, ds, explain,
+    { anim: T === 'flip' ? { kind: 'flip', from: gridFig(G2), to: gridFig(ans) } : { kind: 'rot', deg: { r90: 90, r270: -90, r180: 180 }[T], from: gridFig(G2), to: gridFig(ans) } });
+}
+
+/* folding: shapes that hang off a square fold over its edges and land inside, flipped over */
+const SIDE = ['top', 'right', 'bottom', 'left'];
+const SGEO = { top: { c: [50, 24], t: [1, 0], n: [0, -1] }, right: { c: [76, 50], t: [0, 1], n: [1, 0] }, bottom: { c: [50, 76], t: [-1, 0], n: [0, 1] }, left: { c: [24, 50], t: [0, -1], n: [-1, 0] } };
+const semiPts = (() => { const p = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * i / 14; p.push([12 * Math.cos(a), 12 * Math.sin(a)]); } return p; })();
+const FPTS = { tri: [[-12, 0], [12, 0], [0, 14]], rtl: [[-12, 0], [12, 0], [-12, 14]], rtr: [[-12, 0], [12, 0], [12, 14]], rect: [[-12, 0], [12, 0], [12, 10], [-12, 10]], semi: semiPts };
+const FDEPTH = { tri: 14, rtl: 14, rtr: 14, rect: 10, semi: 12 };
+const FNAME = { tri: 'triangle', semi: 'half circle', rect: 'rectangle', rtl: 'slanted triangle', rtr: 'slanted triangle' };
+const SIDESAY = { top: 'at the top', right: 'on the right', bottom: 'at the bottom', left: 'on the left' };
+const flapName = f => f.color + ' ' + FNAME[f.shape];
+const flapAt = f => flapName(f) + ' ' + SIDESAY[f.side];
+function flapSVG(f) {
+  const g = SGEO[f.side], D = FDEPTH[f.shape];
+  const pts = FPTS[f.shape].map(([u, v]) => { const w = f.mode === 'fold' ? -v : f.mode === 'slide' ? v - D : v; return [g.c[0] + u * g.t[0] + w * g.n[0], g.c[1] + u * g.t[1] + w * g.n[1]]; });
+  return `<path d="${P(pts)}" fill="${COL[f.color]}" stroke="${COL.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+}
+const SQ = `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="${COL.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+const foldFig = F => SQ + F.map(flapSVG).join('');
+const foldSig = F => F.map(f => f.side + ':' + f.shape + ':' + f.color + ':' + (f.shape === 'rect' && f.mode === 'slide' ? 'fold' : f.mode)).sort().join(',');
+function genSVfold(level) {
+  const nF = level === 1 ? 2 : level === 2 ? pick([2, 3]) : pick([3, 4]);
+  const shapes = level === 1 ? ['tri', 'semi', 'rect', 'tri'] : ['tri', 'semi', 'rect', 'rtl', 'rtr'];
+  const rotK = (level >= 3 && rand() < .45) ? pick([1, 3]) : 0;
+  const mk = () => shuffle(SIDE).slice(0, nF).map(s => ({ side: s, shape: pick(shapes), color: pick(['blue', 'yellow']), mode: 'out' }));
+  const E = mk(), Q = mk();
+  if (!Q.some(f => f.shape !== 'rect') || !E.some(f => f.shape !== 'rect') || foldSig(E) === foldSig(Q)) return null;
+  const set = (F, o) => F.map(f => Object.assign({}, f, o));
+  const rot = (F, k) => F.map(f => Object.assign({}, f, { side: SIDE[(SIDE.indexOf(f.side) + k) % 4] }));
+  const done = F => rot(set(F, { mode: 'fold' }), rotK);
+  const ans = done(Q), c = [];
+  const alter = (i, o) => ans.map((f, k) => k === i ? Object.assign({}, f, o) : f);
+  const idx = shuffle(ans.map((_, i) => i)), nonRect = idx.filter(i => ans[i].shape !== 'rect'), i1 = idx[1 % idx.length];
+  c.push({ F: alter(nonRect[0], { mode: 'slide' }), tag: 'fold', why: `The ${flapAt(ans[nonRect[0]])} slid in without flipping over.` });
+  if (rotK) { c.push({ F: set(Q, { mode: 'fold' }), tag: 'turn', why: 'The shapes folded in, but the picture did not make its quarter turn.' }); c.push({ F: rot(set(Q, { mode: 'fold' }), 4 - rotK), tag: 'turn', why: 'The picture turned the wrong way after folding.' }); }
+  const free = SIDE.filter(s => !ans.some(f => f.side === s));
+  if (free.length) c.push({ F: alter(idx[0], { side: pick(free) }), tag: 'place', why: `The ${flapName(ans[idx[0]])} that belongs ${SIDESAY[ans[idx[0]].side]} is on the wrong side.` });
+  else { const a = idx[0], b = idx[1]; c.push({ F: ans.map((f, k) => k === a ? Object.assign({}, f, { side: ans[b].side }) : k === b ? Object.assign({}, f, { side: ans[a].side }) : f), tag: 'place', why: `The ${flapName(ans[a])} and the ${flapName(ans[b])} traded places.` }); }
+  c.push({ F: ans.filter((_, k) => k !== idx[0]), tag: 'missing', why: `The ${flapAt(ans[idx[0]])} is missing.` });
+  c.push({ F: alter(i1, { color: ans[i1].color === 'blue' ? 'yellow' : 'blue' }), tag: 'color', why: `The ${FNAME[ans[i1].shape]} ${SIDESAY[ans[i1].side]} changed color. It should stay ${ans[i1].color}.` });
+  const lean = idx.find(i => ans[i].shape === 'rtl' || ans[i].shape === 'rtr');
+  if (lean !== undefined) c.push({ F: alter(lean, { shape: ans[lean].shape === 'rtl' ? 'rtr' : 'rtl' }), tag: 'fold', why: `The ${flapAt(ans[lean])} leans the wrong way.` });
+  if (!rotK) c.push({ F: Q, tag: 'nochange', why: 'Nothing folded. The shapes are still outside the square.' });
+  c.push({ F: set(ans, { mode: 'slide' }), tag: 'fold', why: 'The shapes slid in without flipping over.' });
+  c.push({ F: alter(idx[0], { shape: pick(['tri', 'semi', 'rect'].filter(s => s !== ans[idx[0]].shape)) }), tag: 'shape', why: `The ${flapAt(ans[idx[0]])} turned into a different shape.` });
+  c.push({ F: alter(idx[0], { color: ans[idx[0]].color === 'blue' ? 'yellow' : 'blue' }), tag: 'color', why: `The ${FNAME[ans[idx[0]].shape]} ${SIDESAY[ans[idx[0]].side]} changed color. It should stay ${ans[idx[0]].color}.` });
+  const seen = new Set([foldSig(ans)]), ds = [];
+  for (const x of c) { const s = foldSig(x.F); if (seen.has(s)) continue; seen.add(s); ds.push({ o: { svg: foldFig(x.F), sig: s }, tag: x.tag, why: x.why }); if (ds.length === 4) break; }
+  if (ds.length < 4) return null;
+  const explain = `Fold each shape over the edge it touches. ${cap(joinAnd(Q.map(f => `the ${flapName(f)} stays ${SIDESAY[f.side]}`)))}. Each one lands inside the square, flipped over.` + (rotK ? ` Then the whole picture makes a quarter turn to the ${rotK === 1 ? 'right' : 'left'}, so the shape ${SIDESAY.top} ends up ${SIDESAY[SIDE[rotK]]}.` : '');
+  const anim = { kind: 'fold', from: foldFig(Q), to: foldFig(ans), base: SQ, deg: rotK === 1 ? 90 : rotK === 3 ? -90 : 0,
+    flaps: Q.map(f => ({ svg: flapSVG(f), axis: (f.side === 'top' || f.side === 'bottom') ? 'Y' : 'X', origin: SGEO[f.side].c[0] + 'px ' + SGEO[f.side].c[1] + 'px' })) };
+  return finish('sv', level, matrix([foldFig(E), foldFig(done(E)), foldFig(Q), null], 2), { svg: foldFig(ans), sig: foldSig(ans) }, ds, explain, { anim });
+}
+
+/* ---------- pattern completion (patterns are functions of x,y so every crop is exact) ---------- */
+const TAU = Math.PI * 2;
+function patFn(p) {
+  const C = p.cols, n = C.length;
+  switch (p.kind) {
+    case 'stripes': { const cs = Math.cos(p.a), sn = Math.sin(p.a); return (x, y) => C[mod(Math.floor((x * cs + y * sn + p.ph) / p.per), n)]; }
+    case 'checker': return (x, y) => C[mod(Math.floor((x + p.ph) / p.per) + Math.floor((y + p.ph) / p.per), n)];
+    case 'rings': return (x, y) => C[mod(Math.floor((Math.hypot(x - p.cx, y - p.cy) + p.ph) / p.per), n)];
+    case 'boxes': return (x, y) => C[mod(Math.floor((Math.max(Math.abs(x - p.cx), Math.abs(y - p.cy)) + p.ph) / p.per), n)];
+    case 'diamonds': return (x, y) => C[mod(Math.floor((Math.abs(x - p.cx) + Math.abs(y - p.cy) + p.ph) / p.per), n)];
+    case 'waves': return (x, y) => C[mod(Math.floor((y + p.amp * Math.sin(x * p.f) + p.ph) / p.per), n)];
+    case 'dots': return (x, y) => {
+      const gx = mod(x + p.ph, p.per) - p.per / 2, gy = mod(y + p.ph, p.per) - p.per / 2;
+      if (gx * gx + gy * gy < p.r * p.r * p.per * p.per) { const k = Math.floor((x + p.ph) / p.per) + Math.floor((y + p.ph) / p.per); return n > 2 ? C[1 + mod(k, n - 1)] : C[1]; }
+      return C[0];
+    };
+    default: return (x, y) => C[mod(Math.floor((Math.atan2(y - p.cy, x - p.cx) + Math.PI + p.ph) / (TAU / p.k)), n)];
+  }
+}
+function specFn(s) {
+  const f = patFn(s.base); if (!s.mask) return f;
+  const g = patFn(s.inner), m = s.mask;
+  const dist = m.shape === 'circle' ? (x, y) => Math.hypot(x - m.cx, y - m.cy) : m.shape === 'diamond' ? (x, y) => Math.abs(x - m.cx) + Math.abs(y - m.cy) : (x, y) => Math.max(Math.abs(x - m.cx), Math.abs(y - m.cy));
+  return (x, y) => { const d = dist(x, y); if (Math.abs(d - m.R) < 0.011) return 3; return d < m.R ? g(x, y) : f(x, y); };
+}
+const optFn = o => { const f = specFn(o.s), v = o.v; return (u, w) => f(v.x + (o.fx ? 1 - u : u) * v.w, v.y + (o.fy ? 1 - w : w) * v.h); };
+const stemFn = spec => { const f = specFn(spec); return (u, w) => f(u * 1.5, w); };
+function sampleSig(o) { const f = optFn(o), a = []; for (let j = 0; j < 12; j++) for (let i = 0; i < 16; i++) a.push(f((i + .5) / 16, (j + .5) / 12)); return a; }
+const diff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d / a.length; };
+function randPat(level, notKind) {
+  const n = level === 1 ? 2 : pick([2, 3, 3]);
+  const kinds = (level === 1 ? ['stripes', 'stripes', 'checker', 'rings', 'boxes'] : ['stripes', 'checker', 'rings', 'boxes', 'diamonds', 'waves', 'dots', 'fan']).filter(k => k !== notKind);
+  const kind = pick(kinds), p = { kind, cols: shuffle([0, 1, 2]).slice(0, n), ph: rand() * 0.2, per: 0.13 + rand() * 0.07 };
+  if (kind === 'stripes') p.a = pick([0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 6, -Math.PI / 3]);
+  if (kind === 'checker') p.per = 0.17 + rand() * 0.08;
+  if (['rings', 'boxes', 'diamonds', 'fan'].includes(kind)) { p.cx = 0.45 + rand() * 0.6; p.cy = 0.3 + rand() * 0.4; }
+  if (kind === 'waves') { p.amp = 0.05 + rand() * 0.04; p.f = 7 + rand() * 5; }
+  if (kind === 'dots') { p.per = 0.2 + rand() * 0.06; p.r = 0.3 + rand() * 0.08; }
+  if (kind === 'fan') { p.k = n * 4; p.ph = rand(); }
+  return p;
+}
+const PCN = ['blue', 'yellow', 'white'];
+const PCW = { stripes: 'stripes', checker: 'squares', rings: 'rings', boxes: 'square rings', diamonds: 'diamond rings', waves: 'wavy stripes', dots: 'dots', fan: 'slices' };
+const MASKN = { circle: 'circle', diamond: 'diamond', box: 'square' };
+const NEAR = 0.26;
+function patSay(p) {
+  const cs = joinAnd(p.cols.map(c => PCN[c]));
+  if (p.kind === 'dots') return `${joinAnd(p.cols.slice(1).map(c => PCN[c]))} dots on a ${PCN[p.cols[0]]} background`;
+  if (p.kind === 'stripes') { const sn = Math.sin(p.a), cn = Math.cos(p.a); return `${cs} stripes ${Math.abs(sn) < .01 ? 'going up and down' : Math.abs(cn) < .01 ? 'going side to side' : -cn / sn < 0 ? 'slanting up to the right' : 'slanting down to the right'}`; }
+  return cs + ' ' + { checker: 'squares, like a checkerboard', rings: 'rings around one point', boxes: 'square rings, one inside the next', diamonds: 'diamond rings, one inside the next', waves: 'wavy stripes going side to side', fan: 'slices around one point, like a pie' }[p.kind];
+}
+function pcVariants(spec, view) {
+  const V = [], add = (s, v, tag, why, fx, fy) => V.push({ s, v, tag, why, fx: !!fx, fy: !!fy });
+  const w = PCW[spec.base.kind], mn = spec.mask ? MASKN[spec.mask.shape] : '';
+  const sw = p => { const q = clone(p), c = q.cols; q.cols = c.length === 2 ? [c[1], c[0]] : pick([[c[1], c[2], c[0]], [c[1], c[0], c[2]], [c[2], c[1], c[0]]]); return q; };
+  { const s = clone(spec); s.base = sw(s.base); add(s, view, 'color', `The colors of the ${w} are switched.`); }
+  if (spec.mask) { const s = clone(spec); s.inner = sw(s.inner); add(s, view, 'color', `The colors inside the big ${mn} are switched.`); }
+  { const s = clone(spec), other = [0, 1, 2].find(c => !s.base.cols.includes(c)); if (other !== undefined) { s.base.cols = [s.base.cols[0], other]; add(s, view, 'color', `It has ${PCN[other]} in it. This part of the picture has no ${PCN[other]}.`); } }
+  { const s = clone(spec); if (s.base.kind === 'fan') s.base.ph += TAU / s.base.k / 2; else s.base.ph += s.base.per / 2; add(s, view, 'place', `The ${w} are shifted over, so they do not meet the ones at the edges of the hole.`); }
+  const dx = view.w * (0.35 + rand() * 0.25) * (coin() ? 1 : -1), dy = view.h * (0.35 + rand() * 0.25) * (coin() ? 1 : -1);
+  add(spec, { x: view.x + dx, y: view.y, w: view.w, h: view.h }, 'place', 'This piece comes from a different spot in the picture, so the lines do not meet the edges of the hole.');
+  add(spec, { x: view.x, y: view.y + dy, w: view.w, h: view.h }, 'place', 'This piece comes from a different spot in the picture, so the lines do not meet the edges of the hole.');
+  for (const k of [1.7, 0.55]) { const s = clone(spec); if (s.base.kind === 'fan') s.base.k = k > 1 ? s.base.k / 2 : s.base.k * 2; else s.base.per *= k; add(s, view, 'scale', `The ${w} are too ${k > 1 ? 'big' : 'small'}.`); }
+  if (spec.mask) {
+    const a = clone(spec), f = pick([0.6, 1.5]); a.mask.R *= f; add(a, view, 'scale', `The big ${mn} is too ${f > 1 ? 'big' : 'small'}.`);
+    const b = clone(spec); b.mask.cx += pick([-1, 1]) * 0.16; b.mask.cy += pick([-1, 1]) * 0.13; add(b, view, 'place', `The big ${mn} is in the wrong spot.`);
+    const d = clone(spec); d.mask = null; d.inner = null; add(d, view, 'missing', `The edge of the big ${mn} is missing.`);
+  }
+  if (spec.base.kind === 'stripes') {
+    const s = clone(spec); s.base.a += Math.PI / 2; add(s, view, 'turn', 'The stripes go the wrong way.');
+    if (Math.abs(Math.sin(2 * spec.base.a)) > 0.1) { const t = clone(spec); t.base.a = -t.base.a; add(t, view, 'turn', 'The stripes slant the wrong way.'); }
+  }
+  add(spec, view, 'flip', 'It is flipped sideways, so the lines do not meet the edges of the hole.', true, false);
+  add(spec, view, 'flip', 'It is flipped upside down, so the lines do not meet the edges of the hole.', false, true);
+  return V;
+}
+function genPC(level) {
+  const spec = { base: randPat(level), inner: null, mask: null };
+  if (level === 3 || (level === 2 && rand() < .45)) {
+    spec.mask = { shape: pick(['circle', 'diamond', 'box']), cx: 0.5 + rand() * 0.5, cy: 0.35 + rand() * 0.3, R: 0.22 + rand() * 0.1 };
+    spec.inner = randPat(Math.min(level, 2), spec.base.kind);
+  }
+  const w = 0.4 + rand() * 0.1, h = 0.3 + rand() * 0.08;
+  let x = 0.1 + rand() * (1.4 - w - 0.1), y = 0.08 + rand() * (0.84 - h);
+  if (spec.mask) { const a = rand() * TAU, m = spec.mask; x = Math.min(1.4 - w, Math.max(0.1, m.cx + m.R * Math.cos(a) - w / 2)); y = Math.min(0.92 - h, Math.max(0.08, m.cy + m.R * Math.sin(a) - h / 2)); }
+  const view = { x, y, w, h }, correct = { s: spec, v: view, fx: false, fy: false }, cs = sampleSig(correct);
+  const counts = [0, 0, 0, 0]; cs.forEach(c => counts[c]++);
+  const fills = counts.slice(0, 3).filter(c => c > 0).sort((a, b) => b - a);
+  if (fills.length < 2 || fills[1] / cs.length < 0.16) return null;
+  if (spec.mask && (counts[3] < 4 || counts[3] > 60)) return null;
+  const groups = {}; for (const v of pcVariants(spec, view)) (groups[v.tag] = groups[v.tag] || []).push(v);
+  const order = shuffle(Object.keys(groups)), picked = [], sigs = [];
+  /* a wrong piece must differ from the right one, and from the other wrong ones, over a big part of its area */
+  for (let round = 0; round < 4 && picked.length < 4; round++) for (const t of order) {
+    const v = groups[t][round]; if (!v || picked.length >= 4) continue;
+    const s = sampleSig(v);
+    if (diff(s, cs) < NEAR || sigs.some(o => diff(s, o) < NEAR)) continue;
+    picked.push({ o: { pc: v, sg: s }, tag: v.tag, why: v.why }); sigs.push(s);
+  }
+  if (picked.length < 4) return null;
+  const mn = spec.mask ? MASKN[spec.mask.shape] : '';
+  const explain = `The picture is ${patSay(spec.base)}.` + (spec.mask ? ` A big ${mn} with a dark outline sits on top, and inside it are ${patSay(spec.inner)}. The hole covers part of the ${mn}'s edge, so the right piece shows that edge with the right pattern on each side of it.` : '') + ` The right piece keeps the ${PCW[spec.base.kind]} going across the hole with no break: same colors, same size, and lined up at every edge.`;
+  const q = finish('pc', level, { pc: spec }, { pc: correct, sg: cs }, picked, explain, { hole: { x: x / 1.5, y, w: w / 1.5, h }, ar: w / h });
+  q.prompt = 'Which piece finishes the picture?';
+  return q;
+}
+
+const KIND = { pc: genPC, ra22: l => genRA22(Math.min(l, 2)), ra33: genRA33, sr: genSR, stack: genSVcombine, turn: genSVturn, fold: genSVfold };
+function genKind(kind, level) {
+  level = Math.max(1, Math.min(3, level || 1));
+  for (let t = 0; t < 80; t++) { const q = KIND[kind](level); if (q) { q.level = level; q.kind = kind; return q; } }
+  return genKind(kind, 1);
+}
+function gen(type, level) {
+  level = Math.max(1, Math.min(3, level || 1));
+  const r = rand();
+  const kind = type === 'pc' ? 'pc' : type === 'sr' ? 'sr' : type === 'ra' ? (level >= 3 && r < .65 ? 'ra33' : 'ra22')
+    : level === 1 ? (r < .6 ? 'stack' : 'fold') : level === 2 ? (r < .4 ? 'stack' : r < .8 ? 'fold' : 'turn') : (r < .35 ? 'stack' : r < .7 ? 'fold' : 'turn');
+  return genKind(kind, level);
+}
+return { gen, genKind, NEAR, fig, matrix, optFn, stemFn, diff, RGB, COL, SHAPE, seed, unseed, hash, shuffle, rand };
+})();
+
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, el) => (el || document).querySelector(s);
+const view = $('#view');
+const KEY = 'puzzlegym.v1';
+const TYPES = ['pc', 'ra', 'sr', 'sv'];
+const TNAME = { pc: 'Pattern Completion', ra: 'Reasoning by Analogy', sr: 'Serial Reasoning', sv: 'Spatial Visualization', mix: 'Mixed Practice' };
+const TBLURB = { pc: 'Find the piece that fills the hole.', ra: 'See what changes. Do it again.', sr: 'Every row uses the same pictures.', sv: 'Stack, fold or turn shapes in your head.' };
+const RANKS = [[0, 'Rookie'], [20, 'Pattern Spotter'], [50, 'Shape Detective'], [100, 'Puzzle Pro'], [170, 'Matrix Master'], [260, 'Brain Champion']];
+const MEDALS = [5, 15, 30], MEDAL_NAME = ['Bronze', 'Silver', 'Gold'];
+const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 4, sr: 3, sv: 3 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 14, sr: 13, sv: 13 }, name: 'Full practice test' } };
+const LET = 'ABCDE';
+const PACE = 37.5; // seconds per puzzle on the real test: 30 minutes for 48 puzzles
+/* What each kind of wrong answer means: [name for grown-ups, advice for grown-ups, hint for the child] */
+const TAGS = {
+  color: ['Color', 'Picks the right shape in the wrong color. Have them say the color out loud before choosing.', 'Look again at the colors.'],
+  shape: ['Shape', 'Gets the color or number right but the shape wrong. Name the shape first, then look for it.', 'Look again at the shape.'],
+  size: ['Size', 'Mixes up big and small. Ask: did it grow or shrink?', 'Is it big or small?'],
+  turn: ['Turning and direction', 'Loses track of which way a shape points after it turns. Turn a real object a quarter turn at a time and use the Watch it turn button.', 'Which way should it point?'],
+  flip: ['Flip or turn', 'Mixes up a mirror flip with a turn. Follow one corner from start to finish.', 'Is it a flip or a turn? Check one corner.'],
+  count: ['How many', 'Miscounts the shapes. Touch each one while counting.', 'Count how many.'],
+  inside: ['Inside shape', 'Gets the outside right but misses what is inside it. Check the outside first, then the inside.', 'Check the shape inside.'],
+  nochange: ['Forgot to make the change', 'Picks a picture that looks just like its neighbor. Ask what changed in the top row, then do the same thing below.', 'Something has to change. What changed in the top row?'],
+  copy: ['Copied the row above', 'Picks the answer to the top row. The bottom row starts from a different picture.', 'That one belongs to the top row.'],
+  order: ['Repeated a picture', 'Picks a picture that is already in that row. Each row uses every picture once, so cross off the ones already there.', 'That one is already in this row.'],
+  missing: ['Left a piece out', 'Drops a line or dot when two pictures are stacked. Check that every part from both pictures is still there.', 'A piece is missing.'],
+  extra: ['Added an extra piece', 'Picks an answer with a part that was in neither picture.', 'There is an extra piece.'],
+  place: ['Lining things up', 'Lines or pieces sit in the wrong spot. Trace each line from the edge of the hole with a finger.', 'The pieces do not line up.'],
+  fold: ['Folding', 'Slides a shape into the square without flipping it, or leans it the wrong way. Fold a real paper flap over an edge and use the Watch it fold button.', 'When it folds in, it flips over. Which way does it point now?'],
+  scale: ['Stripe size', 'Picks stripes that are too wide or too thin. Compare the width right at the edge of the hole.', 'The stripes are the wrong size.']
+};
+
+/* ---------- saved progress (kept on this tablet only) ---------- */
+const GRADE = 3; // NNAT Level D covers grades 3 and 4: same four kinds as grade 2, harder puzzles
+const fresh = () => ({ v: 1, grade: GRADE, stars: 0, streak: 0, best: 0, sound: true, rounds: 0, lvl: { pc: 2, ra: 2, sr: 2, sv: 2 }, up: { pc: 0, ra: 0, sr: 0, sv: 0 }, down: { pc: 0, ra: 0, sr: 0, sv: 0 },
+  by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [] });
+let S = fresh(), session = null, keyQs = [], timer = null, watching = null;
+function load() { try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { const old = o.grade !== GRADE; S = Object.assign(fresh(), o); if (old) { for (const t of TYPES) S.lvl[t] = Math.max(2, S.lvl[t] || 1); S.grade = GRADE; } } } } catch (e) { } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+const rankOf = st => { let i = 0; RANKS.forEach((r, k) => { if (st >= r[0]) i = k; }); return i; };
+const medalsOf = t => MEDALS.filter(m => S.by[t].ok >= m).length;
+const starSVG = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#f6c42d" stroke="#16264a" stroke-width="2" stroke-linejoin="round">${NN.SHAPE.star(8.5)}</g></svg>`;
+
+/* ---------- little rewards ---------- */
+let actx = null;
+function tone(freqs) {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.1; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.26); });
+  } catch (e) { }
+}
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+function confetti() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#2463c9', '#f6c42d', '#ffffff'], ps = [];
+  for (let i = 0; i < 70; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 4, r: 7 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % 3], k: i % 3 });
+  const t0 = performance.now();
+  (function step(now) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (now - t0 > 2200) return;
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.strokeStyle = '#16264a'; ctx.lineWidth = 2; ctx.beginPath();
+      if (p.k === 0) ctx.arc(0, 0, p.r * .6, 0, 7); else if (p.k === 1) ctx.rect(-p.r * .55, -p.r * .55, p.r * 1.1, p.r * 1.1); else { ctx.moveTo(0, -p.r * .7); ctx.lineTo(p.r * .7, p.r * .6); ctx.lineTo(-p.r * .7, p.r * .6); ctx.closePath(); }
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    requestAnimationFrame(step);
+  })(t0);
+}
+function bar() {
+  $('#stars').textContent = S.stars;
+  $('#streak').textContent = S.streak >= 2 ? S.streak + ' in a row' : 'Best run ' + S.best;
+  $('#sound').textContent = S.sound ? 'Sound on' : 'Sound off';
+  $('#sound').setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+}
+function addStars(n) {
+  const before = rankOf(S.stars); S.stars += n; const after = rankOf(S.stars);
+  const c = $('#starchip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  if (after > before) { toast('New rank: ' + RANKS[after][1] + '!'); confetti(); tone([523, 659, 784, 1047]); }
+}
+function record(type, ok, ms, tag) {
+  const b = S.by[type], m0 = medalsOf(type);
+  b.n++; if (ok) b.ok++; b.ms += Math.max(0, Math.min(ms, 120000));
+  if (tag) { S.tags[tag] = (S.tags[tag] || 0) + 1; S.tagT[type][tag] = (S.tagT[type][tag] || 0) + 1; }
+  const m1 = medalsOf(type); if (m1 > m0) toast(MEDAL_NAME[m1 - 1] + ' medal in ' + TNAME[type] + '!');
+}
+
+/* ---------- drawing ---------- */
+function paint(cv, fn, hole) {
+  const W = cv.width, H = cv.height, ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, RGB = NN.RGB;
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    const v0 = (y + .25) / H, v1 = (y + .75) / H;
+    for (let x = 0; x < W; x++) {
+      const u0 = (x + .25) / W, u1 = (x + .75) / W, a = RGB[fn(u0, v0)], b = RGB[fn(u1, v0)], c = RGB[fn(u0, v1)], e = RGB[fn(u1, v1)];
+      d[p++] = (a[0] + b[0] + c[0] + e[0]) >> 2; d[p++] = (a[1] + b[1] + c[1] + e[1]) >> 2; d[p++] = (a[2] + b[2] + c[2] + e[2]) >> 2; d[p++] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const lw = Math.max(3, W / 110); ctx.lineWidth = lw; ctx.strokeStyle = NN.COL.ink; ctx.strokeRect(lw / 2, lw / 2, W - lw, H - lw);
+  if (hole) {
+    const hx = hole.x * W, hy = hole.y * H, hw = hole.w * W, hh = hole.h * H;
+    ctx.fillStyle = '#e4e9f4'; ctx.fillRect(hx, hy, hw, hh);
+    ctx.setLineDash([W / 45, W / 65]); ctx.strokeRect(hx, hy, hw, hh); ctx.setLineDash([]);
+    ctx.fillStyle = NN.COL.ink; ctx.font = `800 ${Math.round(hh * .62)}px Grandstander, 'Trebuchet MS', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', hx + hw / 2, hy + hh / 2 + hh * .04);
+  }
+}
+function paintQ(root, q) {
+  if (q.type !== 'pc') return;
+  const st = $('canvas.pc-stem', root); if (st) paint(st, NN.stemFn(q.stem.pc), q.hole);
+  root.querySelectorAll('canvas.pc-opt').forEach(cv => paint(cv, NN.optFn(q.options[+cv.dataset.i].pc)));
+}
+const stemHTML = (q, small) => q.type === 'pc' ? `<canvas class="pc-stem" width="${small ? 330 : 600}" height="${small ? 220 : 400}" role="img" aria-label="Picture with a piece missing"></canvas>` : q.stem;
+const optInner = (q, i, small) => q.type === 'pc' ? `<canvas class="pc-opt" data-i="${i}" width="${small ? 120 : 200}" height="${Math.round((small ? 120 : 200) / q.ar)}"></canvas>` : `<svg viewBox="0 0 100 100" aria-hidden="true">${q.options[i].svg}</svg>`;
+
+/* ---------- home ---------- */
+function home() {
+  stopTimer(); session = null; keyQs = [];
+  const r = rankOf(S.stars), next = RANKS[r + 1], lo = RANKS[r][0], pct = next ? Math.round(100 * (S.stars - lo) / (next[0] - lo)) : 100;
+  const thumbs = {};
+  const card = t => {
+    const q = thumbs[t] = NN.gen(t, 1), m = medalsOf(t);
+    return `<button class="station" data-go="${t}"><span class="thumb">${stemHTML(q, true)}</span><span><h3>${TNAME[t]}</h3><p class="blurb">${TBLURB[t]}</p>
+      <span class="meta"><span>Level ${S.lvl[t]} of 3</span><span class="medals" aria-label="${m} of 3 medals">${[0, 1, 2].map(i => `<i class="${i < m ? 'bsg'[i] : ''}"></i>`).join('')}</span></span></span></button>`;
+  };
+  view.innerHTML = `<section class="home">
+    <div class="hello">
+      <div><h1>Puzzle Gym</h1><p class="sub">Third grade practice. Start with Training, then pick a station. Ten puzzles make a round.</p></div>
+      <div class="rank"><div class="line"><span>${RANKS[r][1]}</span><span>${next ? (next[0] - S.stars) + ' stars to ' + next[1] : 'Top rank!'}</span></div><div class="meter"><i style="width:${Math.max(4, pct)}%"></i></div></div>
+    </div>
+    <div class="cols">
+      <div class="stations"><button class="station wide train" data-train="pc"><span><h3>Training</h3><p class="blurb">New here? Learn the steps for each kind of puzzle first.</p></span></button>
+        ${TYPES.map(card).join('')}
+        <button class="station wide mix" data-go="mix"><span><h3>Mixed Practice</h3><p class="blurb">All four kinds, one after another.</p></span></button></div>
+      <aside class="tests">
+        <h2>Test time</h2>
+        <p>No hints, and the clock runs. Two tablets with the same code get the same test.</p>
+        <label for="code">Test code <input id="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Empty = new test"></label>
+        <button class="btn go" data-test="mini">Mini test<small>12 puzzles, 8 minutes</small></button>
+        <button class="btn" data-test="full">Full practice test<small>48 puzzles, 30 minutes</small></button>
+        <button class="link" data-view="report">Grown-ups: see the report and answer keys</button>
+      </aside>
+    </div></section>`;
+  for (const t of TYPES) paintQ($(`[data-go="${t}"]`), thumbs[t]);
+  bar();
+}
+
+/* ---------- practice ---------- */
+function startPractice(type) { session = { mode: 'practice', type, i: 0, total: 10, res: [], stars: 0 }; newQ(); }
+function newQ() {
+  const s = session, r = Math.random(), t = s.type === 'mix' ? (r < .2 ? 'pc' : r < .5 ? 'ra' : r < .75 ? 'sr' : 'sv') : s.type;
+  s.q = NN.gen(t, S.lvl[t]); s.tries = 0; s.done = false; s.t0 = Date.now(); renderQ();
+}
+function renderQ() {
+  const s = session, q = s.q, test = s.mode === 'test';
+  const dots = test ? '' : `<div class="dots" aria-label="Puzzle ${s.i + 1} of ${s.total}">${Array.from({ length: s.total }, (_, k) => `<i class="${k < s.res.length ? (s.res[k] ? 'ok' : 'no') : k === s.i ? 'now' : ''}"></i>`).join('')}</div>`;
+  view.innerHTML = `<section class="play">
+    <div class="top">
+      <button class="btn quiet" data-act="quit">${test ? 'End test' : 'Home'}</button>
+      <div class="where"><strong>${test ? `Puzzle ${s.i + 1} of ${s.qs.length}` : TNAME[q.type]}</strong><span>${q.prompt}</span></div>
+      ${test ? `<div class="chip">Code ${s.code}</div><div class="clock" id="clock" aria-label="Time left"></div>` : dots}
+    </div>
+    <div class="stem">${stemHTML(q)}</div>
+    <div class="opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<button class="opt" data-opt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`).join('')}</div>
+    <div class="fb" id="fb" aria-live="polite"></div></section>`;
+  paintQ(view, q);
+  if (test) { if (s.sel[s.i] != null) view.querySelectorAll('.opt')[s.sel[s.i]].classList.add('picked'); testFb(); tick(); }
+  else $('#fb').innerHTML = `<p>Tap the one that fits.</p>`;
+}
+const WLABEL = a => a.kind === 'flip' ? 'Watch it flip' : a.kind === 'fold' ? 'Watch it fold' : 'Watch it turn';
+const watchBtn = q => q.anim ? `<button class="btn quiet" data-watch="cur">${WLABEL(q.anim)}</button>` : '';
+function choose(i) {
+  const s = session; if (!s) return;
+  const q = s.q, btns = view.querySelectorAll('.opt');
+  if (s.mode === 'test') { s.sel[s.i] = i; btns.forEach((b, k) => b.classList.toggle('picked', k === i)); tone([520]); return; }
+  if (s.done || btns[i].disabled) return;
+  const first = s.tries === 0, ms = Date.now() - s.t0, t = q.type;
+  if (i === q.answer) {
+    s.done = true; btns[i].classList.add('right'); btns.forEach((b, k) => { b.disabled = true; if (k !== i) b.classList.add('dim'); });
+    const gain = first ? 2 : 1; s.stars += gain;
+    if (first) {
+      record(t, true, ms); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
+      if (++S.up[t] >= 3 && S.lvl[t] < 3) { S.lvl[t]++; S.up[t] = 0; toast('Level ' + S.lvl[t] + ' puzzles unlocked!'); }
+      else if (S.streak > 0 && S.streak % 5 === 0) toast(S.streak + ' in a row!');
+    }
+    addStars(gain); tone(first ? [660, 880] : [660]);
+    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+  } else {
+    btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; s.tries++;
+    const tag = q.tags[i];
+    if (first) { record(t, false, ms, tag); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
+    tone([200]);
+    if (s.tries >= 2) {
+      s.done = true; btns.forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('right'); });
+      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+      if (q.anim) watch(q);
+    } else $('#fb').innerHTML = `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]} Try again.</p>`;
+  }
+  bar(); save();
+  const nb = $('[data-act="next"]'); if (nb && !watching) nb.focus({ preventScroll: true });
+}
+function next() {
+  const s = session; if (!s) return;
+  if (s.mode === 'test') { leaveQ(); if (s.i + 1 < s.qs.length) { s.i++; s.q = s.qs[s.i]; s.t0 = Date.now(); renderQ(); } else askFinish(); return; }
+  if (!s.done) return;
+  s.i++; if (s.i >= s.total) roundEnd(); else newQ();
+}
+function roundEnd() {
+  const s = session, ok = s.res.filter(Boolean).length; S.rounds++; save();
+  if (ok >= 7) { confetti(); tone([523, 659, 784]); }
+  view.innerHTML = `<section class="page"><h1>${ok >= 9 ? 'Amazing round!' : ok >= 7 ? 'Great round!' : 'Round done!'}</h1>
+    <div class="panel"><p class="big">${ok} of ${s.total}</p><p class="lead">right on the first try. You earned ${s.stars} stars.</p></div>
+    <div class="row"><button class="btn go" data-go="${s.type}">Another round of ${TNAME[s.type]}</button><button class="btn" data-view="home">Pick a new station</button></div></section>`;
+  session = null; bar();
+}
+
+/* ---------- tests ---------- */
+const normCode = v => (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const randCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
+function buildTest(code, kind) {
+  const plan = TEST[kind].plan, slots = [];
+  for (const t of TYPES) for (let k = 0; k < plan[t]; k++) { const f = (k + .5) / plan[t]; slots.push({ t, lvl: f < .17 ? 1 : f < .55 ? 2 : 3 }); }
+  NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|order'));
+  const ordered = [1, 2, 3].flatMap(l => NN.shuffle(slots.filter(s => s.lvl === l)));
+  const qs = ordered.map((s, i) => { NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|' + i)); return NN.gen(s.t, s.lvl); });
+  NN.unseed(); return qs;
+}
+function testIntro(kind) {
+  const inp = $('#code'), code = normCode(inp ? inp.value : '') || randCode(), T = TEST[kind];
+  session = { mode: 'intro', kind, code };
+  view.innerHTML = `<section class="page"><h1>${T.name}</h1>
+    <div class="panel"><p class="muted">Test code</p><p class="code">${code}</p><p class="lead" style="margin-top:10px">Type this code on another tablet to get the very same test.</p></div>
+    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes. No hints this time. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
+    <div class="row"><button class="btn go" data-act="begin">Start the clock</button><button class="btn" data-view="home">Not now</button></div></section>`;
+}
+function beginTest() {
+  const { kind, code } = session, qs = buildTest(code, kind);
+  session = { mode: 'test', kind, code, qs, i: 0, q: qs[0], sel: qs.map(() => null), ms: qs.map(() => 0), end: Date.now() + TEST[kind].secs * 1000, start: Date.now(), t0: Date.now() };
+  stopTimer(); timer = setInterval(tick, 500); renderQ();
+}
+function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+function tick() {
+  const s = session; if (!s || s.mode !== 'test') return;
+  const left = Math.max(0, Math.round((s.end - Date.now()) / 1000)), c = $('#clock');
+  if (c) { c.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); c.classList.toggle('low', left <= 60); }
+  if (left <= 0) finishTest(true);
+}
+function leaveQ() { const s = session; s.ms[s.i] += Date.now() - s.t0; }
+function testFb() {
+  const s = session, last = s.i + 1 >= s.qs.length;
+  $('#fb').innerHTML = `<p class="muted">Pick an answer, then tap ${last ? 'Finish' : 'Next'}.</p><button class="btn" data-act="back" ${s.i === 0 ? 'disabled' : ''}>Back</button><button class="btn go" data-act="next">${last ? 'Finish' : 'Next'}</button>`;
+}
+function askFinish() {
+  const s = session, open = s.sel.filter(v => v == null).length; s.t0 = Date.now();
+  if (!open) return finishTest(false);
+  $('#fb').innerHTML = `<p><b>${open} ${open === 1 ? 'puzzle has' : 'puzzles have'} no answer yet.</b></p><button class="btn" data-act="firstopen">Go to the first one</button><button class="btn go" data-act="finish">Finish anyway</button>`;
+}
+function finishTest(timeUp) {
+  const s = session; if (!s || s.mode !== 'test') return;
+  if (!timeUp) leaveQ(); else s.ms[s.i] += Date.now() - s.t0;
+  stopTimer();
+  const by = { pc: [0, 0], ra: [0, 0], sr: [0, 0], sv: [0, 0] }; let ok = 0;
+  s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel]); });
+  const secs = Math.min(TEST[s.kind].secs, Math.round((Date.now() - s.start) / 1000));
+  S.tests.unshift({ d: Date.now(), kind: s.kind, code: s.code, n: s.qs.length, ok, secs, by }); S.tests = S.tests.slice(0, 12);
+  addStars(ok); save(); bar();
+  if (ok / s.qs.length >= .7) confetti();
+  const done = s; session = null; keyQs = done.qs;
+  view.innerHTML = `<section class="page"><h1>${timeUp ? 'Time is up!' : 'Test done!'}</h1>
+    <div class="panel"><p class="big">${ok} of ${done.qs.length}</p><p class="lead">right, in ${fmtTime(secs)}. You earned ${ok} stars. Test code <b>${done.code}</b>.</p></div>
+    <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], by[t][0], by[t][1], '')).join('')}</div>
+    <div class="row"><button class="btn go" data-view="home">Back to the gym</button><button class="btn" data-view="report">Grown-up report</button></div>
+    <h2>Answer key</h2>${done.qs.map((q, k) => keyItem(q, k, done.sel[k], true)).join('')}</section>`;
+  paintKeys();
+}
+const fmtTime = s => Math.floor(s / 60) + ' min ' + (s % 60) + ' sec';
+const barRow = (name, ok, n, extra, weak) => `<div class="barrow ${weak ? 'weak' : ''}"><span><b>${name}</b>${extra ? `<small>${extra}</small>` : ''}</span><span class="meter"><i style="width:${n ? Math.max(3, Math.round(100 * ok / n)) : 0}%"></i></span><span>${n ? ok + ' of ' + n : 'none yet'}</span></div>`;
+function keyItem(q, k, sel, taken) {
+  const chip = !taken ? '' : sel == null ? '<span class="tag skip">No answer</span>' : sel === q.answer ? '<span class="tag ok">Right</span>' : '<span class="tag no">Missed</span>';
+  return `<article class="key"><header><span class="num">${k + 1}</span><span class="kind">${TNAME[q.type]}</span>${chip}</header>${keyBody(q, k, sel, taken)}</article>`;
+}
+function paintKeys() {
+  const items = Array.from(view.querySelectorAll('.key')); let k = 0;
+  (function go() { if (k >= items.length || !items[k].isConnected) return; paintQ(items[k], keyQs[k]); k++; setTimeout(go, 0); })();
+}
+function keyView(kind) {
+  const code = normCode($('#keycode').value);
+  if (!code) { $('#keymsg').textContent = 'Type the test code first.'; $('#keycode').focus(); return; }
+  keyQs = buildTest(code, kind);
+  view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="report">Back to the report</button></div>
+    <h1>Answer key</h1><p class="lead">${TEST[kind].name}, code <b>${code}</b>. Each puzzle shows the right answer and why it fits.</p>
+    ${keyQs.map((q, k) => keyItem(q, k, null, false)).join('')}</section>`;
+  view.scrollTop = 0; paintKeys();
+}
+
+
+/* ---------- training: the steps for each kind of puzzle ---------- */
+const LESSONS = {
+  pc: { what: 'A picture has a piece missing. Pick the piece that finishes it.', parts: [
+    { kind: 'pc', title: 'Fill the hole', steps: ['Look at the whole picture. What is the pattern? Stripes, rings, squares?', 'Look at the edges of the hole. Which colors touch each edge?', 'Follow each line into the hole with your finger. It keeps going the same way and stays the same width.', 'Check your piece on all four edges. If one edge does not match, cross that answer out.'] }] },
+  ra: { what: 'The pictures in a row go together in some way. Find how, then make the next row go together the same way.', parts: [
+    { kind: 'ra22', title: 'Two rows, one change', steps: ['Look at the top row. What changed from the first picture to the second? Say it out loud.', 'Check five things: color, size, direction, how many, and what is inside.', 'Go to the bottom row. Make the same change to that picture.', 'Find your picture in the answers. Do not pick the one that belongs to the top row.'] },
+    { kind: 'ra33', title: 'Bigger grids', steps: ['Go across one row. What is the same in every box?', 'Go down one column. What is the same in every box?', 'The empty box has to match its row and its column.'] }] },
+  sr: { what: 'The same pictures are in every row, but they move over each time.', parts: [
+    { kind: 'sr', title: 'Find the one that is missing', steps: ['Name the pictures in the top row.', 'Look at the next row. The same pictures are there, but each one slid over one spot.', 'Find the row with the empty box. Which picture is not there yet?', 'Check the column too. Every column has each picture one time.', 'On harder puzzles the shapes and the colors slide in different directions. Find the shape first, then the color.'] }] },
+  sv: { what: 'Move shapes in your head. You may need to stack them, fold them or turn them.', parts: [
+    { kind: 'stack', title: 'Stacking', steps: ['Look at the first picture. Then look at the second picture.', 'In your head, slide one on top of the other. Nothing turns and nothing moves away.', 'The answer has every line and dot from both pictures.', 'Count the parts. None missing, none extra.'] },
+    { kind: 'fold', title: 'Folding', steps: ['Find each shape that sticks out of the square.', 'Fold it over the edge it touches, like closing the cover of a book.', 'It lands inside the square, on the same side, flipped over. A point that stuck out now points in.', 'The color stays the same. Check one shape at a time.', 'On harder puzzles the whole picture also turns after it folds. The top row shows you how.'] },
+    { kind: 'turn', title: 'Turning', steps: ['Pick one colored square or one corner to watch.', 'In the top row, see where it went. A quarter turn, a half turn or a mirror flip?', 'Move the same spot the same way in the bottom picture.', 'Check a second spot to be sure.'] }] }
+};
+const keyBody = (q, k, sel, taken, pickable) => { const el = pickable ? 'button' : 'div'; return `<div class="key-body"><div class="key-stem">${stemHTML(q, true)}</div><div>
+      <div class="key-opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<${el} class="kopt ${i === q.answer ? 'right' : sel === i ? 'wrong' : ''}"${pickable ? ` data-expick="${k}:${i}" aria-label="Answer ${LET[i]}"` : ''}>${optInner(q, i, true)}<span class="let">${LET[i]}</span>${i === q.answer ? '<span class="mark">Right answer</span>' : sel === i ? '<span class="mark">Your pick</span>' : ''}</${el}>`).join('')}</div>
+      ${pickable ? '<p class="exmsg" aria-live="polite">Tap the one you think fits.</p>' : ''}
+      <p class="why"><b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>
+      <ul class="whynot">${q.options.map((o, i) => i === q.answer ? '' : `<li class="${sel === i ? 'mine' : ''}"><b>${LET[i]}</b><span>${sel === i ? 'Your pick. ' : ''}${q.whys[i] || ''}</span></li>`).join('')}</ul>
+      ${q.anim ? `<button class="btn quiet" data-watch="${k}">${WLABEL(q.anim)}</button>` : ''}</div></div>`; };
+const exampleItem = (q, k) => `<article class="key hide" data-ex="${k}"><header><span class="kind">Try it. Tap the one that fits.</span></header>${keyBody(q, k, null, false, true)}
+    <div class="row"><button class="btn go" data-reveal="${k}">Show the answer</button><button class="btn" data-newex="${k}">New example</button></div></article>`;
+let trainType = 'pc';
+function train(type) {
+  stopTimer(); session = null; trainType = LESSONS[type] ? type : 'pc';
+  const L = LESSONS[trainType]; keyQs = L.parts.map(p => NN.genKind(p.kind, 1));
+  view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
+    <h1>Training</h1>
+    <div class="row">${TYPES.map(t => `<button class="btn ${t === trainType ? 'blue' : ''}" data-train="${t}" aria-pressed="${t === trainType}">${TNAME[t]}</button>`).join('')}</div>
+    <p class="lead">${L.what}</p>
+    ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2><ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
+    <div class="panel"><h3>On test day</h3><ul class="tips"><li>Look at all five answers before you pick.</li><li>Stuck? Cross out the ones that cannot be right, pick the best one left, and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
+    <div class="row"><button class="btn go" data-go="${trainType}">Practice ${TNAME[trainType]}</button></div></section>`;
+  view.scrollTop = 0; paintKeys();
+}
+function pickExample(k, i) {
+  const el = $(`[data-ex="${k}"]`), q = keyQs[k]; if (!el || !q || !el.classList.contains('hide')) return;
+  const msg = $('.exmsg', el), tiles = el.querySelectorAll('.kopt');
+  if (i === q.answer) { el.classList.remove('hide'); msg.innerHTML = `<b class="good">Yes, ${LET[i]}!</b>`; const rb = $('[data-reveal]', el); if (rb) rb.hidden = true; tone([660, 880]); }
+  else { tiles[i].classList.add('wrong'); msg.innerHTML = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} Try again.`; tone([200]); }
+}
+function newExample(k) {
+  const el = $(`[data-ex="${k}"]`), part = LESSONS[trainType].parts[k]; if (!el || !part) return;
+  keyQs[k] = NN.genKind(part.kind, 2); el.outerHTML = exampleItem(keyQs[k], k); paintQ($(`[data-ex="${k}"]`), keyQs[k]);
+}
+
+/* ---------- watch it turn / flip / fold ---------- */
+function watch(q) {
+  const a = q.anim; if (!a) return; watching = q;
+  const cap = a.kind === 'fold' ? (a.deg ? 'Each shape folds in. Then the picture makes a quarter turn.' : 'Each shape folds over its edge and lands inside, flipped over.')
+    : a.kind === 'flip' ? 'It flips sideways, like in a mirror.' : a.deg === 180 ? 'A half turn. It ends upside down.' : a.deg > 0 ? 'A quarter turn to the right.' : 'A quarter turn to the left.';
+  const moving = a.kind === 'fold' ? a.base + a.flaps.map(f => `<g class="flap">${f.svg}</g>`).join('') : a.from;
+  const m = $('#modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wtitle"><h2 id="wtitle">${WLABEL(a)}</h2>
+    <div class="anim"><figure><svg viewBox="0 0 100 100">${a.from}</svg><figcaption>Start</figcaption></figure><span class="arrow" aria-hidden="true">&rarr;</span>
+      <figure><svg viewBox="-12 -12 124 124"><g opacity=".16">${a.from}</g><g id="mover">${moving}</g><g id="final" opacity="0">${a.to}</g></svg><figcaption>${cap}</figcaption></figure></div>
+    <p>${a.kind === 'fold' ? 'Watch one shape at a time. A point that stuck out ends up pointing in.' : 'Keep your eye on one corner and follow where it goes.'} The last picture is the answer.</p>
+    <div class="row"><button class="btn" data-act="replay">Play again</button><button class="btn go" data-act="close">Got it</button></div></div>`;
+  m.hidden = false; playAnim(); $('[data-act="close"]', m).focus({ preventScroll: true });
+}
+function playAnim() {
+  const a = watching && watching.anim, mv = $('#mover'), fin = $('#final'); if (!a || !mv) return;
+  mv.style.transformOrigin = '50px 50px';
+  if (!mv.animate) { mv.setAttribute('opacity', '0'); fin.setAttribute('opacity', '1'); return; }
+  const ease = { easing: 'ease-in-out', fill: 'both' };
+  let t = 700;
+  if (a.kind === 'fold') {
+    mv.querySelectorAll('.flap').forEach((g, i) => { const f = a.flaps[i]; g.style.transformOrigin = f.origin; g.animate([{ transform: `scale${f.axis}(1)` }, { transform: `scale${f.axis}(-1)` }], Object.assign({ duration: 1100, delay: t }, ease)); t += 1350; });
+    if (a.deg) { mv.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${a.deg}deg)` }], Object.assign({ duration: 1500, delay: t + 200 }, ease)); t += 1700; }
+  } else {
+    const dur = a.kind === 'flip' ? 1800 : Math.abs(a.deg) === 180 ? 2400 : 1700;
+    mv.animate(a.kind === 'flip' ? [{ transform: 'scaleX(1)' }, { transform: 'scaleX(-1)' }] : [{ transform: 'rotate(0deg)' }, { transform: `rotate(${a.deg}deg)` }], Object.assign({ duration: dur, delay: t }, ease)); t += dur;
+  }
+  mv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: t + 300, fill: 'both' });
+  fin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: t + 300, fill: 'both' });
+}
+function closeWatch() { $('#modal').hidden = true; $('#modal').innerHTML = ''; watching = null; const nb = $('[data-act="next"]'); if (nb) nb.focus({ preventScroll: true }); }
+
+/* ---------- grown-up report ---------- */
+function reportData() {
+  const n = TYPES.reduce((a, t) => a + S.by[t].n, 0), ok = TYPES.reduce((a, t) => a + S.by[t].ok, 0), ms = TYPES.reduce((a, t) => a + S.by[t].ms, 0);
+  const tags = Object.keys(S.tags).filter(k => TAGS[k] && S.tags[k] >= 2).sort((a, b) => S.tags[b] - S.tags[a]).slice(0, 4).map(k => {
+    const where = TYPES.filter(t => S.tagT[t][k]).sort((a, b) => S.tagT[b][k] - S.tagT[a][k])[0];
+    return { k, count: S.tags[k], where };
+  });
+  const seen = TYPES.filter(t => S.by[t].n >= 5), acc = t => S.by[t].ok / S.by[t].n, sec = t => S.by[t].ms / S.by[t].n / 1000;
+  const weak = seen.slice().sort((a, b) => acc(a) - acc(b))[0], slow = seen.filter(t => sec(t) > PACE).sort((a, b) => sec(b) - sec(a))[0];
+  return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec };
+}
+function report() {
+  stopTimer(); session = null;
+  const R = reportData(), enough = R.n >= 8;
+  const focus = [];
+  if (R.weak) focus.push(`<li class="type"><b>${TNAME[R.weak]}</b><br>Lowest score so far: ${S.by[R.weak].ok} of ${S.by[R.weak].n} right on the first try. Do a round or two at this station first.</li>`);
+  for (const t of R.tags) focus.push(`<li><b>${TAGS[t.k][0]}</b>, missed ${t.count} times${t.where ? ', mostly in ' + TNAME[t.where] : ''}<br>${TAGS[t.k][1]}</li>`);
+  if (R.slow) focus.push(`<li class="type"><b>Speed in ${TNAME[R.slow]}</b><br>About ${Math.round(R.sec(R.slow))} seconds per puzzle. The real test leaves about ${Math.round(PACE)} seconds each.</li>`);
+  view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
+    <h1>Report for grown-ups</h1>
+    <p class="lead muted">Set for third grade (NNAT Level D, grades 3 and 4). Saved on this tablet only. Every wrong answer in Puzzle Gym breaks exactly one rule, so the misses show which idea needs work.</p>
+    <div class="panel stat3"><div><b>${R.n}</b>puzzles answered</div><div><b>${R.n ? Math.round(100 * R.ok / R.n) + '%' : 'n/a'}</b>right on the first try</div><div><b>${R.n ? Math.round(R.secs) + ' sec' : 'n/a'}</b>per puzzle (test pace is about ${Math.round(PACE)})</div></div>
+    <h2>Where to focus</h2>
+    ${!enough ? `<div class="panel"><p>Not enough puzzles yet. This fills in after about 8 answers.</p></div>` : focus.length ? `<ul class="focus">${focus.join('')}</ul>` : `<div class="panel"><p>No weak spot stands out. Keep mixing all four kinds, then try a timed test.</p></div>`}
+    <h2>By puzzle kind</h2>
+    <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], S.by[t].ok, S.by[t].n, `Level ${S.lvl[t]} of 3${S.by[t].n ? ', about ' + Math.round(R.sec(t)) + ' sec each' : ''}`, R.weak === t)).join('')}</div>
+    <h2>Tests taken</h2>
+    <div class="panel">${S.tests.length ? S.tests.map(t => `<p><b>${t.ok} of ${t.n}</b> on the ${TEST[t.kind].name.toLowerCase()}, code ${t.code}, in ${fmtTime(t.secs)} <span class="muted">(${new Date(t.d).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })})</span></p>`).join('') : '<p>No tests yet.</p>'}</div>
+    <h2>Answer key for a test code</h2>
+    <div class="panel"><label for="keycode"><b>Test code</b> <input id="keycode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <p class="muted" id="keymsg" style="margin:8px 0">Shows every puzzle with the right answer and why. Turn and flip puzzles can be played as a short animation.</p>
+      <div class="row"><button class="btn" data-key="mini">Mini test key</button><button class="btn" data-key="full">Full test key</button></div></div>
+    <div class="row"><button class="btn" data-act="copy">Copy this report</button><button class="btn quiet" data-act="reset">Erase progress on this tablet</button><span class="muted" id="repmsg" role="status"></span></div>
+    <p class="muted" style="font-size:15px;max-width:65ch">Puzzle Gym makes its own practice puzzles in the four styles used by nonverbal ability tests. It is not made or endorsed by Pearson, and it uses no real test questions. Scores here do not predict a test score.</p></section>`;
+  view.scrollTop = 0;
+}
+function reportText() {
+  const R = reportData(), L = ['Puzzle Gym report', `${R.n} puzzles, ${R.n ? Math.round(100 * R.ok / R.n) : 0}% right on the first try, about ${Math.round(R.secs)} sec each`];
+  for (const t of TYPES) L.push(`${TNAME[t]}: ${S.by[t].ok} of ${S.by[t].n}, level ${S.lvl[t]}`);
+  if (R.weak) L.push('Weakest kind: ' + TNAME[R.weak]);
+  for (const t of R.tags) L.push(`Focus: ${TAGS[t.k][0]} (${t.count} misses)`);
+  for (const t of S.tests) L.push(`Test ${t.code} (${t.kind}): ${t.ok} of ${t.n} in ${fmtTime(t.secs)}`);
+  return L.join('\n');
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick]'); if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.go) startPractice(d.go);
+  else if (d.test) testIntro(d.test);
+  else if (d.view) { if (d.view === 'report') report(); else home(); }
+  else if (d.opt) choose(+d.opt);
+  else if (d.watch) watch(d.watch === 'cur' ? session && session.q : keyQs[+d.watch]);
+  else if (d.key) keyView(d.key);
+  else if (d.train) train(d.train);
+  else if (d.expick) { const p = d.expick.split(':'); pickExample(+p[0], +p[1]); }
+  else if (d.reveal) { const el = $(`[data-ex="${d.reveal}"]`); el.classList.remove('hide'); t.hidden = true; const m = $('.exmsg', el); if (m) m.textContent = ''; }
+  else if (d.newex) newExample(+d.newex);
+  else if (d.act === 'next') next();
+  else if (d.act === 'begin') beginTest();
+  else if (d.act === 'back') { const s = session; if (s && s.mode === 'test' && s.i > 0) { leaveQ(); s.i--; s.q = s.qs[s.i]; s.t0 = Date.now(); renderQ(); } }
+  else if (d.act === 'firstopen') { const s = session, k = s.sel.findIndex(v => v == null); s.i = k; s.q = s.qs[k]; s.t0 = Date.now(); renderQ(); }
+  else if (d.act === 'finish') finishTest(false);
+  else if (d.act === 'quit') {
+    if (session && session.mode === 'test') $('#fb').innerHTML = `<p><b>End the test now?</b> Your answers so far will be scored.</p><button class="btn" data-act="resume">Keep going</button><button class="btn go" data-act="finish">End and score it</button>`;
+    else home();
+  }
+  else if (d.act === 'resume') testFb();
+  else if (d.act === 'replay') { if (watching) watch(watching); }
+  else if (d.act === 'close') closeWatch();
+  else if (d.act === 'sound') { S.sound = !S.sound; save(); bar(); if (S.sound) tone([660]); }
+  else if (d.act === 'copy') { const msg = $('#repmsg'), txt = reportText(); const fail = () => { msg.textContent = 'Could not copy on this tablet.'; }; try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = 'Copied.'; }, fail); } catch (err) { fail(); } }
+  else if (d.act === 'reset') { $('#repmsg').innerHTML = `Erase all stars and scores? <button class="btn quiet" data-act="reset2">Yes, erase</button>`; }
+  else if (d.act === 'reset2') { const snd = S.sound; S = fresh(); S.sound = snd; save(); bar(); report(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && watching) closeWatch(); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeWatch(); });
+
+function start() { load(); bar(); home(); }
+const hot = window.claude && window.claude.hot;
+try { if (hot && hot.snapshot) hot.snapshot(() => ({})); } catch (e) { }
+if (hot && hot.ready) hot.ready(start); else start();
+})();
+
+</script>
+</body>
+</html>
