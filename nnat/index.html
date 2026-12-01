@@ -61,7 +61,7 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .stations{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .station{text-align:left;border:3px solid var(--ink);border-radius:18px;background:var(--card);padding:10px;box-shadow:0 5px 0 var(--ink);display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:12px;align-items:center}
 .station:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.station .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:#f4f7fb}
+.station .thumb{aspect-ratio:1;border-radius:6px;overflow:hidden;position:relative;background:#ffffff}
 .station .thumb>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .station h3{font-size:21px}
 .station .blurb{color:var(--ink-soft);font-size:15px;margin:2px 0 6px}
@@ -72,6 +72,8 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .station.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
 .station.mix{background:var(--blue);color:#fff}
 .station.train{background:var(--yellow)}
+.station.drill{background:#dcf5e8}
+.station.drill .blurb{color:var(--ink);margin-bottom:6px}
 .station.train .blurb{color:var(--ink);margin-bottom:0}
 .station.mix .blurb{color:#dbe7fb;margin-bottom:0}
 .tests{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start}
@@ -99,23 +101,38 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .stem{position:relative;min-height:190px}
 .stem>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:720px;margin:0 auto}
-.opt{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:5px;box-shadow:0 4px 0 var(--ink);display:block}
-.opt svg,.opt canvas,.kopt svg,.kopt canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1);border-radius:8px}
-.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.opt.picked{background:#d6e4fb;outline:5px solid var(--blue);outline-offset:0}
-.opt.right{background:#dcf5e8;outline:6px solid var(--good);outline-offset:0}
-.opt.wrong{outline:6px solid var(--bad);outline-offset:0;opacity:.5}
+.opt{border:1.5px solid #6d7788;border-radius:8px;background:var(--card);padding:5px;box-shadow:0 2px 0 #b9c1cf;display:block}
+.opt svg,.opt canvas,.kopt svg,.kopt canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.opt.picked{outline:4px solid var(--blue);outline-offset:1px}
+.opt.right{outline:5px solid var(--good);outline-offset:1px}
+.opt.wrong{outline:5px solid var(--bad);outline-offset:1px;opacity:.55}
 .opt.dim{opacity:.45}
 .opt.shake{animation:shake .35s}
+.opt{position:relative}
+.opts.locked .opt{pointer-events:none;background:#e4e9f4}
+.opts.locked .opt>*{visibility:hidden}
+.opt.xed{box-shadow:none;background:#eef1f6}
+.opt.xed>*{opacity:.35}
+.opt.xed::after{content:'';position:absolute;inset:6px;background:linear-gradient(to top right,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to top left,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px))}
+.steps3{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.steps3 i{font-style:normal;font-family:var(--display);font-weight:800;font-size:15px;padding:1px 12px;border-radius:999px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink-soft)}
+.steps3 i.on{background:var(--yellow);color:var(--ink)}
+.steps3 i.did{background:var(--ink);color:#fff}
+.lookbar{flex-basis:100%;height:12px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.lookbar i{display:block;height:100%;background:var(--blue);animation:look 3s linear forwards}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-weight:700;font-size:14px}
+@keyframes look{from{width:0}to{width:100%}}
 .fb{min-height:76px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
-.fb p{flex:1;min-width:200px}
+.fb p{flex:1;min-width:180px;max-height:8.6em;overflow:auto;align-self:stretch}
+.acts{display:flex;flex-direction:column;gap:8px;align-self:center}
 .fb b{font-family:var(--display);font-size:19px}
 .fb .good{color:var(--good)}.fb .bad{color:var(--bad)}
 @media (orientation:landscape) and (max-height:780px) and (min-width:700px){
-  .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:1180px;min-height:400px}
+  .play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;max-width:1180px;min-height:400px;height:auto;min-height:100%}
   .top{grid-column:1/-1}
   .stem{grid-row:2/4}
-  .opts{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;max-width:430px}
+  .opts{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;max-width:390px}
   .fb{grid-column:2}
 }
 
@@ -151,7 +168,7 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .key-stem{position:relative;aspect-ratio:3/2}
 .key-stem>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .key-opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.kopt{border:2.5px solid #b7c4da;border-radius:10px;padding:3px;position:relative;background:var(--card);display:block}
+.kopt{border:1.5px solid #9aa3b2;border-radius:8px;padding:3px;position:relative;background:var(--card);display:block}
 button.kopt{box-shadow:0 3px 0 #b7c4da}
 .let{display:block;text-align:center;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.1;padding-top:3px}
 .exmsg{margin:0 0 8px;min-height:1.4em}
@@ -187,9 +204,11 @@ button.kopt{box-shadow:0 3px 0 #b7c4da}
 .anim .arrow{font-family:var(--display);font-size:34px;font-weight:800}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;font-size:19px;padding:10px 20px;border-radius:999px;z-index:30;box-shadow:0 4px 0 var(--yellow);max-width:calc(100% - 32px);text-align:center}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+svg.qbox.filled{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0}to{opacity:1}}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 @keyframes bump{40%{transform:scale(1.25)}}
-@media (prefers-reduced-motion:reduce){.opt.shake,.chip.bump{animation:none}}
+@media (prefers-reduced-motion:reduce){.opt.shake,.chip.bump,svg.qbox.filled{animation:none}}
 
 </style>
 </head>
@@ -207,6 +226,10 @@ button.kopt{box-shadow:0 3px 0 #b7c4da}
   </header>
   <main id="view"></main>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="tx-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.15" fill="#232c3d"/></pattern>
+  <pattern id="tx-lines" width="5" height="5" patternUnits="userSpaceOnUse"><line x1="2.5" y1="0" x2="2.5" y2="5" stroke="#232c3d" stroke-width="0.9"/></pattern>
+</defs></svg>
 <div id="modal" hidden></div>
 <div id="toast" role="status" hidden></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -228,15 +251,15 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const mod = (a, n) => ((a % n) + n) % n;
 const clone = o => JSON.parse(JSON.stringify(o));
 
-const COL = { blue: '#2463c9', yellow: '#f6c42d', white: '#ffffff', ink: '#16264a' };
-const RGB = [[36, 99, 201], [246, 196, 45], [255, 255, 255], [22, 38, 74]];
-const CNAME = { blue: 'blue', yellow: 'yellow', white: 'white', ink: 'dark blue' };
-const FILLS = ['blue', 'yellow', 'white', 'ink'];
-const SYM = ['circle', 'square', 'diamond', 'pentagon', 'hexagon', 'star', 'cross'];
+const COL = { blue: '#6fa5dc', yellow: '#f7e04b', green: '#86b566', white: '#ffffff', ink: '#232c3d', box: '#8e97a6' };
+const RGB = [[111, 165, 220], [247, 224, 75], [255, 255, 255], [35, 44, 61], [134, 181, 102]];
+const CNAME = { blue: 'blue', yellow: 'yellow', green: 'green', white: 'white' };
+const FILLS = ['blue', 'yellow', 'green', 'white'];
+const SYM = ['circle', 'square', 'diamond', 'pentagon', 'hexagon', 'star', 'cross', 'heart', 'trap'];
 const DIR = ['triangle', 'arrow', 'semi', 'tee'];
 const HOLD = ['circle', 'square', 'diamond', 'hexagon', 'pentagon'];
 const INNER = ['circle', 'square', 'diamond', 'star', 'cross'];
-const SNAME = { circle: 'circle', square: 'square', diamond: 'diamond', pentagon: 'pentagon', hexagon: 'hexagon', star: 'star', cross: 'plus sign', triangle: 'triangle', arrow: 'arrow', semi: 'half circle', tee: 'T shape' };
+const SNAME = { circle: 'circle', square: 'square', diamond: 'diamond', pentagon: 'pentagon', hexagon: 'hexagon', star: 'star', cross: 'plus sign', heart: 'heart', trap: 'trapezoid', hept: 'seven-sided shape', oct: 'octagon', triangle: 'triangle', arrow: 'arrow', semi: 'half circle', tee: 'T shape' };
 
 /* ---------- words, so every explanation can describe the exact puzzle on screen ---------- */
 const NUM = ['zero', 'one', 'two', 'three', 'four'];
@@ -263,27 +286,51 @@ const the = f => 'the ' + desc(f, true);
 const n1 = v => (Math.round(v * 10) / 10);
 const P = pts => 'M' + pts.map(p => n1(p[0]) + ' ' + n1(p[1])).join('L') + 'Z';
 const reg = (n, r, a0) => { const pts = []; for (let i = 0; i < n; i++) { const a = (a0 + i * 360 / n) * Math.PI / 180; pts.push([r * Math.cos(a), r * Math.sin(a)]); } return pts; };
-const SHAPE = {
-  circle: r => `<circle r="${n1(r)}"/>`,
-  square: r => `<rect x="${n1(-.84 * r)}" y="${n1(-.84 * r)}" width="${n1(1.68 * r)}" height="${n1(1.68 * r)}" rx="${n1(.06 * r)}"/>`,
-  diamond: r => `<path d="${P(reg(4, r * 1.08, -90))}"/>`,
-  pentagon: r => `<path d="${P(reg(5, r * 1.04, -90))}"/>`,
-  hexagon: r => `<path d="${P(reg(6, r * 1.02, 0))}"/>`,
-  star: r => { const pts = []; for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * .46 : r * 1.1; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); } return `<path d="${P(pts)}"/>`; },
-  cross: r => { const a = .36 * r, b = r; return `<path d="${P([[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]])}"/>`; },
-  triangle: r => `<path d="${P([[0, -r], [.95 * r, .8 * r], [-.95 * r, .8 * r]])}"/>`,
-  arrow: r => `<path d="${P([[0, -r], [.85 * r, -.05 * r], [.36 * r, -.05 * r], [.36 * r, r], [-.36 * r, r], [-.36 * r, -.05 * r], [-.85 * r, -.05 * r]])}"/>`,
-  semi: r => `<path d="M${n1(-r)} ${n1(.45 * r)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(r)} ${n1(.45 * r)}Z"/>`,
-  tee: r => `<path d="${P([[-.9 * r, -.9 * r], [.9 * r, -.9 * r], [.9 * r, -.3 * r], [.32 * r, -.3 * r], [.32 * r, .9 * r], [-.32 * r, .9 * r], [-.32 * r, -.3 * r], [-.9 * r, -.3 * r]])}"/>`
+const PTS = {
+  circle: r => reg(48, r, -90),
+  square: r => [[-.84 * r, -.84 * r], [.84 * r, -.84 * r], [.84 * r, .84 * r], [-.84 * r, .84 * r]],
+  diamond: r => reg(4, r * 1.08, -90), pentagon: r => reg(5, r * 1.04, -90), hexagon: r => reg(6, r * 1.02, 0), hept: r => reg(7, r * 1.02, -90), oct: r => reg(8, r * 1.02, 22.5),
+  star: r => { const pts = []; for (let i = 0; i < 10; i++) { const a = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * .46 : r * 1.1; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); } return pts; },
+  cross: r => { const a = .36 * r, b = r; return [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]]; },
+  heart: r => { const pts = []; for (let i = 0; i < 40; i++) { const t = Math.PI * 2 * i / 40, s = Math.sin(t); pts.push([16 * s * s * s * r / 16.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r / 16.5 - .12 * r]); } return pts; },
+  trap: r => [[-.52 * r, -.7 * r], [.52 * r, -.7 * r], [.98 * r, .7 * r], [-.98 * r, .7 * r]],
+  triangle: r => [[0, -r], [.95 * r, .8 * r], [-.95 * r, .8 * r]],
+  arrow: r => [[0, -r], [.85 * r, -.05 * r], [.36 * r, -.05 * r], [.36 * r, r], [-.36 * r, r], [-.36 * r, -.05 * r], [-.85 * r, -.05 * r]],
+  semi: r => { const pts = []; for (let i = 0; i <= 24; i++) { const a = Math.PI + Math.PI * i / 24; pts.push([r * Math.cos(a), .45 * r + r * Math.sin(a)]); } return pts; },
+  tee: r => [[-.9 * r, -.9 * r], [.9 * r, -.9 * r], [.9 * r, -.3 * r], [.32 * r, -.3 * r], [.32 * r, .9 * r], [-.32 * r, .9 * r], [-.32 * r, -.3 * r], [-.9 * r, -.3 * r]]
 };
+const SHAPE = {};
+Object.keys(PTS).forEach(k => { SHAPE[k] = r => `<path d="${P(PTS[k](r))}"/>`; });
+SHAPE.circle = r => `<circle r="${n1(r)}"/>`;
+/* one side of a shape, cut straight through its middle: side is left, right, top or bottom */
+function halfPts(pts, side) {
+  const ax = side === 'left' || side === 'right' ? 0 : 1, sgn = side === 'left' || side === 'top' ? -1 : 1, inside = p => p[ax] * sgn >= -1e-9, out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+    if (ia) out.push(a);
+    if (ia !== ib) { const t = a[ax] / (a[ax] - b[ax]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+}
+const LW = 1.5; // line weight for all figures, in units of a 100-wide box
+/* one piece of a picture: { shape, fill, r, x, y, rot, tex ('dots' | 'lines'), half (side), pts (own outline) } */
+function part(p) {
+  const r = p.r || 30, pts = p.pts || (p.half ? halfPts(PTS[p.shape](r), p.half) : null);
+  const body = pts ? `<path d="${P(pts)}"/>` : SHAPE[p.shape](r);
+  const tf = `translate(${n1(p.x == null ? 50 : p.x)} ${n1(p.y == null ? 50 : p.y)})${p.rot ? ` rotate(${p.rot})` : ''}`;
+  return `<g transform="${tf}" fill="${p.fill ? COL[p.fill] || p.fill : 'none'}" stroke="${COL.ink}" stroke-width="${p.lw || LW}" stroke-linejoin="round">${body}</g>` +
+    (p.tex ? `<g transform="${tf}" fill="url(#tx-${p.tex})" stroke="none">${body}</g>` : '');
+}
+/* a colored box that fills the whole picture cell, for figures that sit on a background */
+const boxBg = fill => `<rect x="0.6" y="0.6" width="98.8" height="98.8" fill="${COL[fill] || fill}" stroke="none"/>`;
 function fig(f) {
   const n = f.count || 1, small = f.size === 'small';
   const pos = n === 1 ? [[50, 50]] : n === 2 ? [[29, 50], [71, 50]] : n === 3 ? [[50, 29], [28, 71], [72, 71]] : [[29, 29], [71, 29], [29, 71], [71, 71]];
   const r = n === 1 ? (small ? 19 : 35) : 16;
   let s = '';
   for (const [x, y] of pos) {
-    s += `<g transform="translate(${x} ${y}) rotate(${f.rot || 0})" fill="${COL[f.fill]}" stroke="${COL.ink}" stroke-width="${n === 1 ? 3.2 : 2.6}" stroke-linejoin="round">${SHAPE[f.shape](r)}</g>`;
-    if (f.inner && n === 1) s += `<g transform="translate(${x} ${y})" fill="${COL[f.inner.fill]}" stroke="${COL.ink}" stroke-width="2.4" stroke-linejoin="round">${SHAPE[f.inner.shape](r * .36)}</g>`;
+    s += `<g transform="translate(${x} ${y}) rotate(${f.rot || 0})" fill="${COL[f.fill]}" stroke="${COL.ink}" stroke-width="${n === 1 ? LW : 1.3}" stroke-linejoin="round">${SHAPE[f.shape](r)}</g>`;
+    if (f.inner && n === 1) s += `<g transform="translate(${x} ${y})" fill="${COL[f.inner.fill]}" stroke="${COL.ink}" stroke-width="1.2" stroke-linejoin="round">${SHAPE[f.inner.shape](r * .36)}</g>`;
   }
   return s;
 }
@@ -292,15 +339,15 @@ const base = o => Object.assign({ size: 'big', rot: 0, count: 1 }, o);
 
 /* A grid of picture boxes; null marks the empty box. ops puts + and = between columns. */
 function matrix(cells, cols, ops) {
-  const s = 100, pad = 12, gx = ops ? 30 : 10, gy = 10, rows = Math.ceil(cells.length / cols);
+  const s = 100, pad = 4, gx = ops ? 30 : 9, gy = 9, rows = Math.ceil(cells.length / cols);
   const W = 2 * pad + cols * s + (cols - 1) * gx, H = 2 * pad + rows * s + (rows - 1) * gy;
-  let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puzzle grid with one empty box"><rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="#f4f7fb" stroke="${COL.ink}" stroke-width="3.5"/>`;
+  let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Puzzle grid with one empty box">`;
   cells.forEach((c, i) => {
     const col = i % cols, row = Math.floor(i / cols), x = pad + col * (s + gx), y = pad + row * (s + gy);
-    o += `<g transform="translate(${x} ${y})">` + (c === null
-      ? `<rect width="100" height="100" rx="9" fill="#e4e9f4" stroke="${COL.ink}" stroke-width="3" stroke-dasharray="9 7"/><text x="50" y="68" text-anchor="middle" font-size="52" font-weight="800" font-family="Grandstander, 'Trebuchet MS', sans-serif" fill="${COL.ink}">?</text>`
-      : `<rect width="100" height="100" rx="9" fill="#ffffff" stroke="#b7c4da" stroke-width="2"/>${c}`) + `</g>`;
-    if (ops && col < cols - 1) o += `<text x="${x + s + gx / 2}" y="${y + 60}" text-anchor="middle" font-size="30" font-weight="800" font-family="Grandstander, 'Trebuchet MS', sans-serif" fill="${COL.ink}">${ops[col]}</text>`;
+    o += `<svg x="${x}" y="${y}" width="100" height="100" viewBox="0 0 100 100" overflow="hidden"${c === null ? ' class="qbox"' : ''}>` + (c === null
+      ? `<rect x="1" y="1" width="98" height="98" fill="#ffffff" stroke="${COL.ink}" stroke-width="1.3" stroke-dasharray="6 5"/><text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" font-family="'Atkinson Hyperlegible', Verdana, sans-serif" fill="${COL.ink}">?</text>`
+      : `<rect x="0.6" y="0.6" width="98.8" height="98.8" fill="#ffffff" stroke="none"/>${c}<rect x="0.6" y="0.6" width="98.8" height="98.8" fill="none" stroke="${COL.box}" stroke-width="1.2"/>`) + `</svg>`;
+    if (ops && col < cols - 1) o += `<text x="${x + s + gx / 2}" y="${y + 58}" text-anchor="middle" font-size="24" font-weight="700" font-family="'Atkinson Hyperlegible', Verdana, sans-serif" fill="${COL.ink}">${ops[col]}</text>`;
   });
   return o + '</svg>';
 }
@@ -481,16 +528,16 @@ const EL = {
   sq: `<rect x="27" y="27" width="46" height="46"/>`, circ: `<circle cx="50" cy="50" r="29"/>`, dia: `<path d="M50 13L87 50L50 87L13 50Z"/>`,
   v: `<line x1="50" y1="11" x2="50" y2="89"/>`, h: `<line x1="11" y1="50" x2="89" y2="50"/>`,
   d1: `<line x1="15" y1="15" x2="85" y2="85"/>`, d2: `<line x1="85" y1="15" x2="15" y2="85"/>`,
-  dot: `<circle cx="50" cy="50" r="10" fill="${COL.blue}" stroke-width="3"/>`,
-  tl: `<circle cx="16" cy="16" r="9" fill="${COL.yellow}" stroke-width="3"/>`, tr: `<circle cx="84" cy="16" r="9" fill="${COL.yellow}" stroke-width="3"/>`,
-  bl: `<circle cx="16" cy="84" r="9" fill="${COL.yellow}" stroke-width="3"/>`, br: `<circle cx="84" cy="84" r="9" fill="${COL.yellow}" stroke-width="3"/>`
+  dot: `<circle cx="50" cy="50" r="10" fill="${COL.blue}" stroke-width="1.3"/>`,
+  tl: `<circle cx="16" cy="16" r="9" fill="${COL.yellow}" stroke-width="1.3"/>`, tr: `<circle cx="84" cy="16" r="9" fill="${COL.yellow}" stroke-width="1.3"/>`,
+  bl: `<circle cx="16" cy="84" r="9" fill="${COL.yellow}" stroke-width="1.3"/>`, br: `<circle cx="84" cy="84" r="9" fill="${COL.yellow}" stroke-width="1.3"/>`
 };
 const ELO = ['sq', 'circ', 'dia', 'v', 'h', 'd1', 'd2', 'dot', 'tl', 'tr', 'bl', 'br'];
 const SWAP = { v: ['h'], h: ['v'], d1: ['d2'], d2: ['d1'], circ: ['dia', 'sq'], sq: ['circ', 'dia'], dia: ['circ', 'sq'], tl: ['tr', 'bl'], tr: ['tl', 'br'], bl: ['br', 'tl'], br: ['bl', 'tr'], dot: [] };
 const ELN = { sq: 'square', circ: 'circle', dia: 'diamond', v: 'up-and-down line', h: 'side-to-side line', d1: 'slanted line from the top left', d2: 'slanted line from the top right', dot: 'blue dot in the middle', tl: 'yellow dot in the top left corner', tr: 'yellow dot in the top right corner', bl: 'yellow dot in the bottom left corner', br: 'yellow dot in the bottom right corner' };
 const elSay = set => joinAnd(ELO.filter(x => set.includes(x)).map(x => an(ELN[x])));
 const elSig = set => ELO.filter(e => set.includes(e)).join('+');
-const elFig = set => `<g fill="none" stroke="${COL.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">` + ELO.filter(e => set.includes(e)).map(e => EL[e]).join('') + `</g>`;
+const elFig = set => `<g fill="none" stroke="${COL.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` + ELO.filter(e => set.includes(e)).map(e => EL[e]).join('') + `</g>`;
 function genSVcombine(level) {
   const nP = level === 1 ? 1 : 2, nQ = level === 1 ? pick([1, 2]) : level === 2 ? 2 : pick([2, 3]);
   const mk = () => { const a = shuffle(ELO); return [a.slice(0, nP), a.slice(nP, nP + nQ)]; };
@@ -527,7 +574,7 @@ const GT = {
 const gSig = G => G.map(r => r.join('')).join('/');
 function gridFig(G) {
   const n = G.length, s = 72 / n; let o = '';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o += `<rect x="${n1(14 + c * s)}" y="${n1(14 + r * s)}" width="${n1(s)}" height="${n1(s)}" fill="${[COL.white, COL.blue, COL.yellow][G[r][c]]}" stroke="${COL.ink}" stroke-width="2.6"/>`;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o += `<rect x="${n1(14 + c * s)}" y="${n1(14 + r * s)}" width="${n1(s)}" height="${n1(s)}" fill="${[COL.white, COL.blue, COL.yellow][G[r][c]]}" stroke="${COL.ink}" stroke-width="1.3"/>`;
   return o;
 }
 function randGrid(n) {
@@ -577,16 +624,16 @@ const flapAt = f => flapName(f) + ' ' + SIDESAY[f.side];
 function flapSVG(f) {
   const g = SGEO[f.side], D = FDEPTH[f.shape];
   const pts = FPTS[f.shape].map(([u, v]) => { const w = f.mode === 'fold' ? -v : f.mode === 'slide' ? v - D : v; return [g.c[0] + u * g.t[0] + w * g.n[0], g.c[1] + u * g.t[1] + w * g.n[1]]; });
-  return `<path d="${P(pts)}" fill="${COL[f.color]}" stroke="${COL.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  return `<path d="${P(pts)}" fill="${COL[f.color]}" stroke="${COL.ink}" stroke-width="1.3" stroke-linejoin="round"/>`;
 }
-const SQ = `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="${COL.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+const SQ = `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="${COL.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
 const foldFig = F => SQ + F.map(flapSVG).join('');
 const foldSig = F => F.map(f => f.side + ':' + f.shape + ':' + f.color + ':' + (f.shape === 'rect' && f.mode === 'slide' ? 'fold' : f.mode)).sort().join(',');
 function genSVfold(level) {
   const nF = level === 1 ? 2 : level === 2 ? pick([2, 3]) : pick([3, 4]);
   const shapes = level === 1 ? ['tri', 'semi', 'rect', 'tri'] : ['tri', 'semi', 'rect', 'rtl', 'rtr'];
   const rotK = (level >= 3 && rand() < .45) ? pick([1, 3]) : 0;
-  const mk = () => shuffle(SIDE).slice(0, nF).map(s => ({ side: s, shape: pick(shapes), color: pick(['blue', 'yellow']), mode: 'out' }));
+  const mk = () => shuffle(SIDE).slice(0, nF).map(s => ({ side: s, shape: pick(shapes), color: pick(['blue', 'yellow', 'green']), mode: 'out' }));
   const E = mk(), Q = mk();
   if (!Q.some(f => f.shape !== 'rect') || !E.some(f => f.shape !== 'rect') || foldSig(E) === foldSig(Q)) return null;
   const set = (F, o) => F.map(f => Object.assign({}, f, o));
@@ -601,13 +648,13 @@ function genSVfold(level) {
   if (free.length) c.push({ F: alter(idx[0], { side: pick(free) }), tag: 'place', why: `The ${flapName(ans[idx[0]])} that belongs ${SIDESAY[ans[idx[0]].side]} is on the wrong side.` });
   else { const a = idx[0], b = idx[1]; c.push({ F: ans.map((f, k) => k === a ? Object.assign({}, f, { side: ans[b].side }) : k === b ? Object.assign({}, f, { side: ans[a].side }) : f), tag: 'place', why: `The ${flapName(ans[a])} and the ${flapName(ans[b])} traded places.` }); }
   c.push({ F: ans.filter((_, k) => k !== idx[0]), tag: 'missing', why: `The ${flapAt(ans[idx[0]])} is missing.` });
-  c.push({ F: alter(i1, { color: ans[i1].color === 'blue' ? 'yellow' : 'blue' }), tag: 'color', why: `The ${FNAME[ans[i1].shape]} ${SIDESAY[ans[i1].side]} changed color. It should stay ${ans[i1].color}.` });
+  c.push({ F: alter(i1, { color: pick(['blue', 'yellow', 'green'].filter(x => x !== ans[i1].color)) }), tag: 'color', why: `The ${FNAME[ans[i1].shape]} ${SIDESAY[ans[i1].side]} changed color. It should stay ${ans[i1].color}.` });
   const lean = idx.find(i => ans[i].shape === 'rtl' || ans[i].shape === 'rtr');
   if (lean !== undefined) c.push({ F: alter(lean, { shape: ans[lean].shape === 'rtl' ? 'rtr' : 'rtl' }), tag: 'fold', why: `The ${flapAt(ans[lean])} leans the wrong way.` });
   if (!rotK) c.push({ F: Q, tag: 'nochange', why: 'Nothing folded. The shapes are still outside the square.' });
   c.push({ F: set(ans, { mode: 'slide' }), tag: 'fold', why: 'The shapes slid in without flipping over.' });
   c.push({ F: alter(idx[0], { shape: pick(['tri', 'semi', 'rect'].filter(s => s !== ans[idx[0]].shape)) }), tag: 'shape', why: `The ${flapAt(ans[idx[0]])} turned into a different shape.` });
-  c.push({ F: alter(idx[0], { color: ans[idx[0]].color === 'blue' ? 'yellow' : 'blue' }), tag: 'color', why: `The ${FNAME[ans[idx[0]].shape]} ${SIDESAY[ans[idx[0]].side]} changed color. It should stay ${ans[idx[0]].color}.` });
+  c.push({ F: alter(idx[0], { color: pick(['blue', 'yellow', 'green'].filter(x => x !== ans[idx[0]].color)) }), tag: 'color', why: `The ${FNAME[ans[idx[0]].shape]} ${SIDESAY[ans[idx[0]].side]} changed color. It should stay ${ans[idx[0]].color}.` });
   const seen = new Set([foldSig(ans)]), ds = [];
   for (const x of c) { const s = foldSig(x.F); if (seen.has(s)) continue; seen.add(s); ds.push({ o: { svg: foldFig(x.F), sig: s }, tag: x.tag, why: x.why }); if (ds.length === 4) break; }
   if (ds.length < 4) return null;
@@ -619,7 +666,11 @@ function genSVfold(level) {
 
 /* ---------- pattern completion (patterns are functions of x,y so every crop is exact) ---------- */
 const TAU = Math.PI * 2;
+const PCK = {};
+/* add a new kind of picture: { make(level, p), fn(p) -> (x, y) => color index, say(p), word, levels: [w1, w2, w3], variants(spec, view, add) } */
+function registerPat(kind, def) { PCK[kind] = def; PCW[kind] = def.word || 'shapes'; }
 function patFn(p) {
+  if (PCK[p.kind]) return PCK[p.kind].fn(p);
   const C = p.cols, n = C.length;
   switch (p.kind) {
     case 'stripes': { const cs = Math.cos(p.a), sn = Math.sin(p.a); return (x, y) => C[mod(Math.floor((x * cs + y * sn + p.ph) / p.per), n)]; }
@@ -640,7 +691,7 @@ function specFn(s) {
   const f = patFn(s.base); if (!s.mask) return f;
   const g = patFn(s.inner), m = s.mask;
   const dist = m.shape === 'circle' ? (x, y) => Math.hypot(x - m.cx, y - m.cy) : m.shape === 'diamond' ? (x, y) => Math.abs(x - m.cx) + Math.abs(y - m.cy) : (x, y) => Math.max(Math.abs(x - m.cx), Math.abs(y - m.cy));
-  return (x, y) => { const d = dist(x, y); if (Math.abs(d - m.R) < 0.011) return 3; return d < m.R ? g(x, y) : f(x, y); };
+  return (x, y) => { const d = dist(x, y); if (Math.abs(d - m.R) < 0.006) return 3; return d < m.R ? g(x, y) : f(x, y); };
 }
 const optFn = o => { const f = specFn(o.s), v = o.v; return (u, w) => f(v.x + (o.fx ? 1 - u : u) * v.w, v.y + (o.fy ? 1 - w : w) * v.h); };
 const stemFn = spec => { const f = specFn(spec); return (u, w) => f(u * 1.5, w); };
@@ -649,7 +700,10 @@ const diff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] 
 function randPat(level, notKind) {
   const n = level === 1 ? 2 : pick([2, 3, 3]);
   const kinds = (level === 1 ? ['stripes', 'stripes', 'checker', 'rings', 'boxes'] : ['stripes', 'checker', 'rings', 'boxes', 'diamonds', 'waves', 'dots', 'fan']).filter(k => k !== notKind);
-  const kind = pick(kinds), p = { kind, cols: shuffle([0, 1, 2]).slice(0, n), ph: rand() * 0.2, per: 0.13 + rand() * 0.07 };
+  const extra = Object.keys(PCK).filter(k => k !== notKind && (PCK[k].levels || [1, 1, 1])[level - 1] > 0);
+  const useNew = extra.length && rand() < extra.length / (extra.length + 4);
+  const kind = useNew ? pick(extra) : pick(kinds), p = { kind, cols: shuffle([0, 1, 2, 4]).slice(0, n), ph: rand() * 0.2, per: 0.13 + rand() * 0.07 };
+  if (useNew) { const more = PCK[kind].make(level, p); if (more) Object.assign(p, more); return p; }
   if (kind === 'stripes') p.a = pick([0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 6, -Math.PI / 3]);
   if (kind === 'checker') p.per = 0.17 + rand() * 0.08;
   if (['rings', 'boxes', 'diamonds', 'fan'].includes(kind)) { p.cx = 0.45 + rand() * 0.6; p.cy = 0.3 + rand() * 0.4; }
@@ -658,11 +712,12 @@ function randPat(level, notKind) {
   if (kind === 'fan') { p.k = n * 4; p.ph = rand(); }
   return p;
 }
-const PCN = ['blue', 'yellow', 'white'];
+const PCN = ['blue', 'yellow', 'white', 'dark', 'green'];
 const PCW = { stripes: 'stripes', checker: 'squares', rings: 'rings', boxes: 'square rings', diamonds: 'diamond rings', waves: 'wavy stripes', dots: 'dots', fan: 'slices' };
 const MASKN = { circle: 'circle', diamond: 'diamond', box: 'square' };
 const NEAR = 0.26;
 function patSay(p) {
+  if (PCK[p.kind]) return PCK[p.kind].say(p, joinAnd(p.cols.map(c => PCN[c])));
   const cs = joinAnd(p.cols.map(c => PCN[c]));
   if (p.kind === 'dots') return `${joinAnd(p.cols.slice(1).map(c => PCN[c]))} dots on a ${PCN[p.cols[0]]} background`;
   if (p.kind === 'stripes') { const sn = Math.sin(p.a), cn = Math.cos(p.a); return `${cs} stripes ${Math.abs(sn) < .01 ? 'going up and down' : Math.abs(cn) < .01 ? 'going side to side' : -cn / sn < 0 ? 'slanting up to the right' : 'slanting down to the right'}`; }
@@ -674,7 +729,7 @@ function pcVariants(spec, view) {
   const sw = p => { const q = clone(p), c = q.cols; q.cols = c.length === 2 ? [c[1], c[0]] : pick([[c[1], c[2], c[0]], [c[1], c[0], c[2]], [c[2], c[1], c[0]]]); return q; };
   { const s = clone(spec); s.base = sw(s.base); add(s, view, 'color', `The colors of the ${w} are switched.`); }
   if (spec.mask) { const s = clone(spec); s.inner = sw(s.inner); add(s, view, 'color', `The colors inside the big ${mn} are switched.`); }
-  { const s = clone(spec), other = [0, 1, 2].find(c => !s.base.cols.includes(c)); if (other !== undefined) { s.base.cols = [s.base.cols[0], other]; add(s, view, 'color', `It has ${PCN[other]} in it. This part of the picture has no ${PCN[other]}.`); } }
+  { const s = clone(spec), other = [0, 1, 2, 4].find(c => !s.base.cols.includes(c)); if (other !== undefined) { s.base.cols = [s.base.cols[0], other]; add(s, view, 'color', `It has ${PCN[other]} in it. This part of the picture has no ${PCN[other]}.`); } }
   { const s = clone(spec); if (s.base.kind === 'fan') s.base.ph += TAU / s.base.k / 2; else s.base.ph += s.base.per / 2; add(s, view, 'place', `The ${w} are shifted over, so they do not meet the ones at the edges of the hole.`); }
   const dx = view.w * (0.35 + rand() * 0.25) * (coin() ? 1 : -1), dy = view.h * (0.35 + rand() * 0.25) * (coin() ? 1 : -1);
   add(spec, { x: view.x + dx, y: view.y, w: view.w, h: view.h }, 'place', 'This piece comes from a different spot in the picture, so the lines do not meet the edges of the hole.');
@@ -685,6 +740,7 @@ function pcVariants(spec, view) {
     const b = clone(spec); b.mask.cx += pick([-1, 1]) * 0.16; b.mask.cy += pick([-1, 1]) * 0.13; add(b, view, 'place', `The big ${mn} is in the wrong spot.`);
     const d = clone(spec); d.mask = null; d.inner = null; add(d, view, 'missing', `The edge of the big ${mn} is missing.`);
   }
+  if (PCK[spec.base.kind] && PCK[spec.base.kind].variants) PCK[spec.base.kind].variants(spec, view, add);
   if (spec.base.kind === 'stripes') {
     const s = clone(spec); s.base.a += Math.PI / 2; add(s, view, 'turn', 'The stripes go the wrong way.');
     if (Math.abs(Math.sin(2 * spec.base.a)) > 0.1) { const t = clone(spec); t.base.a = -t.base.a; add(t, view, 'turn', 'The stripes slant the wrong way.'); }
@@ -703,10 +759,10 @@ function genPC(level) {
   let x = 0.1 + rand() * (1.4 - w - 0.1), y = 0.08 + rand() * (0.84 - h);
   if (spec.mask) { const a = rand() * TAU, m = spec.mask; x = Math.min(1.4 - w, Math.max(0.1, m.cx + m.R * Math.cos(a) - w / 2)); y = Math.min(0.92 - h, Math.max(0.08, m.cy + m.R * Math.sin(a) - h / 2)); }
   const view = { x, y, w, h }, correct = { s: spec, v: view, fx: false, fy: false }, cs = sampleSig(correct);
-  const counts = [0, 0, 0, 0]; cs.forEach(c => counts[c]++);
-  const fills = counts.slice(0, 3).filter(c => c > 0).sort((a, b) => b - a);
+  const counts = [0, 0, 0, 0, 0]; cs.forEach(c => counts[c]++);
+  const fills = [counts[0], counts[1], counts[2], counts[4]].filter(c => c > 0).sort((a, b) => b - a);
   if (fills.length < 2 || fills[1] / cs.length < 0.16) return null;
-  if (spec.mask && (counts[3] < 4 || counts[3] > 60)) return null;
+  if (spec.mask && (counts[3] < 2 || counts[3] > 60)) return null;
   const groups = {}; for (const v of pcVariants(spec, view)) (groups[v.tag] = groups[v.tag] || []).push(v);
   const order = shuffle(Object.keys(groups)), picked = [], sigs = [];
   /* a wrong piece must differ from the right one, and from the other wrong ones, over a big part of its area */
@@ -718,28 +774,941 @@ function genPC(level) {
   }
   if (picked.length < 4) return null;
   const mn = spec.mask ? MASKN[spec.mask.shape] : '';
-  const explain = `The picture is ${patSay(spec.base)}.` + (spec.mask ? ` A big ${mn} with a dark outline sits on top, and inside it are ${patSay(spec.inner)}. The hole covers part of the ${mn}'s edge, so the right piece shows that edge with the right pattern on each side of it.` : '') + ` The right piece keeps the ${PCW[spec.base.kind]} going across the hole with no break: same colors, same size, and lined up at every edge.`;
+  const explain = `The picture is ${patSay(spec.base)}.` + (spec.mask ? ` A big ${mn} sits on top, filled with ${patSay(spec.inner)}. The hole covers part of the ${mn}'s edge, so the right piece shows that edge too.` : '') + ` The right piece keeps the ${PCW[spec.base.kind]} going across the hole with no break: same colors, same size, and lined up at every edge.`;
   const q = finish('pc', level, { pc: spec }, { pc: correct, sg: cs }, picked, explain, { hole: { x: x / 1.5, y, w: w / 1.5, h }, ar: w / h });
   q.prompt = 'Which piece finishes the picture?';
   return q;
 }
 
-const KIND = { pc: genPC, ra22: l => genRA22(Math.min(l, 2)), ra33: genRA33, sr: genSR, stack: genSVcombine, turn: genSVturn, fold: genSVfold };
+const KIND = {}, REG = { pc: [], ra: [], sr: [], sv: [] };
+/* add a puzzle kind: fn(level) returns a puzzle or null; w = how often it comes up at levels 1, 2, 3 */
+function register(kind, type, fn, w) { KIND[kind] = { type, fn }; REG[type] = REG[type].filter(k => k.kind !== kind); REG[type].push({ kind, w: w || [1, 1, 1] }); }
+register('pc', 'pc', genPC, [1, 1, 1]);
+register('ra22', 'ra', l => genRA22(Math.min(l, 2)), [1, 1, .35]);
+register('ra33', 'ra', genRA33, [0, 0, .65]);
+register('sr', 'sr', genSR, [.7, .6, .6]);
+register('stack', 'sv', genSVcombine, [.35, .2, .15]);
+register('fold', 'sv', genSVfold, [.3, .2, .15]);
+register('turn', 'sv', genSVturn, [0, .2, .25]);
 function genKind(kind, level) {
   level = Math.max(1, Math.min(3, level || 1));
-  for (let t = 0; t < 80; t++) { const q = KIND[kind](level); if (q) { q.level = level; q.kind = kind; return q; } }
-  return genKind(kind, 1);
+  for (let t = 0; t < 120; t++) { const q = KIND[kind].fn(level); if (q) { q.level = level; q.kind = kind; q.type = KIND[kind].type; return q; } }
+  if (level > 1) return genKind(kind, level - 1);
+  throw new Error('no puzzle from ' + kind);
 }
 function gen(type, level) {
   level = Math.max(1, Math.min(3, level || 1));
-  const r = rand();
-  const kind = type === 'pc' ? 'pc' : type === 'sr' ? 'sr' : type === 'ra' ? (level >= 3 && r < .65 ? 'ra33' : 'ra22')
-    : level === 1 ? (r < .6 ? 'stack' : 'fold') : level === 2 ? (r < .4 ? 'stack' : r < .8 ? 'fold' : 'turn') : (r < .35 ? 'stack' : r < .7 ? 'fold' : 'turn');
+  const list = REG[type].filter(k => k.w[level - 1] > 0), tot = list.reduce((a, k) => a + k.w[level - 1], 0);
+  let r = rand() * tot, kind = list[list.length - 1].kind;
+  for (const k of list) { r -= k.w[level - 1]; if (r < 0) { kind = k.kind; break; } }
   return genKind(kind, level);
 }
-return { gen, genKind, NEAR, fig, matrix, optFn, stemFn, diff, RGB, COL, SHAPE, seed, unseed, hash, shuffle, rand };
+const x = { rnd, pick, coin, shuffle, mod, clone, rand, n1, COL, CNAME, FILLS, SYM, DIR, HOLD, INNER, SNAME, NUM, an, joinAnd, cap, dirSay, desc, the, P, reg, PTS, SHAPE, halfPts, part, boxBg, LW, fig, sig, base, matrix, mutate, chooseD, finish, figOpt, PCN, PCW, TAU, elFig, elSig, ELN, ELO, diff, sampleSig };
+return { gen, genKind, register, registerPat, kinds: () => Object.keys(KIND), REG, x, NEAR, fig, matrix, optFn, stemFn, diff, RGB, COL, SHAPE, seed, unseed, hash, shuffle, rand };
 })();
 
+
+</script>
+<script>
+/* Pattern Completion pictures: scales, fields of shapes, arrows, ribbon webs, triangles, bricks, nested rings.
+   Each picture is a pure function (x, y) => color index: 0 blue, 1 yellow, 2 white, 3 dark line, 4 green. */
+(function (NN) {
+  const X = NN.x, mod = X.mod, PCN = X.PCN;
+  const LINE = 0.005; // thin dark edge, in picture units (the picture is 1.5 wide by 1 tall)
+  const names = cols => X.joinAnd(cols.map(c => PCN[c]));
+
+  /* ---------- scales: rows of round scales, every other row moved over by half a scale ---------- */
+  NN.registerPat('scales', {
+    levels: [1, 1, 1], word: 'scales',
+    make(level, p) { return { rule: p.cols.length === 2 ? X.pick([0, 0, 1]) : X.pick([0, 1, 2]), dyf: 0.8 + X.rand() * 0.14, per: 0.15 + X.rand() * 0.06 }; },
+    fn(p) {
+      const C = p.cols, n = C.length, dx = p.per, R = dx * 0.5, dy = R * p.dyf, rule = p.rule, ph = p.ph, R2 = R * R, Rin = (R - LINE) * (R - LINE);
+      return (x, y) => {
+        const xs = x + ph, rmax = Math.floor((y + R) / dy);
+        for (let r = Math.ceil((y - R) / dy); r <= rmax; r++) { // upper rows lie on top of the rows under them
+          const off = (r & 1) ? dx / 2 : 0, i = Math.round((xs - off) / dx), ax = xs - off - i * dx, ay = y - r * dy, d2 = ax * ax + ay * ay;
+          if (d2 <= R2) return d2 >= Rin ? 3 : C[mod(rule === 0 ? r : rule === 1 ? i + r : i, n)];
+        }
+        return C[0];
+      };
+    },
+    say(p, cs) { return `${cs} scales in rows, like fish scales, ${p.rule === 0 ? 'one color in each row' : p.rule === 1 ? 'with the colors running in slanted lines' : 'with the colors taking turns along each row'}`; }
+  });
+
+  /* ---------- fields: a tidy grid of one object on a plain background ---------- */
+  const ONAME = { disc: 'circles', ring: 'rings', square: 'squares', diamond: 'diamonds', triangle: 'triangles', cross: 'plus signs', star: 'stars', arrow: 'arrows' };
+  const OKEY = { square: 'square', diamond: 'diamond', triangle: 'triangle', cross: 'cross', star: 'star', arrow: 'arrow' };
+  const TURNS = { triangle: true, arrow: true };
+  function pip(px, py, n, u, v) { // is the point inside the outline?
+    let c = false;
+    for (let a = 0, b = n - 1; a < n; b = a++) if (((py[a] > v) !== (py[b] > v)) && (u < (px[b] - px[a]) * (v - py[a]) / (py[b] - py[a]) + px[a])) c = !c;
+    return c;
+  }
+  function fieldFn(p) {
+    const C = p.cols, n = C.length, bg = C[0], m = Math.max(1, n - 1), cell = p.per * p.cf, r = p.r, obj = p.obj, crule = p.crule, drule = p.drule, d0 = p.d0 || 0, ph = p.ph;
+    const inset = 1 - LINE / (r * cell), lim = r * 1.15;
+    const round = obj === 'disc' || obj === 'ring', r2 = r * r, ri2 = r2 * inset * inset, hole = r * 0.52, h2 = hole * hole, ho = (hole + LINE / cell), ho2 = ho * ho;
+    const PX = [], PY = [], QX = [], QY = []; let np = 0;
+    if (!round) for (let d = 0; d < 4; d++) {
+      const pts = X.PTS[OKEY[obj]](r), a = d * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a); np = pts.length;
+      const px = new Float64Array(np), py = new Float64Array(np), qx = new Float64Array(np), qy = new Float64Array(np);
+      pts.forEach((q, k) => { px[k] = q[0] * ca - q[1] * sa; py[k] = q[0] * sa + q[1] * ca; qx[k] = px[k] * inset; qy[k] = py[k] * inset; });
+      PX.push(px); PY.push(py); QX.push(qx); QY.push(qy);
+    }
+    return (x, y) => {
+      const gx = (x + ph) / cell, gy = (y + ph * 0.7) / cell, i = Math.floor(gx), j = Math.floor(gy), u = gx - i - 0.5, v = gy - j - 0.5;
+      if (u > lim || u < -lim || v > lim || v < -lim) return bg;
+      const col = C[n === 1 ? 0 : 1 + mod(crule === 0 ? j : crule === 1 ? i : i + j, m)];
+      if (round) {
+        const d2 = u * u + v * v; if (d2 > r2) return bg;
+        if (obj === 'ring') { if (d2 < h2) return bg; return (d2 > ri2 || d2 < ho2) ? 3 : col; }
+        return d2 > ri2 ? 3 : col;
+      }
+      const d = (d0 + (drule === 0 ? 0 : drule === 1 ? mod(j, 2) * 2 : drule === 2 ? mod(i, 2) * 2 : drule === 3 ? mod(i, 4) : mod(i + j, 4))) & 3;
+      if (!pip(PX[d], PY[d], np, u, v)) return bg;
+      return pip(QX[d], QY[d], np, u, v) ? col : 3;
+    };
+  }
+  function fieldSay(p) {
+    const C = p.cols;
+    let s = `${names(C.slice(1))} ${ONAME[p.obj]} in rows on a ${PCN[C[0]]} background`;
+    if (C.length > 2) s += p.crule === 0 ? ', one color in each row' : p.crule === 1 ? ', one color in each column' : ', with the colors running in slanted lines';
+    if (TURNS[p.obj] && p.drule) s += [null, ', pointing the other way in every second row', ', pointing the other way in every second column', ', making a quarter turn at each step along the row', ', making a quarter turn at each step across and down'][p.drule];
+    return s;
+  }
+  NN.registerPat('field', {
+    levels: [1, 1, 1], word: 'shapes',
+    make(level, p) {
+      const obj = X.pick(level === 1 ? ['disc', 'square', 'diamond', 'triangle', 'cross', 'ring'] : ['disc', 'square', 'diamond', 'triangle', 'triangle', 'cross', 'ring', 'star']), three = p.cols.length === 3;
+      return { obj, r: obj === 'triangle' ? (three ? 0.47 : 0.42) : obj === 'star' ? 0.4 : three ? 0.43 : 0.38, cf: 1.05 + X.rand() * 0.2, crule: X.pick([0, 1, 2]),
+        drule: obj === 'triangle' ? (level === 1 ? X.pick([0, 1, 2]) : X.pick([1, 2, 3, 4])) : 0, d0: obj === 'triangle' ? X.pick([0, 0, 1]) : 0 };
+    },
+    fn: fieldFn, say: fieldSay
+  });
+  NN.registerPat('arrows', {
+    levels: [1, 1, 1], word: 'arrows',
+    make(level, p) { return { obj: 'arrow', r: 0.46, cf: 1.1 + X.rand() * 0.2, crule: X.pick([0, 1, 2]), drule: level === 1 ? X.pick([1, 2]) : X.pick([1, 2, 3, 4]), d0: X.rnd(4) }; },
+    fn: fieldFn, say: fieldSay
+  });
+
+  /* ---------- web: straight bands crossing the whole picture, later ones lying over earlier ones ---------- */
+  NN.registerPat('web', {
+    levels: [0, 1, 1], word: 'bands',
+    make(level, p) {
+      const K = 6 + X.rnd(3), bands = [], used = [], bg = [2, 0, 1, 4].find(c => !p.cols.includes(c));
+      for (let i = 0; i < K; i++) {
+        let a = 0;
+        for (let t = 0; t < 20; t++) { a = X.rand() * Math.PI; if (!used.some(u => Math.abs(Math.sin(a - u)) < 0.28)) break; }
+        used.push(a);
+        const qx = 0.15 + X.rand() * 1.2, qy = 0.12 + X.rand() * 0.76;
+        bands.push({ a, d: qx * Math.cos(a) + qy * Math.sin(a), w: 0.2 + X.rand() * 0.12, c: i, s: i % 2 ? 1 : -1 });
+      }
+      return { bands, bg, per: 0.14 + X.rand() * 0.05 };
+    },
+    fn(p) {
+      const C = p.cols, n = C.length, B = p.bands, K = B.length, bg = p.bg, cs = new Float64Array(K), sn = new Float64Array(K), dd = new Float64Array(K), ww = new Float64Array(K), col = new Int8Array(K);
+      for (let i = 0; i < K; i++) { cs[i] = Math.cos(B[i].a); sn[i] = Math.sin(B[i].a); dd[i] = B[i].d + p.ph * B[i].s; ww[i] = B[i].w * p.per; col[i] = C[B[i].c % n]; }
+      return (x, y) => {
+        for (let i = K - 1; i >= 0; i--) { const t = Math.abs(x * cs[i] + y * sn[i] - dd[i]); if (t < ww[i]) return t > ww[i] - LINE ? 3 : col[i]; }
+        return bg;
+      };
+    },
+    say(p, cs) { return `${cs} bands that cross each other on a ${PCN[p.bg]} background, some lying over the others`; },
+    variants(spec, view, add) {
+      const p = spec.base, cx = view.x + view.w / 2, cy = view.y + view.h / 2, near = [];
+      p.bands.forEach((b, i) => { if (Math.abs(cx * Math.cos(b.a) + cy * Math.sin(b.a) - (b.d + p.ph * b.s)) < 0.13) near.push(i); });
+      const order = X.shuffle(near);
+      order.slice(0, 2).forEach(i => { const s = X.clone(spec); s.base.bands.splice(i, 1); add(s, view, 'missing', 'One of the bands is missing.'); });
+      order.slice(0, 2).forEach(i => {
+        const s = X.clone(spec), b = s.base.bands[i], a2 = b.a + (X.coin() ? 0.6 : -0.6);
+        b.d = cx * Math.cos(a2) + cy * Math.sin(a2) - s.base.ph * b.s; b.a = a2; // same spot, new slant
+        add(s, view, 'turn', 'One of the bands slants the wrong way.');
+      });
+    }
+  });
+
+  /* ---------- triangles: rows of triangles pointing up, down, up, down ---------- */
+  NN.registerPat('tris', {
+    levels: [1, 1, 1], word: 'triangles',
+    make(level, p) { return { rule: p.cols.length === 2 ? X.pick([0, 2]) : X.pick([0, 1, 2]), bf: 1 + X.rand() * 0.25, hf: 0.8 + X.rand() * 0.2, stag: X.coin() ? 1 : 0 }; },
+    fn(p) {
+      const C = p.cols, n = C.length, b = p.per * p.bf, h = b * p.hf, rule = p.rule, stag = p.stag, et = LINE / b * 1.15, ey = LINE / h * 0.6, ph = p.ph;
+      return (x, y) => {
+        const gy = (y + ph) / h, j = Math.floor(gy), fy = gy - j, t = (x + ph) / b + (stag && (j & 1) ? 0.5 : 0), k = Math.floor(t), f = t - k, d = Math.abs(f - 0.5), half = 0.5 * fy;
+        if (fy < ey || fy > 1 - ey || Math.abs(d - half) < et) return 3;
+        const up = d < half;
+        if (rule === 0) return up ? C[0] : C[1 + (n > 2 ? mod(j, 2) : 0)];
+        if (rule === 1) return C[mod(up ? 2 * k + 1 : (f < 0.5 ? 2 * k : 2 * k + 2), n)];
+        return C[mod(up ? j : j + 1, n)];
+      };
+    },
+    say(p, cs) { return `${cs} triangles in rows, pointing up, down, up, down${p.rule === 1 ? ', with the colors taking turns along each row' : p.rule === 2 ? ', and the colors change from row to row' : ''}`; }
+  });
+
+  /* ---------- bricks: rows of bricks, each row moved over from the one above ---------- */
+  NN.registerPat('bricks', {
+    levels: [1, 1, 1], word: 'bricks',
+    make(level, p) { return { rule: X.pick([0, 1]), lf: 1.25 + X.rand() * 0.45, hf: 0.5 + X.rand() * 0.14, off: X.pick([0.5, 0.5, 1 / 3]) }; },
+    fn(p) {
+      const C = p.cols, n = C.length, L = p.per * p.lf, h = p.per * p.hf, off = p.off, rule = p.rule, ex = LINE / L * 0.6, ey = LINE / h * 0.6, ph = p.ph;
+      return (x, y) => {
+        const gy = (y + ph) / h, j = Math.floor(gy), fy = gy - j, gx = (x + ph) / L + j * off, k = Math.floor(gx), fx = gx - k;
+        if (fy < ey || fy > 1 - ey || fx < ex || fx > 1 - ex) return 3;
+        return C[mod(rule === 0 ? j : k, n)];
+      };
+    },
+    say(p, cs) { return `${cs} bricks in rows, like a wall, ${p.rule === 0 ? 'one color in each row' : 'with the colors running in slanted lines'}`; }
+  });
+
+  /* ---------- nest: rings of one shape, one inside the next, with thin edges ---------- */
+  const NESTN = { hex: 'six-sided rings', oct: 'eight-sided rings' };
+  NN.registerPat('nest', {
+    levels: [1, 1, 1], word: 'rings',
+    make(level, p) { return { shape: X.pick(['hex', 'oct']), cx: 0.45 + X.rand() * 0.6, cy: 0.3 + X.rand() * 0.4, wf: 0.55 + X.rand() * 0.2 }; },
+    fn(p) {
+      const C = p.cols, n = C.length, w = p.per * p.wf, cx = p.cx, cy = p.cy, sh = p.shape, e = LINE / w, ph = p.ph;
+      return (x, y) => {
+        const ax = Math.abs(x - cx), ay = Math.abs(y - cy);
+        const d = sh === 'hex' ? Math.max(ax * 0.866 + ay * 0.5, ay) : Math.max(ax, ay, (ax + ay) * 0.7071);
+        const g = (d + ph) / w, k = Math.floor(g);
+        return g - k < e ? 3 : C[mod(k, n)];
+      };
+    },
+    say(p, cs) { return `${cs} ${NESTN[p.shape]}, one inside the next`; }
+  });
+})(typeof NN !== 'undefined' ? NN : require('./engine.js'));
+
+/* Reasoning by Analogy: extra puzzle kinds. Each is a 2 by 2 grid: one picture changes, do the same to the next. */
+(function (NN) {
+  const X = NN.x;
+  const { rnd, pick, coin, shuffle, mod, rand, CNAME, SNAME, an, joinAnd, cap, part, boxBg, matrix, finish, reg } = X;
+  const COLORS = ['blue', 'yellow', 'green', 'white'];
+  const TINTS = ['blue', 'yellow', 'green'];
+  const other = (list, ...not) => list.filter(v => !not.includes(v));
+
+  /* across: top row shows the change. down: the left column shows it. */
+  function frame(level, downChance) {
+    const down = level >= 3 && rand() < downChance;
+    return {
+      down,
+      grid: (A, B, C) => down ? matrix([A, C, B, null], 2) : matrix([A, B, C, null], 2),
+      lead: down ? 'This puzzle works down the columns. In the left column, ' : 'In the top row, ',
+      src: down ? 'left column' : 'top row',
+      next: down ? 'the picture at the top right' : 'the bottom picture',
+      copyWhy: down ? 'This is the answer from the left column. The right column starts with a different picture.' : 'This is the answer from the top row. The bottom row starts with a different picture.'
+    };
+  }
+  /* keep the first four wrong choices that look different from the answer and from each other */
+  function choose(correct, cands) {
+    const seen = new Set([correct.sig]), out = [];
+    for (const c of cands) {
+      if (!c || !c.o || seen.has(c.o.sig)) continue;
+      seen.add(c.o.sig); out.push(c);
+      if (out.length === 4) break;
+    }
+    return out.length === 4 ? out : null;
+  }
+
+  /* ---------- ra-swap: a box and the shape in it trade colors ---------- */
+  const SW_SHAPES = ['circle', 'square', 'diamond', 'pentagon', 'hexagon', 'star', 'cross', 'heart', 'trap', 'triangle'];
+  const swDraw = f => boxBg(f.bg) + part({ shape: f.shape, fill: f.fill, r: f.small ? 17 : 31 }) + (f.inner ? part({ shape: f.inner.shape, fill: f.inner.fill, r: 9.5, lw: 1.2 }) : '');
+  const swSig = f => [f.bg, f.shape, f.fill, f.small ? 's' : 'b', f.inner ? f.inner.shape + f.inner.fill : '-'].join('|');
+  const swOpt = f => ({ svg: swDraw(f), sig: swSig(f) });
+  const swSay = f => `${CNAME[f.bg]} box with ${an((f.small ? 'small ' : '') + CNAME[f.fill] + ' ' + SNAME[f.shape])}`;
+  function genSwap(level) {
+    const F = frame(level, .5), shrink = level >= 3 && !F.down;
+    const withInner = level >= 2 && !shrink && coin();
+    const [a, b] = shuffle(COLORS), s1 = pick(SW_SHAPES);
+    const A = { bg: a, shape: s1, fill: b };
+    const C = { bg: a, shape: pick(other(SW_SHAPES, s1)), fill: b };
+    if (level >= 2) { const [c, d] = shuffle(COLORS); if (c === a && d === b) return null; C.bg = c; C.fill = d; }
+    if (withInner) {
+      const inShapes = ['circle', 'square', 'diamond'];
+      A.inner = { shape: pick(inShapes), fill: pick(other(COLORS, A.bg, A.fill)) };
+      C.inner = { shape: pick(inShapes), fill: pick(other(COLORS, C.bg, C.fill)) };
+    }
+    const T = f => Object.assign({}, f, { bg: f.fill, fill: f.bg, small: shrink ? true : f.small });
+    const B = T(A), D = T(C), c = [];
+    c.push({ o: swOpt(C), tag: 'nochange', why: 'Nothing changed. The box and the shape still have their old colors.' });
+    if (shrink) {
+      c.push({ o: swOpt(Object.assign({}, D, { small: false })), tag: 'size', why: `The colors traded places, but the ${SNAME[C.shape]} did not get smaller.` });
+      c.push({ o: swOpt(Object.assign({}, C, { small: true })), tag: 'color', why: `The ${SNAME[C.shape]} got smaller, but the colors did not trade places.` });
+    }
+    const tail = [
+      { o: swOpt(Object.assign({}, D, { fill: D.bg })), tag: 'color', why: `Only the box changed color. The ${SNAME[C.shape]} should turn ${CNAME[D.fill]}.` },
+      { o: swOpt(Object.assign({}, D, { bg: D.fill })), tag: 'color', why: `Only the ${SNAME[C.shape]} changed color. The box should turn ${CNAME[D.bg]}.` },
+      { o: swOpt(Object.assign({}, D, { shape: pick(other(SW_SHAPES, C.shape, A.shape)) })), tag: 'shape', why: `Right colors, but the shape should stay ${an(SNAME[C.shape])}.` },
+      { o: swOpt(B), tag: 'copy', why: F.copyWhy }
+    ];
+    const third = other(COLORS, D.bg, D.fill, D.inner ? D.inner.fill : null);
+    if (third.length) tail.push({ o: swOpt(Object.assign({}, D, { fill: pick(third) })), tag: 'color', why: `The ${SNAME[C.shape]} is the wrong color. It should turn ${CNAME[D.fill]}.` });
+    const ds = choose(swOpt(D), c.concat(shuffle(tail))); if (!ds) return null;
+    const explain = `${F.lead}the ${swSay(A)} changes: the two colors trade places${shrink ? ' and the shape gets smaller' : ''}. Do the same to ${F.next}. The answer is a ${swSay(D)}${D.inner ? `, and the small ${SNAME[D.inner.shape]} in the middle stays ${CNAME[D.inner.fill]}` : ''}.`;
+    return finish('ra', level, F.grid(swDraw(A), swDraw(B), swDraw(C)), swOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-half: a whole shape becomes one half of itself ---------- */
+  const HF_SHAPES = ['circle', 'diamond', 'hexagon', 'heart', 'star', 'triangle', 'pentagon', 'trap', 'cross', 'oct'];
+  const OPP = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+  const hfDraw = f => part({ shape: f.shape, fill: f.fill, r: 33, half: f.half || undefined });
+  const hfSig = f => [f.shape, f.fill, f.half || 'whole'].join('|');
+  const hfOpt = f => ({ svg: hfDraw(f), sig: hfSig(f) });
+  function genHalf(level) {
+    const F = frame(level, .5), recolor = level >= 3 && !F.down;
+    const side = pick(['left', 'right', 'top', 'bottom']);
+    const fits = s => !((s === 'triangle' && side === 'top') || (s === 'trap' && (side === 'top' || side === 'bottom')));
+    /* the example shape must not turn into another named shape when cut (a hexagon's top half is a trapezoid) */
+    const fitsA = s => fits(s) && !((s === 'hexagon' && (side === 'top' || side === 'bottom')) || (s === 'diamond' && side === 'top'));
+    const pool = HF_SHAPES.filter(fits), s1 = pick(pool.filter(fitsA)), s2 = pick(other(pool, s1));
+    const c1 = pick(TINTS), c2 = level >= 2 ? pick(other(TINTS, c1)) : c1;
+    const to = recolor ? pick(other(COLORS, c1, c2)) : null;
+    const A = { shape: s1, fill: c1 }, C = { shape: s2, fill: c2 };
+    const T = f => ({ shape: f.shape, fill: to || f.fill, half: side });
+    const B = T(A), D = T(C), perp = pick(side === 'left' || side === 'right' ? ['top', 'bottom'] : ['left', 'right']);
+    const c = [
+      { o: hfOpt(Object.assign({}, D, { half: OPP[side] })), tag: 'flip', why: `This is the ${OPP[side]} half. The ${F.src} keeps the ${side} half.` },
+      { o: hfOpt(recolor ? { shape: C.shape, fill: to } : C), tag: 'nochange', why: recolor ? `It changed color, but it was not cut in half.` : `The ${SNAME[C.shape]} is still whole. Only the ${side} half should stay.` }
+    ];
+    const tail = [
+      { o: hfOpt(Object.assign({}, D, { half: perp })), tag: 'turn', why: `This is the ${perp} half. The ${F.src} keeps the ${side} half.` },
+      { o: hfOpt(B), tag: 'copy', why: F.copyWhy }
+    ];
+    if (recolor) {
+      c.push({ o: hfOpt(Object.assign({}, D, { fill: C.fill })), tag: 'color', why: `Right half, but it should also turn ${CNAME[to]}.` });
+      tail.push({ o: hfOpt(C), tag: 'nochange', why: 'Nothing changed at all.' });
+    } else tail.push({ o: hfOpt(Object.assign({}, D, { fill: pick(other(COLORS, C.fill)) })), tag: 'color', why: `Right half, but the color should stay ${CNAME[C.fill]}.` });
+    const ds = choose(hfOpt(D), c.concat(shuffle(tail))); if (!ds) return null;
+    const explain = `${F.lead}the ${CNAME[A.fill]} ${SNAME[A.shape]} is cut in half and only the ${side} half stays${recolor ? `, and it turns ${CNAME[to]}` : ''}. Do the same to ${F.next}. The answer is the ${side} half of the ${SNAME[C.shape]}, in ${CNAME[D.fill]}.`;
+    return finish('ra', level, F.grid(hfDraw(A), hfDraw(B), hfDraw(C)), hfOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-sides: the shape gains or loses sides ---------- */
+  const ROT = { 3: -90, 4: 45, 5: -90, 6: 0, 7: -90, 8: 22.5 };
+  const PNAME = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 7: 'seven-sided shape', 8: 'octagon' };
+  const sdDraw = f => part({ pts: reg(f.n, f.n === 3 ? 36 : f.n === 4 ? 38 : 33, ROT[f.n]), fill: f.fill, y: f.n === 3 ? 56 : 50 });
+  const sdSig = f => f.n + '|' + f.fill;
+  const sdOpt = f => ({ svg: sdDraw(f), sig: sdSig(f) });
+  function genSides(level) {
+    const F = frame(level, .5), recolor = level >= 3 && !F.down;
+    const k = level === 1 ? 1 : level === 2 ? pick([-1, 2, 1]) : pick([1, -1]);
+    const ok = n => n >= 3 && n <= 7 && n + k >= 3 && n + k <= 7;
+    const starts = [3, 4, 5, 6, 7].filter(ok), n1 = pick(starts), n2 = pick(other(starts, n1));
+    const c1 = pick(COLORS), c2 = level >= 2 ? pick(other(COLORS, c1)) : c1, to = recolor ? pick(other(COLORS, c1, c2)) : null;
+    const A = { n: n1, fill: c1 }, C = { n: n2, fill: c2 };
+    const T = f => ({ n: f.n + k, fill: to || f.fill }), B = T(A), D = T(C);
+    const c = [{ o: sdOpt(C), tag: 'nochange', why: `Nothing changed. It still has ${C.n} sides.` }];
+    const near = shuffle([D.n + 1, D.n - 1]).concat(shuffle([D.n + 2, D.n - 2])).filter(n => n >= 3 && n <= 7 && n !== C.n);
+    const tail = near.slice(0, 2).map(n => ({ o: sdOpt({ n, fill: D.fill }), tag: 'count', why: `This shape has ${n} sides. The answer needs ${D.n}.` }));
+    if (recolor) c.push({ o: sdOpt({ n: D.n, fill: C.fill }), tag: 'color', why: `Right number of sides, but it should also turn ${CNAME[to]}.` });
+    else tail.push({ o: sdOpt({ n: D.n, fill: pick(other(COLORS, D.fill)) }), tag: 'color', why: `Right number of sides, but the color should stay ${CNAME[D.fill]}.` });
+    tail.push({ o: sdOpt(B), tag: 'copy', why: F.copyWhy });
+    near.slice(2).forEach(n => tail.push({ o: sdOpt({ n, fill: D.fill }), tag: 'count', why: `This shape has ${n} sides. The answer needs ${D.n}.` }));
+    const ds = choose(sdOpt(D), c.concat(tail)); if (!ds) return null;
+    const change = k === 1 ? 'it gains one side' : k === 2 ? 'it gains two sides' : 'it loses one side';
+    const explain = `${F.lead}the shape with ${A.n} sides becomes a shape with ${B.n} sides: ${change}${recolor ? ` and turns ${CNAME[to]}` : ''}. ${cap(F.next)} has ${C.n} sides, so the answer has ${D.n} sides: ${an(CNAME[D.fill] + ' ' + PNAME[D.n])}.`;
+    return finish('ra', level, F.grid(sdDraw(A), sdDraw(B), sdDraw(C)), sdOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-move: a small mark steps around the corners of a square ---------- */
+  const POS = [[25, 25], [75, 25], [75, 75], [25, 75]];
+  const PWORD = ['top left corner', 'top right corner', 'bottom right corner', 'bottom left corner'];
+  const MARKS = ['circle', 'square', 'diamond', 'triangle', 'star', 'heart'];
+  const SQ = [[-25, -25], [25, -25], [25, 25], [-25, 25]];
+  const mvDraw = f => part({ pts: SQ, fill: 'white' }) + (f.mid ? part({ shape: f.mid.shape, fill: f.mid.fill, r: 12, lw: 1.3 }) : '') +
+    part({ shape: f.shape, fill: f.fill, r: f.shape === 'star' ? 13 : f.shape === 'circle' ? 11 : 12, x: POS[f.pos][0], y: POS[f.pos][1], lw: 1.3 });
+  const mvSig = f => [f.pos, f.shape, f.fill, f.mid ? f.mid.shape + f.mid.fill : '-'].join('|');
+  const mvOpt = f => ({ svg: mvDraw(f), sig: mvSig(f) });
+  function genMove(level) {
+    const F = frame(level, .45), recolor = level >= 3 && !F.down;
+    const k = level === 1 ? pick([1, 1, 2]) : pick([1, -1, 2]);
+    const p1 = rnd(4), p2 = k === 2 ? mod(p1 + pick([1, -1]), 4) : mod(p1 + 2, 4);
+    const s1 = pick(MARKS), s2 = pick(other(MARKS, s1)), c1 = pick(TINTS), c2 = level >= 2 ? pick(other(TINTS, c1)) : pick(TINTS);
+    const to = recolor ? pick(other(COLORS, c1, c2)) : null;
+    const A = { pos: p1, shape: s1, fill: c1 }, C = { pos: p2, shape: s2, fill: c2 };
+    if (level >= 2) {
+      const mids = ['circle', 'square', 'diamond', 'hexagon'];
+      A.mid = { shape: pick(mids), fill: pick(COLORS) }; C.mid = { shape: pick(mids), fill: pick(COLORS) };
+    }
+    const T = f => Object.assign({}, f, { pos: mod(f.pos + k, 4), fill: to || f.fill }), B = T(A), D = T(C);
+    const moveSay = k === 2 ? 'to the opposite corner' : k === 1 ? 'one corner clockwise' : 'one corner counter-clockwise';
+    const mark = `${CNAME[C.fill]} ${SNAME[C.shape]}`;
+    const c = [{ o: mvOpt(C), tag: 'nochange', why: `Nothing changed. The ${mark} is still in the ${PWORD[C.pos]}.` }];
+    /* the one other corner that no reading of the example could point to */
+    const wrongPos = k === 2 ? [0, 1, 2, 3].find(p => p !== C.pos && p !== D.pos && p !== B.pos) : mod(C.pos + 2, 4);
+    c.push({ o: mvOpt(Object.assign({}, D, { pos: wrongPos })), tag: 'place', why: k === 2 ? `It moved only one corner. It should go to the opposite corner.` : `It went to the opposite corner. It should move only ${moveSay}.` });
+    const tail = [{ o: mvOpt(Object.assign({}, D, { shape: pick(other(MARKS, C.shape)) })), tag: 'shape', why: `Right corner, but the mark should stay ${an(SNAME[C.shape])}.` }];
+    if (recolor) {
+      c.push({ o: mvOpt(Object.assign({}, D, { fill: C.fill })), tag: 'color', why: `Right corner, but the ${SNAME[C.shape]} should also turn ${CNAME[to]}.` });
+      tail.push({ o: mvOpt(Object.assign({}, C, { fill: to })), tag: 'place', why: `It changed color but did not move. It should end in the ${PWORD[D.pos]}.` });
+    } else tail.push({ o: mvOpt(Object.assign({}, D, { fill: pick(other(TINTS, D.fill)) })), tag: 'color', why: `Right corner, but the ${SNAME[C.shape]} should stay ${CNAME[C.fill]}.` });
+    if (D.mid) tail.push({ o: mvOpt(Object.assign({}, D, { mid: null })), tag: 'missing', why: `The ${SNAME[D.mid.shape]} in the middle is missing. It should stay where it is.` });
+    const ds = choose(mvOpt(D), c.concat(shuffle(tail))); if (!ds) return null;
+    const explain = `${F.lead}the ${CNAME[A.fill]} ${SNAME[A.shape]} moves from the ${PWORD[A.pos]} to the ${PWORD[B.pos]}: ${moveSay}${recolor ? `, and it turns ${CNAME[to]}` : ''}. In ${F.next} the ${mark} starts in the ${PWORD[C.pos]}, so it ends in the ${PWORD[D.pos]}${recolor ? ` and turns ${CNAME[to]}` : ''}${D.mid ? '. The shape in the middle stays put' : ''}.`;
+    return finish('ra', level, F.grid(mvDraw(A), mvDraw(B), mvDraw(C)), mvOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-inout: the outside shape and the inside shape trade roles ---------- */
+  const NEST = ['circle', 'square', 'diamond', 'hexagon', 'pentagon', 'trap'];
+  const ioDraw = f => (f.bg ? boxBg(f.bg) : '') + part({ shape: f.os, fill: f.of, r: 34 }) + (f.is ? part({ shape: f.is, fill: f.if, r: 12.5, lw: 1.3 }) : '');
+  const ioSig = f => [f.os, f.of, f.is || '-', f.if || '-', f.bg || '-'].join('|');
+  const ioOpt = f => ({ svg: ioDraw(f), sig: ioSig(f) });
+  const ioSay = f => `big ${CNAME[f.of]} ${SNAME[f.os]} with a small ${CNAME[f.if]} ${SNAME[f.is]} inside`;
+  function genInout(level) {
+    const F = frame(level, .5), boxed = level >= 3 && !F.down;
+    const [s1, s2] = shuffle(NEST), [s3, s4] = shuffle(NEST);
+    if (s3 === s1 && s4 === s2) return null;
+    const [c1, c2] = shuffle(COLORS), cc = level >= 2 ? shuffle(COLORS).slice(0, 2) : [c1, c2];
+    if (level >= 2 && cc[0] === c1 && cc[1] === c2) return null;
+    const A = { os: s1, of: c1, is: s2, if: c2 }, C = { os: s3, of: cc[0], is: s4, if: cc[1] };
+    if (boxed) { A.bg = pick(other(COLORS, c1, c2)); C.bg = pick(other(COLORS, cc[0], cc[1])); }
+    const T = f => ({ os: f.is, of: f.if, is: f.os, if: f.of, bg: f.bg }), B = T(A), D = T(C);
+    const c = [
+      { o: ioOpt(C), tag: 'nochange', why: `Nothing changed. The ${SNAME[C.os]} is still the big shape.` },
+      { o: ioOpt(Object.assign({}, D, { of: C.of, if: C.if })), tag: 'color', why: `The shapes traded places, but each one should keep its own color. The ${SNAME[D.os]} should be ${CNAME[D.of]}.` },
+      { o: ioOpt(Object.assign({}, C, { of: C.if, if: C.of })), tag: 'shape', why: `Only the colors traded. The ${SNAME[D.os]} should become the big shape.` }
+    ];
+    const tail = [
+      { o: ioOpt(Object.assign({}, D, { is: null, if: null })), tag: 'missing', why: `The small ${SNAME[D.is]} inside is missing.` },
+      { o: ioOpt(B), tag: 'copy', why: F.copyWhy }
+    ];
+    if (boxed) { const nb = other(COLORS, D.bg, D.of); if (nb.length) tail.push({ o: ioOpt(Object.assign({}, D, { bg: pick(nb) })), tag: 'color', why: `The box changed color. It should stay ${CNAME[D.bg]}.` }); }
+    const ds = choose(ioOpt(D), c.concat(shuffle(tail))); if (!ds) return null;
+    const explain = `${F.lead}the ${ioSay(A)} changes: the two shapes trade places, and each keeps its own color. Do the same to ${F.next}. The answer is a ${ioSay(D)}${boxed ? `. The ${CNAME[D.bg]} box stays the same` : ''}.`;
+    return finish('ra', level, F.grid(ioDraw(A), ioDraw(B), ioDraw(C)), ioOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-cycle: every color steps to the next one in a three-color loop ---------- */
+  const CY_OUT = ['circle', 'square', 'diamond', 'hexagon', 'pentagon', 'trap'], CY_IN = ['circle', 'square', 'diamond'];
+  const cyDraw = f => boxBg(f.c[0]) + part({ shape: f.os, fill: f.c[1], r: 32 }) + part({ shape: f.is, fill: f.c[2], r: 11.5, lw: 1.3 });
+  const cySig = f => [f.os, f.is].concat(f.c).join('|');
+  const cyOpt = f => ({ svg: cyDraw(f), sig: cySig(f) });
+  function genCycle(level) {
+    const F = frame(level, .5);
+    const tri = shuffle(COLORS).slice(0, 3), nextOf = col => tri[(tri.indexOf(col) + 1) % 3], prevOf = col => tri[(tri.indexOf(col) + 2) % 3];
+    const os1 = pick(CY_OUT), os2 = pick(other(CY_OUT, os1)), is1 = pick(CY_IN), is2 = pick(level >= 3 ? CY_IN : other(CY_IN, is1));
+    const A = { os: os1, is: is1, c: tri.slice() };
+    /* the bottom picture uses the same three colors turned one or two places, so "which color becomes which" and "which part takes which color" agree */
+    const r = pick([1, 2]), C = { os: os2, is: is2, c: [tri[r % 3], tri[(r + 1) % 3], tri[(r + 2) % 3]] };
+    const T = f => Object.assign({}, f, { c: f.c.map(nextOf) }), B = T(A), D = T(C);
+    const sw = (i, j) => { const cc = D.c.slice(); const t = cc[i]; cc[i] = cc[j]; cc[j] = t; return Object.assign({}, D, { c: cc }); };
+    const c = [
+      { o: cyOpt(C), tag: 'nochange', why: 'Nothing changed. Every part still has its old color.' },
+      { o: cyOpt(Object.assign({}, C, { c: C.c.map(prevOf) })), tag: 'color', why: `The colors changed the wrong way around. ${cap(CNAME[C.c[0]])} should turn ${CNAME[nextOf(C.c[0])]}, not ${CNAME[prevOf(C.c[0])]}.` }
+    ];
+    const tail = shuffle([
+      { o: cyOpt(sw(0, 1)), tag: 'color', why: `The box and the ${SNAME[D.os]} have each other's colors.` },
+      { o: cyOpt(sw(1, 2)), tag: 'color', why: `The big ${SNAME[D.os]} and the small ${SNAME[D.is]} have each other's colors.` },
+      { o: cyOpt(sw(0, 2)), tag: 'color', why: `The box and the small ${SNAME[D.is]} have each other's colors.` }
+    ]);
+    const ds = choose(cyOpt(D), c.concat(tail)); if (!ds) return null;
+    const explain = `${F.lead}every color changes: ${joinAnd(tri.map(col => `${CNAME[col]} turns ${CNAME[nextOf(col)]}`))}. Do the same to ${F.next}: its ${CNAME[C.c[0]]} box turns ${CNAME[D.c[0]]}, its ${CNAME[C.c[1]]} ${SNAME[C.os]} turns ${CNAME[D.c[1]]} and its small ${CNAME[C.c[2]]} ${SNAME[C.is]} turns ${CNAME[D.c[2]]}.`;
+    return finish('ra', level, F.grid(cyDraw(A), cyDraw(B), cyDraw(C)), cyOpt(D), ds, explain);
+  }
+
+  /* ---------- ra-tex: the fill style changes (plain, dots, stripes) ---------- */
+  const TX_SHAPES = ['circle', 'square', 'diamond', 'hexagon', 'heart', 'trap', 'pentagon', 'triangle'];
+  const TEXES = [null, 'dots', 'lines'], TXSAY = t => t === 'dots' ? 'dotted' : t === 'lines' ? 'striped' : 'plain';
+  const txDraw = f => part({ shape: f.shape, fill: f.fill, r: f.small ? 19 : 32, tex: f.tex || undefined });
+  const txSig = f => [f.shape, f.fill, f.tex || 'plain', f.small ? 's' : 'b'].join('|');
+  const txOpt = f => ({ svg: txDraw(f), sig: txSig(f) });
+  function genTex(level) {
+    const F = frame(level, .5), shrink = level >= 3 && !F.down;
+    const [ta, tb, tc] = shuffle(TEXES), s1 = pick(TX_SHAPES), s2 = pick(other(TX_SHAPES, s1));
+    const c1 = pick(COLORS), c2 = level >= 2 ? pick(other(COLORS, c1)) : c1;
+    const A = { shape: s1, fill: c1, tex: ta }, C = { shape: s2, fill: c2, tex: ta };
+    const T = f => Object.assign({}, f, { tex: tb, small: shrink ? true : f.small }), B = T(A), D = T(C);
+    const c = [
+      { o: txOpt(C), tag: 'nochange', why: `Nothing changed. The ${SNAME[C.shape]} is still ${TXSAY(ta)}.` },
+      { o: txOpt(Object.assign({}, D, { tex: tc })), tag: 'fill', why: `This one is ${TXSAY(tc)}. The ${F.src} changes ${TXSAY(ta)} into ${TXSAY(tb)}.` }
+    ];
+    if (shrink) c.push({ o: txOpt(Object.assign({}, D, { small: false })), tag: 'size', why: `It is ${TXSAY(tb)} now, but it should also get smaller.` });
+    const tail = shuffle([
+      { o: txOpt(Object.assign({}, D, { fill: pick(other(COLORS, D.fill)) })), tag: 'color', why: `Right fill, but the color should stay ${CNAME[D.fill]}.` },
+      { o: txOpt(Object.assign({}, D, { shape: pick(other(TX_SHAPES, C.shape, A.shape)) })), tag: 'shape', why: `Right fill, but the shape should stay ${an(SNAME[C.shape])}.` },
+      { o: txOpt(B), tag: 'copy', why: F.copyWhy }
+    ]);
+    const ds = choose(txOpt(D), c.concat(tail)); if (!ds) return null;
+    const explain = `${F.lead}the ${TXSAY(ta)} ${CNAME[A.fill]} ${SNAME[A.shape]} becomes ${TXSAY(tb)}${shrink ? ' and gets smaller' : ''}. Do the same to ${F.next}. The answer is ${an((shrink ? 'small ' : '') + TXSAY(tb) + ' ' + CNAME[D.fill] + ' ' + SNAME[D.shape])}.`;
+    return finish('ra', level, F.grid(txDraw(A), txDraw(B), txDraw(C)), txOpt(D), ds, explain);
+  }
+
+  NN.register('ra-swap', 'ra', genSwap, [.3, .3, .3]);
+  NN.register('ra-half', 'ra', genHalf, [.3, .3, .25]);
+  NN.register('ra-sides', 'ra', genSides, [.25, .3, .25]);
+  NN.register('ra-move', 'ra', genMove, [.3, .35, .3]);
+  NN.register('ra-inout', 'ra', genInout, [.25, .3, .3]);
+  NN.register('ra-cycle', 'ra', genCycle, [0, .3, .35]);
+  NN.register('ra-tex', 'ra', genTex, [.2, .2, .2]);
+})(typeof NN !== 'undefined' ? NN : require('./engine.js'));
+
+/* Serial Reasoning kinds: 3 by 3 grids where things change in a steady way across rows and down columns. */
+(function (NN) {
+  const X = NN.x;
+  const { rnd, pick, coin, shuffle, mod, COL, CNAME, SNAME, an, joinAnd, cap, part, boxBg, matrix, finish } = X;
+  const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+  const plural = s => s + 's';
+  const INK = COL.ink;
+
+  /* keep the first four wrong choices that look different from the right one and from each other */
+  function four(correct, cands) {
+    const seen = new Set([correct.sig]), out = [];
+    for (const c of cands) {
+      if (!c || !c.o || seen.has(c.o.sig)) continue;
+      seen.add(c.o.sig); out.push(c);
+      if (out.length === 4) break;
+    }
+    return out.length === 4 ? out : null;
+  }
+  const grid = (optAt, mr, mc) => { const cells = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells.push(r === mr && c === mc ? null : optAt(r, c).svg); return matrix(cells, 3); };
+  const spot = level => level === 1 ? [2, 2] : [rnd(3), rnd(3)];
+  const rowOthers = (mr, mc) => [0, 1, 2].filter(c => c !== mc).map(c => [mr, c]);
+
+  /* ---------- sr-tex: each shape once and each fill style once in every row and column ---------- */
+  const TEXW = { none: 'plain', dots: 'dotted', lines: 'striped' };
+  function genTex(level) {
+    const S = shuffle(['circle', 'square', 'diamond', 'pentagon', 'hexagon', 'star', 'heart', 'trap', 'triangle', 'cross']).slice(0, 3);
+    const T = shuffle(['none', 'dots', 'lines']), d = pick([1, -1]), [mr, mc] = spot(level);
+    const baseFill = pick(['white', 'yellow', 'blue', 'green']);
+    const third = level >= 3 ? pick(['row', 'column']) : null, C3 = shuffle(['yellow', 'blue', 'green', 'white']).slice(0, 3);
+    const at = (r, c) => ({ shape: S[mod(c - d * r, 3)], tex: T[mod(c + d * r, 3)], fill: third === 'row' ? C3[r] : third === 'column' ? C3[c] : baseFill });
+    const opt = f => ({ svg: part({ shape: f.shape, fill: f.fill, r: 31, y: f.shape === 'triangle' ? 53 : 50, tex: f.tex === 'none' ? null : f.tex }), sig: [f.shape, f.tex, f.fill].join('|') });
+    const say = f => `${TEXW[f.tex]}${third ? ' ' + CNAME[f.fill] : ''} ${SNAME[f.shape]}`;
+    const ans = at(mr, mc), styles = [], shapes = [];
+    for (const t of shuffle(T.filter(t => t !== ans.tex))) styles.push({ o: opt(Object.assign({}, ans, { tex: t })), tag: 'color', why: `Right shape, but there is already a ${TEXW[t]} one in this row.` });
+    for (const s of shuffle(S.filter(s => s !== ans.shape))) shapes.push({ o: opt(Object.assign({}, ans, { shape: s })), tag: 'shape', why: `Right fill, but there is already ${an(SNAME[s])} in this row.` });
+    let cands = shuffle([styles[0], shapes[0]]).concat(shuffle([styles[1], shapes[1]]));
+    if (third) {
+      const wrong = pick(C3.filter(x => x !== ans.fill));
+      cands = [{ o: opt(Object.assign({}, ans, { fill: wrong })), tag: 'color', why: `Right shape and fill, but everything in this ${third} is ${CNAME[ans.fill]}, not ${CNAME[wrong]}.` }].concat(cands);
+    }
+    const ds = four(opt(ans), cands); if (!ds) return null;
+    const o = rowOthers(mr, mc).map(p => at(p[0], p[1]));
+    const explain = `Every row has each shape once and each fill once: plain, dotted and striped. The row with the empty box already has ${an(say(o[0]))} and ${an(say(o[1]))}, so it still needs ${an(say(ans))}.` + (third ? ` Every box in this ${third} is ${CNAME[ans.fill]}.` : '');
+    return finish('sr', level, grid((r, c) => opt(at(r, c)), mr, mc), opt(ans), ds, explain);
+  }
+
+  /* ---------- sr-count: the number of small shapes goes up or down by one each step ---------- */
+  const PIPS = {
+    1: [[50, 50]], 2: [[31, 31], [69, 69]], 3: [[27, 27], [50, 50], [73, 73]], 4: [[31, 31], [69, 31], [31, 69], [69, 69]],
+    5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[31, 24], [31, 50], [31, 76], [69, 24], [69, 50], [69, 76]]
+  };
+  function genCount(level) {
+    const a = level === 1 ? 1 : pick([1, -1]), b = level === 1 ? 1 : pick([1, -1]);
+    const lo = (a < 0 ? 2 : 0) + (b < 0 ? 2 : 0), base = 1 + lo + rnd(2), [mr, mc] = spot(level);
+    const S3 = shuffle(['circle', 'square', 'diamond', 'triangle', 'star', 'heart']).slice(0, 3), boxes = shuffle(['yellow', 'blue', 'green', 'white']);
+    const mode = level >= 3 ? pick(['shape', 'box']) : null, d = pick([1, -1]);
+    const pip = mode === 'box' ? boxes[3] : boxes[1];
+    const at = (r, c) => ({ n: base + a * c + b * r, shape: mode === 'shape' ? S3[mod(c - d * r, 3)] : S3[0], box: mode === 'box' ? boxes[mod(c - d * r, 3)] : boxes[0] });
+    const opt = f => ({ svg: boxBg(f.box) + PIPS[f.n].map(p => part({ shape: f.shape, fill: pip, r: f.n <= 4 ? 10.5 : 9.5, x: p[0], y: f.shape === 'triangle' ? p[1] + 1.5 : p[1], lw: 1.2 })).join(''), sig: [f.n, f.shape, f.box].join('|') });
+    const ans = at(mr, mc), n = ans.n, cands = [];
+    const counts = [n + 1, n - 1].filter(k => k >= 1 && k <= 6);
+    if (counts.length < 2) counts.push(n + 1 > 6 ? n - 2 : n + 2);
+    for (const k of counts) cands.push({ o: opt(Object.assign({}, ans, { n: k })), tag: 'count', why: `It has ${NUMW[k]} ${k === 1 ? SNAME[ans.shape] : plural(SNAME[ans.shape])}. That is ${k > n ? 'too many' : 'too few'}.` });
+    const ws = mode === 'shape' ? pick(S3.filter(s => s !== ans.shape)) : S3[1];
+    cands.push({ o: opt(Object.assign({}, ans, { shape: ws })), tag: 'shape', why: mode === 'shape' ? `Right number, but there are already ${plural(SNAME[ws])} in this row.` : `Right number, but every box uses ${plural(SNAME[ans.shape])}, not ${plural(SNAME[ws])}.` });
+    const wb = mode === 'box' ? pick([0, 1, 2].map(i => boxes[i]).filter(x => x !== ans.box)) : boxes[2];
+    cands.push({ o: opt(Object.assign({}, ans, { box: wb })), tag: 'color', why: mode === 'box' ? `Right number, but there is already a ${CNAME[wb]} box in this row.` : `Right number, but every box is ${CNAME[ans.box]}, not ${CNAME[wb]}.` });
+    const ds = four(opt(ans), cands); if (!ds) return null;
+    const seq = [0, 1, 2].map(c => c === mc ? '?' : at(mr, c).n).join(', ');
+    const thing = mode === 'shape' ? 'small shape' : SNAME[ans.shape];
+    const explain = `Going across, each box has one ${a > 0 ? 'more' : 'fewer'} ${thing} than the box before it. Going down, each box has one ${b > 0 ? 'more' : 'fewer'}. The row with the empty box goes ${seq}, so the empty box has ${NUMW[n]}.` +
+      (mode === 'shape' ? ` Each row also uses every small shape once, and this row still needs ${plural(SNAME[ans.shape])}.` : mode === 'box' ? ` Each row also has every box color once, and this row still needs ${CNAME[ans.box]}.` : '');
+    return finish('sr', level, grid((r, c) => opt(at(r, c)), mr, mc), opt(ans), ds, explain);
+  }
+
+  /* ---------- sr-walk: a mark steps around four spots ---------- */
+  const SPOTW = ['top left', 'top right', 'bottom right', 'bottom left'];
+  const CORN = [[27, 27], [73, 27], [73, 73], [27, 73]], CLUS = [[33, 33], [67, 33], [67, 67], [33, 67]];
+  function genWalk(level) {
+    const design = level >= 3 ? 'square' : pick(['square', 'cluster']);
+    const dir = level >= 3 ? pick([1, -1, -1]) : 1, shift = level === 1 ? 1 : pick([1, 2, 3]), two = level >= 3 && coin();
+    const start = rnd(4), b0 = mod(start + pick([1, 3]), 4), C3 = shuffle(['blue', 'yellow', 'green']), [mr, mc] = spot(level);
+    const at = (r, c) => ({ a: mod(start + dir * c + shift * r, 4), b: two ? mod(b0 - dir * c - shift * r, 4) : null, col: C3[r] });
+    const draw = f => {
+      if (design === 'cluster') return CLUS.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${k === f.a ? COL[f.col] : COL.white}" stroke="${INK}" stroke-width="1.4"/>`).join('');
+      let s = `<rect x="27" y="27" width="46" height="46" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
+      s += `<circle cx="${CORN[f.a][0]}" cy="${CORN[f.a][1]}" r="9.5" fill="${COL[f.col]}" stroke="${INK}" stroke-width="1.3"/>`;
+      if (f.b != null) s += part({ shape: 'diamond', fill: 'white', r: 9, x: CORN[f.b][0], y: CORN[f.b][1], lw: 1.3 });
+      return s;
+    };
+    const opt = f => ({ svg: draw(f), sig: [design, f.a, f.col, f.b].join('|') });
+    const mark = design === 'cluster' ? 'circle' : 'dot', markLong = design === 'cluster' ? 'colored circle' : 'dot', place = design === 'cluster' ? 'spot' : 'corner';
+    const ans = at(mr, mc), cands = [];
+    const wrongA = shuffle([0, 1, 2, 3].filter(k => k !== ans.a && k !== ans.b));
+    for (const k of wrongA) cands.push({ o: opt(Object.assign({}, ans, { a: k })), tag: 'place', why: `The ${CNAME[ans.col]} ${mark} is in the ${SPOTW[k]}. That is not its next step.` });
+    const wc = pick(C3.filter(x => x !== ans.col));
+    const colorWrong = { o: opt(Object.assign({}, ans, { col: wc })), tag: 'color', why: `Right ${place}, but the ${mark} in this row is ${CNAME[ans.col]}, not ${CNAME[wc]}.` };
+    let list;
+    if (two) {
+      const kb = pick([0, 1, 2, 3].filter(k => k !== ans.a && k !== ans.b));
+      list = [cands[0], { o: opt(Object.assign({}, ans, { b: kb })), tag: 'place', why: `The white diamond is in the ${SPOTW[kb]}. That is not its next step.` }, colorWrong, cands[1]];
+    } else list = [cands[0], cands[1], colorWrong, cands[2]];
+    const ds = four(opt(ans), list); if (!ds) return null;
+    const seq = [0, 1, 2].map(c => c === mc ? '?' : SPOTW[at(mr, c).a]).join(', ');
+    const way = dir > 0 ? 'clockwise, the way clock hands turn' : 'counter-clockwise, the opposite of clock hands';
+    const explain = `In each row the ${markLong} steps one ${place} ${way}. In the row with the empty box it goes ${seq}, so it belongs in the ${SPOTW[ans.a]}. The ${markLong} in this row is ${CNAME[ans.col]}.` +
+      (two ? ` The white diamond steps the other way and lands in the ${SPOTW[ans.b]}.` : '');
+    return finish('sr', level, grid((r, c) => opt(at(r, c)), mr, mc), opt(ans), ds, explain);
+  }
+
+  /* ---------- sr-sum: the third box in every row is the first two put together ---------- */
+  const BARS = ['barL', 'barR', 'barT', 'barB'], CORNERS = ['cTL', 'cTR', 'cBL', 'cBR'], ORDER = ['v', 'h', 'barL', 'barR', 'barT', 'barB', 'cTL', 'cTR', 'cBL', 'cBR', 'mid'];
+  const WHERE = { barL: 'on the left', barR: 'on the right', barT: 'at the top', barB: 'at the bottom', cTL: 'in the top left corner', cTR: 'in the top right corner', cBL: 'in the bottom left corner', cBR: 'in the bottom right corner', mid: 'in the middle' };
+  const NOUN = id => BARS.includes(id) ? 'bar' : CORNERS.includes(id) ? 'dot' : 'diamond';
+  const CPOS = { cTL: [31, 31], cTR: [69, 31], cBL: [31, 69], cBR: [69, 69] };
+  function pieceSVG(p) {
+    const f = p.color ? COL[p.color] : 'none', st = `stroke="${INK}" stroke-width="1.2"`;
+    switch (p.id) {
+      case 'v': return `<line x1="50" y1="24" x2="50" y2="76" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`;
+      case 'h': return `<line x1="24" y1="50" x2="76" y2="50" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`;
+      case 'barL': return `<rect x="8" y="16" width="10" height="68" fill="${f}" ${st}/>`;
+      case 'barR': return `<rect x="82" y="16" width="10" height="68" fill="${f}" ${st}/>`;
+      case 'barT': return `<rect x="16" y="8" width="68" height="10" fill="${f}" ${st}/>`;
+      case 'barB': return `<rect x="16" y="82" width="68" height="10" fill="${f}" ${st}/>`;
+      case 'mid': return part({ shape: 'diamond', fill: p.color, r: 11, lw: 1.2 });
+      default: return `<circle cx="${CPOS[p.id][0]}" cy="${CPOS[p.id][1]}" r="7.5" fill="${f}" ${st}/>`;
+    }
+  }
+  const sorted = set => set.slice().sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const setOpt = set => ({ svg: sorted(set).map(pieceSVG).join(''), sig: sorted(set).map(p => p.id + ':' + (p.color || '-')).join(',') });
+  const pname = p => p.id === 'v' ? 'up-and-down line' : p.id === 'h' ? 'side-to-side line' : `${CNAME[p.color]} ${NOUN(p.id)} ${WHERE[p.id]}`;
+  const listSay = set => joinAnd(sorted(set).map(p => an(pname(p))));
+  function genSum(level) {
+    const cmap = {}; for (const id of BARS.concat(CORNERS, ['mid'])) cmap[id] = pick(['blue', 'yellow', 'green']);
+    const mk = id => ({ id, color: cmap[id] || null });
+    const rows = [], seen = new Set();
+    for (let r = 0; r < 3; r++) {
+      let ok = false;
+      for (let t = 0; t < 30 && !ok; t++) {
+        const nX = level === 1 ? 1 : level === 2 ? pick([1, 2]) : 2, nY = level === 1 ? pick([1, 2]) : 2;
+        const ids = shuffle(ORDER), Xs = ids.slice(0, nX).map(mk), Ys = ids.slice(nX, nX + nY).map(mk), U = Xs.concat(Ys), s = setOpt(U).sig;
+        if (seen.has(s)) continue;
+        seen.add(s); rows.push([Xs, Ys, U]); ok = true;
+      }
+      if (!ok) return null;
+    }
+    const mr = level === 2 ? 2 : level === 1 ? (coin() ? 2 : rnd(3)) : rnd(3), mc = level === 1 ? 2 : level === 2 ? rnd(3) : rnd(2);
+    const row = rows[mr], A = row[mc], U = row[2], other = mc === 2 ? null : row[1 - mc], cands = [];
+    const inU = id => U.some(p => p.id === id);
+    const gone = p => ({ o: setOpt(A.filter(q => q !== p)), tag: 'missing', why: `The ${pname(p)} is missing.` });
+    const moved = p => {
+      const fam = BARS.includes(p.id) ? BARS : CORNERS.includes(p.id) ? CORNERS : p.id === 'v' ? ['h'] : p.id === 'h' ? ['v'] : [];
+      const to = shuffle(fam.filter(id => id !== p.id && !inU(id)))[0]; if (!to) return null;
+      const why = p.color ? `The ${CNAME[p.color]} ${NOUN(p.id)} should be ${WHERE[p.id]}, not ${WHERE[to]}.` : `The line should go ${p.id === 'v' ? 'up and down, not side to side' : 'side to side, not up and down'}.`;
+      return { o: setOpt(A.filter(q => q !== p).concat({ id: to, color: p.color })), tag: 'place', why };
+    };
+    const recolor = p => {
+      if (!p.color) return null;
+      const c2 = pick(['blue', 'yellow', 'green'].filter(x => x !== p.color));
+      return { o: setOpt(A.filter(q => q !== p).concat({ id: p.id, color: c2 })), tag: 'color', why: `The ${NOUN(p.id)} ${WHERE[p.id]} should be ${CNAME[p.color]}, not ${CNAME[c2]}.` };
+    };
+    const added = () => {
+      if (mc === 2) { const id = shuffle(ORDER.filter(id => !inU(id)))[0]; if (!id) return null; const p = mk(id); return { o: setOpt(A.concat(p)), tag: 'extra', why: `It has ${an(pname(p))} that is in neither of the first two boxes.` }; }
+      const p = pick(other); return { o: setOpt(A.concat(p)), tag: 'extra', why: `The ${pname(p)} is already in the ${mc === 0 ? 'second' : 'first'} box, so it does not belong here.` };
+    };
+    const ps = shuffle(A);
+    if (A.length >= 2) cands.push(gone(ps[0]));
+    if (mc < 2) cands.push({ o: setOpt(U), tag: 'extra', why: `This is the whole third box. Take away what the ${mc === 0 ? 'second' : 'first'} box already has.` });
+    else cands.push(added());
+    cands.push(moved(ps[0]) || moved(ps[ps.length - 1]));
+    cands.push(recolor(ps[ps.length - 1]) || recolor(ps[0]));
+    cands.push(added());
+    if (A.length >= 2) cands.push(gone(ps[1]));
+    for (const p of ps) cands.push(moved(p), recolor(p));
+    const ds = four(setOpt(A), cands); if (!ds) return null;
+    const cells = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells.push(r === mr && c === mc ? null : setOpt(rows[r][c]).svg);
+    const explain = mc === 2
+      ? `In every row the third box is the first two boxes put together. Here the first box has ${listSay(row[0])} and the second has ${listSay(row[1])}. Together that makes ${listSay(U)}.`
+      : `In every row the third box is the first two boxes put together. In this row the third box has ${listSay(U)}. The ${mc === 0 ? 'second' : 'first'} box already has ${listSay(other)}, so the empty box has ${listSay(A)}.`;
+    return finish('sr', level, matrix(cells, 3), setOpt(A), ds, explain);
+  }
+
+  /* ---------- sr-half: one shape shown whole and as its two halves ---------- */
+  const FORMW = { whole: 'the whole shape', left: 'the left half', right: 'the right half', top: 'the top half', bottom: 'the bottom half' };
+  function genHalf(level) {
+    const tb = level >= 3 && coin(), forms = tb ? ['whole', 'top', 'bottom'] : ['whole', 'left', 'right'];
+    const pool = tb ? ['circle', 'square', 'diamond', 'hexagon', 'oct', 'triangle', 'pentagon'] : ['circle', 'square', 'diamond', 'hexagon', 'heart', 'pentagon', 'triangle', 'trap', 'oct'];
+    const S = shuffle(pool).slice(0, 3), C3 = shuffle(['blue', 'yellow', 'green', 'white']).slice(0, 3), d = pick([1, -1]);
+    const latinColor = level >= 3, shiftForm = level >= 2;
+    const mr = level === 1 ? 2 : rnd(3), mc = rnd(3);
+    const at = (r, c) => ({ shape: S[r], form: forms[shiftForm ? mod(c - d * r, 3) : c], fill: latinColor ? C3[mod(c + d * r, 3)] : C3[r] });
+    const opt = f => ({ svg: part({ shape: f.shape, fill: f.fill, r: 33, y: f.shape === 'triangle' ? 53 : 50, half: f.form === 'whole' ? null : f.form }), sig: [f.shape, f.form, f.fill].join('|') });
+    const ans = at(mr, mc), cands = [];
+    for (const fm of forms.filter(x => x !== ans.form)) {
+      const tag = fm === 'whole' ? 'nochange' : ans.form === 'whole' ? 'missing' : 'flip';
+      cands.push({ o: opt(Object.assign({}, ans, { form: fm })), tag, why: `This is ${FORMW[fm]}. This row already has that.` });
+    }
+    const ws = pick(S.filter(s => s !== ans.shape));
+    cands.push({ o: opt(Object.assign({}, ans, { shape: ws })), tag: 'shape', why: `Right part, but this row is made from ${an(SNAME[ans.shape])}, not ${an(SNAME[ws])}.` });
+    const wc = pick(C3.filter(x => x !== ans.fill));
+    cands.push({ o: opt(Object.assign({}, ans, { fill: wc })), tag: 'color', why: latinColor ? `Right part, but there is already a ${CNAME[wc]} one in this row.` : `Right part, but this row is ${CNAME[ans.fill]}, not ${CNAME[wc]}.` });
+    const ds = four(opt(ans), cands); if (!ds) return null;
+    const have = rowOthers(mr, mc).map(p => FORMW[at(p[0], p[1]).form]);
+    const explain = `Each row shows one shape three ways: whole, its ${forms[1]} half and its ${forms[2]} half. The row with the empty box uses ${an(SNAME[ans.shape])} and already has ${have[0]} and ${have[1]}, so it needs ${FORMW[ans.form]}.` +
+      (latinColor ? ` Each row also has every color once, and this row still needs ${CNAME[ans.fill]}.` : ` Everything in this row is ${CNAME[ans.fill]}.`);
+    return finish('sr', level, grid((r, c) => opt(at(r, c)), mr, mc), opt(ans), ds, explain);
+  }
+
+  NN.register('sr-tex', 'sr', genTex, [.4, .4, .3]);
+  NN.register('sr-count', 'sr', genCount, [.4, .4, .3]);
+  NN.register('sr-walk', 'sr', genWalk, [.3, .4, .4]);
+  NN.register('sr-sum', 'sr', genSum, [.3, .4, .4]);
+  NN.register('sr-half', 'sr', genHalf, [.3, .3, .3]);
+})(typeof NN !== 'undefined' ? NN : require('./engine.js'));
+
+/* Spatial Visualization: more kinds. Bars that combine, shapes that overlap, pieces that tuck in, colored grids that pile up. */
+(function (NN) {
+  const X = NN.x, { rnd, pick, coin, shuffle, rand, n1, COL, an, joinAnd, cap, P, LW } = X;
+  const C3 = ['blue', 'yellow', 'green'];
+  const path = (pts, fill, lw) => `<path d="${P(pts)}" fill="${COL[fill] || fill}" stroke="${COL.ink}" stroke-width="${lw || 1.3}" stroke-linejoin="round"/>`;
+  const rect = (x, y, w, h, fill, lw) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" fill="${COL[fill] || fill}" stroke="${COL.ink}" stroke-width="${lw || 1.3}" stroke-linejoin="round"/>`;
+  const circle = (cx, cy, r, fill, lw) => `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" fill="${COL[fill] || fill}" stroke="${COL.ink}" stroke-width="${lw || 1.3}"/>`;
+  /* first four wrong choices that look different from the answer and from each other */
+  function choose(ansSig, cands) {
+    const seen = new Set([ansSig]), out = [];
+    for (const c of cands) {
+      if (!c || seen.has(c.sig)) continue;
+      seen.add(c.sig); out.push({ o: { svg: c.svg, sig: c.sig }, tag: c.tag, why: c.why });
+      if (out.length === 4) break;
+    }
+    return out.length === 4 ? out : null;
+  }
+
+  /* ---------- sv-bars: first picture + second picture = both together ---------- */
+  const BAR = { L: [16, 30, 12, 40], R: [72, 30, 12, 40], T: [30, 16, 40, 12], B: [30, 72, 40, 12] };
+  const CORNER = { TL: [16, 16], TR: [71, 16], BL: [16, 71], BR: [71, 71] };
+  const BSLOTS = ['L', 'R', 'T', 'B', 'TL', 'TR', 'BL', 'BR', 'C'];
+  const BSAY = { L: 'on the left', R: 'on the right', T: 'along the top', B: 'along the bottom', TL: 'in the top left corner', TR: 'in the top right corner', BL: 'in the bottom left corner', BR: 'in the bottom right corner', C: 'in the middle' };
+  const bClass = s => BAR[s] ? 'bar' : CORNER[s] ? 'corner' : 'center';
+  const BFRAME = `<rect x="16" y="16" width="68" height="68" fill="#ffffff" stroke="${COL.ink}" stroke-width="${LW}"/>`;
+  function bPiece(p) {
+    if (BAR[p.slot]) { const b = BAR[p.slot]; return rect(b[0], b[1], b[2], b[3], p.color); }
+    if (CORNER[p.slot]) { const c = CORNER[p.slot]; return p.form === 'circle' ? circle(c[0] + 6.5, c[1] + 6.5, 6.5, p.color) : rect(c[0], c[1], 13, 13, p.color); }
+    if (p.form === 'square') return rect(39, 39, 22, 22, p.color);
+    if (p.form === 'ring') return circle(50, 50, 12, p.color) + circle(50, 50, 5.5, 'white');
+    return circle(50, 50, 11, p.color);
+  }
+  const bOrder = set => BSLOTS.map(s => set.find(p => p.slot === s)).filter(Boolean);
+  const bFig = set => BFRAME + bOrder(set).map(bPiece).join('');
+  const bSig = set => bOrder(set).map(p => p.slot + ':' + p.form + ':' + p.color).join(',') || 'empty';
+  const bName = p => `${p.color} ${p.form} ${BSAY[p.slot]}`;
+  const bList = set => joinAnd(bOrder(set).map(p => an(bName(p))));
+  function genBars(level) {
+    const voc = {};
+    for (const s of BSLOTS) voc[s] = { slot: s, form: BAR[s] ? 'bar' : CORNER[s] ? pick(['square', 'circle']) : pick(['square', 'circle', 'ring']), color: pick(C3) };
+    const rowsN = level >= 3 ? 3 : 2;
+    const sizes = () => level === 1 ? [1, pick([1, 2])] : level === 2 ? [2, 2] : [pick([2, 3]), pick([2, 3])];
+    const mk = () => { const [a, b] = sizes(), s = shuffle(BSLOTS); return [s.slice(0, a).map(k => voc[k]), s.slice(a, a + b).map(k => voc[k])]; };
+    const rows = [], sigs = new Set();
+    for (let i = 0; i < rowsN; i++) {
+      let r, g = 0;
+      do { r = mk(); } while (sigs.has(bSig(r[0].concat(r[1]))) && ++g < 30);
+      if (g >= 30) return null;
+      sigs.add(bSig(r[0].concat(r[1]))); rows.push(r);
+    }
+    const [Pp, Q] = rows[rowsN - 1], U = Pp.concat(Q), c = [];
+    const free = BSLOTS.filter(s => !U.some(p => p.slot === s));
+    const minus = p => U.filter(x => x !== p);
+    const gone = p => ({ set: minus(p), tag: 'missing', why: `The ${bName(p)} is missing.` });
+    const added = s => ({ set: U.concat(voc[s]), tag: 'extra', why: `It has ${an(bName(voc[s]))} that is in neither picture.` });
+    const moved = p => {
+      const to = shuffle(free.filter(s => bClass(s) === bClass(p.slot)))[0]; if (!to) return null;
+      return { set: minus(p).concat(Object.assign({}, p, { slot: to })), tag: 'place', why: `The ${p.color} ${p.form} should be ${BSAY[p.slot]}, not ${BSAY[to]}.` };
+    };
+    const recolor = p => { const col = pick(C3.filter(x => x !== p.color)); return { set: minus(p).concat(Object.assign({}, p, { color: col })), tag: 'color', why: `The ${p.form} ${BSAY[p.slot]} should be ${p.color}, not ${col}.` }; };
+    const u = shuffle(U), movers = shuffle(U.filter(p => bClass(p.slot) !== 'center'));
+    c.push(gone(pick(Q)));
+    if (free.length) c.push(added(pick(free)));
+    if (movers[0]) c.push(moved(movers[0]));
+    c.push(recolor(u[0]));
+    c.push(gone(pick(Pp)));
+    if (movers[1]) c.push(moved(movers[1]));
+    if (u[1]) c.push(recolor(u[1]));
+    for (const s of shuffle(free)) c.push(added(s));
+    for (const p of u) c.push(gone(p));
+    const ds = choose(bSig(U), c.filter(Boolean).filter(x => x.set.length).map(x => ({ sig: bSig(x.set), svg: bFig(x.set), tag: x.tag, why: x.why })));
+    if (!ds) return null;
+    const grid = rows.map((r, i) => [bFig(r[0]), bFig(r[1]), i === rowsN - 1 ? null : bFig(r[0].concat(r[1]))]);
+    const down = level === 2 && coin(), cells = []; let cols = 3;
+    if (down) { cols = rowsN; for (let j = 0; j < 3; j++) for (const r of grid) cells.push(r[j]); } else for (const r of grid) cells.push(r[0], r[1], r[2]);
+    const explain = `${down ? 'The top picture' : 'The first picture'} has ${bList(Pp)}. The ${down ? 'one under it' : 'second one'} has ${bList(Q)}. Put them together and every piece shows: ${bList(U)}.`;
+    return X.finish('sv', level, X.matrix(cells, cols, level === 1 ? ['+', '='] : null), { svg: bFig(U), sig: bSig(U) }, ds, explain);
+  }
+
+  /* ---------- sv-over: two big shapes overlap, and one lies on top ---------- */
+  const OSH = ['circle', 'square', 'diamond', 'hexagon', 'triangle', 'pentagon', 'heart'];
+  const oName = s => `${s.fill} ${X.SNAME[s.shape]}`;
+  function oFig(a, b, top, rot) {
+    const A = a ? X.part({ shape: a.shape, fill: a.fill, r: a.r, x: 38, y: 50 }) : '', B = b ? X.part({ shape: b.shape, fill: b.fill, r: b.r, x: 62, y: 50 }) : '';
+    const body = top === 'a' ? B + A : A + B;
+    return rot ? `<g transform="rotate(${rot} 50 50)">${body}</g>` : body;
+  }
+  const oSig = (a, b, top, rot) => [a ? a.shape + a.fill + a.r : '-', b ? b.shape + b.fill + b.r : '-', a && b ? top : '-', rot || 0].join('|');
+  function genOver(level) {
+    const top = pick(['a', 'b']), rot = level >= 3 ? pick([90, -90]) : 0, BIG = 25, SMALL = 17;
+    const mkPair = () => {
+      const sh = shuffle(OSH), cl = shuffle(C3), a = { shape: sh[0], fill: cl[0], r: BIG }, b = { shape: sh[1], fill: cl[1], r: BIG };
+      if (level === 2 || (level === 3 && coin())) (coin() ? a : b).r = SMALL;
+      return [a, b];
+    };
+    const [a1, b1] = mkPair(); let a2, b2, g = 0;
+    do { [a2, b2] = mkPair(); } while ((a2.shape === a1.shape || b2.shape === b1.shape || (a2.fill === a1.fill && b2.fill === b1.fill)) && ++g < 40);
+    if (g >= 40) return null;
+    const T = top === 'a' ? a2 : b2, U = top === 'a' ? b2 : a2, other = top === 'a' ? 'b' : 'a';
+    const opt = (a, b, tp, r, tag, why) => ({ sig: oSig(a, b, tp, r), svg: oFig(a, b, tp, r), tag, why });
+    const third = C3.find(x => x !== a2.fill && x !== b2.fill);
+    const c = [];
+    const cOrder = opt(a2, b2, other, rot, 'layer', `The ${oName(U)} is on top here. The ${oName(T)} should be on top.`);
+    const cMiss = coin() ? opt(a2, null, top, rot, 'missing', `The ${oName(b2)} is missing.`) : opt(null, b2, top, rot, 'missing', `The ${oName(a2)} is missing.`);
+    const who = coin() ? 'a' : 'b';
+    const cColor = who === 'a' ? opt(Object.assign({}, a2, { fill: third }), b2, top, rot, 'color', `The ${X.SNAME[a2.shape]} should be ${a2.fill}, not ${third}.`)
+      : opt(a2, Object.assign({}, b2, { fill: third }), top, rot, 'color', `The ${X.SNAME[b2.shape]} should be ${b2.fill}, not ${third}.`);
+    const ns = pick(OSH.filter(s => s !== a2.shape && s !== b2.shape));
+    const cShape = who === 'a' ? opt(a2, Object.assign({}, b2, { shape: ns }), top, rot, 'shape', `The ${oName(b2)} turned into ${an(X.SNAME[ns])}.`)
+      : opt(Object.assign({}, a2, { shape: ns }), b2, top, rot, 'shape', `The ${oName(a2)} turned into ${an(X.SNAME[ns])}.`);
+    if (rot) {
+      c.push(opt(a2, b2, top, 0, 'turn', `It did not turn. The top row ends with a quarter turn to the ${rot > 0 ? 'right' : 'left'}.`));
+      c.push(cOrder);
+      c.push(opt(a2, b2, top, -rot, 'turn', `It turned to the ${rot > 0 ? 'left' : 'right'}. The top row turns to the ${rot > 0 ? 'right' : 'left'}.`));
+      c.push(...shuffle([cMiss, cColor, cShape]));
+    } else {
+      c.push(cOrder);
+      if (a2.r !== b2.r) { const sm = a2.r < b2.r ? a2 : b2; c.push(sm === a2 ? opt(Object.assign({}, a2, { r: BIG }), b2, top, rot, 'size', `The ${oName(a2)} should be the small one.`) : opt(a2, Object.assign({}, b2, { r: BIG }), top, rot, 'size', `The ${oName(b2)} should be the small one.`)); }
+      c.push(...shuffle([cMiss, cColor, cShape]));
+      c.push(opt(null, b2, top, rot, 'missing', `The ${oName(a2)} is missing.`), opt(a2, null, top, rot, 'missing', `The ${oName(b2)} is missing.`));
+    }
+    const ds = choose(oSig(a2, b2, top, rot), c); if (!ds) return null;
+    const T1 = top === 'a' ? a1 : b1, U1 = top === 'a' ? b1 : a1;
+    let explain = `In the top row, the ${oName(T1)} from the ${top === 'a' ? 'first' : 'second'} box lies on top of the ${oName(U1)}. Do the same below: the ${oName(T)} goes on top of the ${oName(U)}.`;
+    if (rot) explain += ` Then the whole picture makes a quarter turn to the ${rot > 0 ? 'right' : 'left'}, so the ${oName(a2)} ends up at the ${rot > 0 ? 'top' : 'bottom'}.`;
+    const cells = [oFig(a1, null), oFig(null, b1), oFig(a1, b1, top, rot), oFig(a2, null), oFig(null, b2), null];
+    return X.finish('sv', level, X.matrix(cells, 3), { svg: oFig(a2, b2, top, rot), sig: oSig(a2, b2, top, rot) }, ds, explain);
+  }
+
+  /* ---------- sv-tuck: pieces outside a square fold over its edges (or corners) and land inside ---------- */
+  const E0 = 24; // the square runs from E0 to 100 - E0
+  const TQ = `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="${COL.ink}" stroke-width="${LW}" stroke-linejoin="round"/>`;
+  const semi = (() => { const p = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; p.push([12 * Math.cos(a), 12 * Math.sin(a)]); } return p; })();
+  const SIDEF = { 'half circle': { pts: semi, D: 12 }, triangle: { pts: [[-12, 0], [12, 0], [0, 15]], D: 15 }, rectangle: { pts: [[-12, 0], [12, 0], [12, 10], [-12, 10]], D: 10, same: true }, 'arrow tip': { pts: [[-12, 0], [12, 0], [12, 7], [0, 16], [-12, 7]], D: 16 } };
+  const circ = (() => { const p = []; for (let i = 0; i < 28; i++) { const a = Math.PI * 2 * i / 28; p.push([7 + 7 * Math.cos(a), 7 + 7 * Math.sin(a)]); } return p; })();
+  const quarter = (() => { const p = [[0, 0]]; for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 * i / 10; p.push([14 * Math.cos(a), 14 * Math.sin(a)]); } return p; })();
+  const CORNF = { circle: { pts: circ, S: 14, same: true }, square: { pts: [[0, 0], [14, 0], [14, 14], [0, 14]], S: 14, same: true }, 'quarter circle': { pts: quarter, S: 14 } };
+  const SIDESAY = ['at the top', 'on the right', 'at the bottom', 'on the left'], CORNSAY = ['in the top left corner', 'in the top right corner', 'in the bottom right corner', 'in the bottom left corner'];
+  const turnPt = (p, k) => { let [x, y] = p; for (let i = 0; i < ((k % 4) + 4) % 4; i++) [x, y] = [100 - y, x]; return [x, y]; };
+  const tSame = p => (p.cls === 'side' ? SIDEF : CORNF)[p.form].same;
+  function tPts(p) {
+    let pts;
+    if (p.cls === 'side') { const f = SIDEF[p.form]; pts = f.pts.map(([u, v]) => [50 + u, p.mode === 'out' ? E0 - v : p.mode === 'fold' ? E0 + v : E0 + f.D - v]); }
+    else { const f = CORNF[p.form]; pts = f.pts.map(([a, b]) => p.mode === 'out' ? [E0 - a, E0 - b] : p.mode === 'fold' ? [E0 + a, E0 + b] : [E0 - a + f.S, E0 - b + f.S]); }
+    return pts.map(q => turnPt(q, p.k));
+  }
+  const tPiece = p => path(tPts(p), p.color);
+  const tOrder = F => F.slice().sort((a, b) => (a.cls + a.k < b.cls + b.k ? -1 : 1));
+  const tFig = F => TQ + tOrder(F).map(tPiece).join('');
+  const tSig = F => tOrder(F).map(p => [p.cls, p.k, p.form, p.color, tSame(p) && p.mode === 'slide' ? 'fold' : p.mode].join(':')).join(',') || 'empty';
+  const tWhere = p => (p.cls === 'side' ? SIDESAY : CORNSAY)[p.k];
+  const tName = p => `${p.color} ${p.form}`;
+  function genTuck(level) {
+    const nF = level === 1 ? 2 : level === 2 ? 3 : pick([3, 4]);
+    const q = level >= 3 ? pick([1, 3, 2]) : 0; // quarter turns to the right after folding
+    const mk = () => {
+      const slots = shuffle([0, 1, 2, 3].map(k => ['side', k]).concat([0, 1, 2, 3].map(k => ['corner', k]))).slice(0, nF);
+      return slots.map(([cls, k]) => ({ cls, k, form: pick(Object.keys(cls === 'side' ? SIDEF : CORNF)), color: pick(C3), mode: 'out' }));
+    };
+    const E = mk(), Q = mk();
+    if (!Q.some(p => !tSame(p)) || !E.some(p => !tSame(p)) || tSig(E) === tSig(Q)) return null;
+    if (!Q.some(p => p.cls === 'side') || !E.some(p => p.cls === 'side')) return null;
+    const set = (F, o) => F.map(p => Object.assign({}, p, o));
+    const turn = (F, n) => F.map(p => Object.assign({}, p, { k: (p.k + n) % 4 }));
+    const done = F => turn(set(F, { mode: 'fold' }), q);
+    const ans = done(Q), c = [];
+    const alter = (i, o) => ans.map((p, k) => k === i ? Object.assign({}, p, o) : p);
+    const idx = shuffle(ans.map((_, i) => i)), odd = idx.filter(i => !tSame(ans[i]));
+    const cand = (F, tag, why) => ({ sig: tSig(F), svg: tFig(F), tag, why });
+    const slid = i => cand(alter(i, { mode: 'slide' }), 'fold', `The ${tName(ans[i])} ${tWhere(ans[i])} slid in without flipping over.`);
+    const place = i => {
+      const p = ans[i], free = [0, 1, 2, 3].filter(k => !ans.some(o => o.cls === p.cls && o.k === k)); if (!free.length) return null;
+      const to = pick(free);
+      return cand(alter(i, { k: to }), 'place', `The ${tName(p)} belongs ${tWhere(p)}, not ${(p.cls === 'side' ? SIDESAY : CORNSAY)[to]}.`);
+    };
+    const gone = i => cand(ans.filter((_, k) => k !== i), 'missing', `The ${tName(ans[i])} ${tWhere(ans[i])} is missing.`);
+    const recolor = i => { const col = pick(C3.filter(x => x !== ans[i].color)); return cand(alter(i, { color: col }), 'color', `The ${ans[i].form} ${tWhere(ans[i])} should stay ${ans[i].color}, not turn ${col}.`); };
+    const qSay = q === 2 ? 'a half turn' : q === 1 ? 'a quarter turn to the right' : 'a quarter turn to the left';
+    if (q) {
+      c.push(cand(set(Q, { mode: 'fold' }), 'turn', `The pieces folded in, but the picture did not make ${qSay}.`));
+      c.push(slid(odd[0]));
+      c.push(cand(turn(set(Q, { mode: 'fold' }), q === 2 ? pick([1, 3]) : 4 - q), 'turn', q === 2 ? 'It made a quarter turn. The top row shows a half turn.' : 'It turned the wrong way after folding.'));
+      c.push(...shuffle([place(idx[0]), gone(idx[1 % idx.length]), recolor(idx[0])]));
+    } else {
+      c.push(slid(odd[0]));
+      c.push(...shuffle([place(idx[0]), gone(idx[1 % idx.length]), recolor(idx[2 % idx.length])]));
+      c.push(cand(Q, 'nochange', 'Nothing folded. The pieces are still outside the square.'));
+      if (odd[1] !== undefined) c.push(slid(odd[1]));
+    }
+    c.push(cand(set(ans, { mode: 'slide' }), 'fold', 'The pieces slid in without flipping over.'));
+    for (const i of idx) c.push(gone(i), recolor(i), place(i));
+    const ds = choose(tSig(ans), c); if (!ds) return null;
+    let explain = `Fold each piece over the edge or corner it touches. ${cap(joinAnd(tOrder(Q).map(p => `the ${tName(p)} stays ${tWhere(p)}`)))}. Each one lands inside the square, flipped over.`;
+    if (q) explain += ` Then the whole picture makes ${qSay}, like the top row.`;
+    const anim = { kind: 'fold', from: tFig(Q), to: tFig(ans), base: TQ, deg: q === 1 ? 90 : q === 3 ? -90 : q === 2 ? 180 : 0,
+      flaps: tOrder(Q).map(p => { const o = turnPt(p.cls === 'side' ? [50, E0] : [E0, E0], p.k); return { svg: tPiece(p), axis: p.cls === 'corner' ? '' : p.k % 2 === 0 ? 'Y' : 'X', origin: o[0] + 'px ' + o[1] + 'px' }; }) };
+    return X.finish('sv', level, X.matrix([tFig(E), tFig(done(E)), tFig(Q), null], 2), { svg: tFig(ans), sig: tSig(ans) }, ds, explain, { anim });
+  }
+
+  /* ---------- sv-pile: two colored grids combine, and one color wins where they share a square ---------- */
+  function gFig(G) {
+    const n = G.length, s = 72 / n; let o = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) o += rect(14 + c * s, 14 + r * s, s, s, G[r][c] || 'white', 1.3);
+    return o;
+  }
+  const gSig = G => G.map(r => r.map(v => v ? v[0] : '.').join('')).join('/');
+  const gPos = (n, r, c) => n === 2 ? ['top', 'bottom'][r] + ' ' + ['left', 'right'][c] : (r === 1 && c === 1 ? 'center' : ['top', 'middle', 'bottom'][r] + ' ' + ['left', 'middle', 'right'][c]);
+  function genPile(level) {
+    const n = level >= 3 || coin() ? 3 : 2, N = n * n, win = pick(['first', 'second']), few = level < 3;
+    const mk = () => {
+      const [c1, c2] = shuffle(C3), cells = shuffle(Array.from({ length: N }, (_, i) => i));
+      const nShared = n === 2 || few ? 1 : pick([1, 2]), n1only = n === 2 ? 1 : few ? pick([1, 2]) : pick([2, 3]), n2only = n === 2 ? 1 : few ? 1 : pick([1, 2]);
+      const shared = cells.slice(0, nShared), a = cells.slice(nShared, nShared + n1only), b = cells.slice(nShared + n1only, nShared + n1only + n2only);
+      return { c1, c2, shared, a, b };
+    };
+    const grid = (f) => { const G = Array.from({ length: n }, () => Array(n).fill(null)); f((i, col) => { G[Math.floor(i / n)][i % n] = col; }); return G; };
+    const g1 = R => grid(set => R.shared.concat(R.a).forEach(i => set(i, R.c1)));
+    const g2 = R => grid(set => R.shared.concat(R.b).forEach(i => set(i, R.c2)));
+    const both = (R, w) => grid(set => { R.a.forEach(i => set(i, R.c1)); R.b.forEach(i => set(i, R.c2)); R.shared.forEach(i => set(i, w === 'first' ? R.c1 : R.c2)); });
+    const E = mk(), Q = mk();
+    if (gSig(both(E, win)) === gSig(both(Q, win))) return null;
+    const ans = both(Q, win), wc = win === 'first' ? Q.c1 : Q.c2, lc = win === 'first' ? Q.c2 : Q.c1;
+    const edit = f => { const G = ans.map(r => r.slice()); f((i, col) => { G[Math.floor(i / n)][i % n] = col; }); return G; };
+    const where = i => gPos(n, Math.floor(i / n), i % n);
+    const used = Q.shared.concat(Q.a, Q.b), blank = shuffle(Array.from({ length: N }, (_, i) => i).filter(i => !used.includes(i)));
+    const cand = (G, tag, why) => ({ sig: gSig(G), svg: gFig(G), tag, why });
+    const c = [];
+    const s0 = Q.shared[0];
+    c.push(cand(edit(set => set(s0, lc)), 'color', `The ${where(s0)} square is colored by both pictures, so it should be ${wc}, not ${lc}.`));
+    const solo = shuffle(Q.a.concat(Q.b)), colOf = i => Q.a.includes(i) ? Q.c1 : Q.c2;
+    c.push(cand(edit(set => set(solo[0], null)), 'missing', `The ${colOf(solo[0])} square in the ${where(solo[0])} is missing.`));
+    if (blank[0] !== undefined) {
+      const ec = pick([Q.c1, Q.c2]);
+      c.push(cand(edit(set => set(blank[0], ec)), 'extra', `The ${where(blank[0])} square is colored, but neither picture colors it.`));
+      const m = solo[1 % solo.length];
+      c.push(cand(edit(set => { set(m, null); set(blank[0], colOf(m)); }), 'place', `The ${colOf(m)} square belongs in the ${where(m)}, not the ${where(blank[0])}.`));
+    }
+    c.push(cand(edit(set => set(s0, null)), 'missing', `The ${where(s0)} square is missing. Both pictures color it.`));
+    if (Q.shared[1] !== undefined) c.push(cand(edit(set => set(Q.shared[1], lc)), 'color', `The ${where(Q.shared[1])} square is colored by both pictures, so it should be ${wc}, not ${lc}.`));
+    for (const i of solo) c.push(cand(edit(set => set(i, null)), 'missing', `The ${colOf(i)} square in the ${where(i)} is missing.`));
+    for (const i of blank) c.push(cand(edit(set => set(i, Q.c1)), 'extra', `The ${where(i)} square is colored, but neither picture colors it.`));
+    const ds = choose(gSig(ans), c); if (!ds) return null;
+    const explain = `Put the two pictures together and every colored square shows. Both pictures color the ${joinAnd(Q.shared.map(where))} square${Q.shared.length > 1 ? 's' : ''}. The top row shows the ${win} picture's color wins there, so ${Q.shared.length > 1 ? 'they are' : 'it is'} ${wc}.`;
+    const cells = [gFig(g1(E)), gFig(g2(E)), gFig(both(E, win)), gFig(g1(Q)), gFig(g2(Q)), null];
+    return X.finish('sv', level, X.matrix(cells, 3), { svg: gFig(ans), sig: gSig(ans) }, ds, explain);
+  }
+
+  NN.register('sv-bars', 'sv', genBars, [.5, .4, .3]);
+  NN.register('sv-over', 'sv', genOver, [.3, .35, .35]);
+  NN.register('sv-tuck', 'sv', genTuck, [.3, .4, .4]);
+  NN.register('sv-pile', 'sv', genPile, [0, .25, .35]);
+})(typeof NN !== 'undefined' ? NN : require('./engine.js'));
 
 </script>
 <script>
@@ -753,9 +1722,10 @@ const TNAME = { pc: 'Pattern Completion', ra: 'Reasoning by Analogy', sr: 'Seria
 const TBLURB = { pc: 'Find the piece that fills the hole.', ra: 'See what changes. Do it again.', sr: 'Every row uses the same pictures.', sv: 'Stack, fold or turn shapes in your head.' };
 const RANKS = [[0, 'Rookie'], [20, 'Pattern Spotter'], [50, 'Shape Detective'], [100, 'Puzzle Pro'], [170, 'Matrix Master'], [260, 'Brain Champion']];
 const MEDALS = [5, 15, 30], MEDAL_NAME = ['Bronze', 'Silver', 'Gold'];
-const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 4, sr: 3, sv: 3 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 14, sr: 13, sv: 13 }, name: 'Full practice test' } };
+const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 3, sr: 3, sv: 4 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 12, sr: 10, sv: 18 }, name: 'Full practice test' } };
 const LET = 'ABCDE';
-const PACE = 37.5; // seconds per puzzle on the real test: 30 minutes for 48 puzzles
+const PACE = 37.5;
+const RUSH_MS = 6000; // a wrong answer given faster than this counts as rushed // seconds per puzzle on the real test: 30 minutes for 48 puzzles
 /* What each kind of wrong answer means: [name for grown-ups, advice for grown-ups, hint for the child] */
 const TAGS = {
   color: ['Color', 'Picks the right shape in the wrong color. Have them say the color out loud before choosing.', 'Look again at the colors.'],
@@ -772,13 +1742,16 @@ const TAGS = {
   extra: ['Added an extra piece', 'Picks an answer with a part that was in neither picture.', 'There is an extra piece.'],
   place: ['Lining things up', 'Lines or pieces sit in the wrong spot. Trace each line from the edge of the hole with a finger.', 'The pieces do not line up.'],
   fold: ['Folding', 'Slides a shape into the square without flipping it, or leans it the wrong way. Fold a real paper flap over an edge and use the Watch it fold button.', 'When it folds in, it flips over. Which way does it point now?'],
+  layer: ['Which shape is on top', 'Mixes up which shape lies over the other. Use two paper cutouts and ask which one you would see whole.', 'Check the top row. Which shape is on top?'],
+  fill: ['Plain, dotted or striped', 'Misses whether a shape is plain, dotted or striped. Have them say the fill out loud along with the shape.', 'Plain, dotted or striped? Check the fill.'],
   scale: ['Stripe size', 'Picks stripes that are too wide or too thin. Compare the width right at the edge of the hole.', 'The stripes are the wrong size.']
 };
 
 /* ---------- saved progress (kept on this tablet only) ---------- */
 const GRADE = 3; // NNAT Level D covers grades 3 and 4: same four kinds as grade 2, harder puzzles
 const fresh = () => ({ v: 1, grade: GRADE, stars: 0, streak: 0, best: 0, sound: true, rounds: 0, lvl: { pc: 2, ra: 2, sr: 2, sv: 2 }, up: { pc: 0, ra: 0, sr: 0, sv: 0 }, down: { pc: 0, ra: 0, sr: 0, sv: 0 },
-  by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [] });
+  by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [],
+  rush: { pc: 0, ra: 0, sr: 0, sv: 0 }, easy: { pc: 0, ra: 0, sr: 0, sv: 0 }, drill: { n: 0, clean: 0, xright: 0, best: 0 } });
 let S = fresh(), session = null, keyQs = [], timer = null, watching = null;
 function load() { try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { const old = o.grade !== GRADE; S = Object.assign(fresh(), o); if (old) { for (const t of TYPES) S.lvl[t] = Math.max(2, S.lvl[t] || 1); S.grade = GRADE; } } } } catch (e) { } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -826,15 +1799,16 @@ function addStars(n) {
   const c = $('#starchip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   if (after > before) { toast('New rank: ' + RANKS[after][1] + '!'); confetti(); tone([523, 659, 784, 1047]); }
 }
-function record(type, ok, ms, tag) {
+function record(type, ok, ms, tag, q) {
   const b = S.by[type], m0 = medalsOf(type);
+  if (!ok && q) { if (q.level === 1) S.easy[type]++; if (ms > 0 && ms < RUSH_MS) S.rush[type]++; }
   b.n++; if (ok) b.ok++; b.ms += Math.max(0, Math.min(ms, 120000));
   if (tag) { S.tags[tag] = (S.tags[tag] || 0) + 1; S.tagT[type][tag] = (S.tagT[type][tag] || 0) + 1; }
   const m1 = medalsOf(type); if (m1 > m0) toast(MEDAL_NAME[m1 - 1] + ' medal in ' + TNAME[type] + '!');
 }
 
 /* ---------- drawing ---------- */
-function paint(cv, fn, hole) {
+function paint(cv, fn, hole, filled) {
   const W = cv.width, H = cv.height, ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, RGB = NN.RGB;
   let p = 0;
   for (let y = 0; y < H; y++) {
@@ -845,12 +1819,13 @@ function paint(cv, fn, hole) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  const lw = Math.max(3, W / 110); ctx.lineWidth = lw; ctx.strokeStyle = NN.COL.ink; ctx.strokeRect(lw / 2, lw / 2, W - lw, H - lw);
-  if (hole) {
+  const lw = Math.max(1.5, W / 320); ctx.lineWidth = lw; ctx.strokeStyle = NN.COL.ink; ctx.strokeRect(lw / 2, lw / 2, W - lw, H - lw);
+  if (hole && filled) { ctx.lineWidth = Math.max(4, W / 110); ctx.strokeStyle = '#14875a'; ctx.strokeRect(hole.x * W, hole.y * H, hole.w * W, hole.h * H); }
+  else if (hole) {
     const hx = hole.x * W, hy = hole.y * H, hw = hole.w * W, hh = hole.h * H;
-    ctx.fillStyle = '#e4e9f4'; ctx.fillRect(hx, hy, hw, hh);
-    ctx.setLineDash([W / 45, W / 65]); ctx.strokeRect(hx, hy, hw, hh); ctx.setLineDash([]);
-    ctx.fillStyle = NN.COL.ink; ctx.font = `800 ${Math.round(hh * .62)}px Grandstander, 'Trebuchet MS', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', hx + hw / 2, hy + hh / 2 + hh * .04);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(hx, hy, hw, hh);
+    ctx.setLineDash([W / 70, W / 90]); ctx.strokeRect(hx, hy, hw, hh); ctx.setLineDash([]);
+    ctx.fillStyle = NN.COL.ink; ctx.font = `700 ${Math.round(hh * .42)}px 'Atkinson Hyperlegible', Verdana, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', hx + hw / 2, hy + hh / 2 + hh * .04);
   }
 }
 function paintQ(root, q) {
@@ -858,12 +1833,20 @@ function paintQ(root, q) {
   const st = $('canvas.pc-stem', root); if (st) paint(st, NN.stemFn(q.stem.pc), q.hole);
   root.querySelectorAll('canvas.pc-opt').forEach(cv => paint(cv, NN.optFn(q.options[+cv.dataset.i].pc)));
 }
+/* show the right answer where it belongs: in the empty box, or in the hole of the picture */
+function fillAnswer(root, q) {
+  if (!root || !q) return;
+  if (q.type === 'pc') { const cv = $('canvas.pc-stem', root); if (cv) paint(cv, NN.stemFn(q.stem.pc), q.hole, true); return; }
+  const box = $('svg.qbox', root); if (!box) return;
+  box.innerHTML = `<rect x="0.6" y="0.6" width="98.8" height="98.8" fill="#ffffff"/>${q.options[q.answer].svg}<rect x="2" y="2" width="96" height="96" fill="none" stroke="#14875a" stroke-width="4"/>`;
+  box.classList.add('filled');
+}
 const stemHTML = (q, small) => q.type === 'pc' ? `<canvas class="pc-stem" width="${small ? 330 : 600}" height="${small ? 220 : 400}" role="img" aria-label="Picture with a piece missing"></canvas>` : q.stem;
 const optInner = (q, i, small) => q.type === 'pc' ? `<canvas class="pc-opt" data-i="${i}" width="${small ? 120 : 200}" height="${Math.round((small ? 120 : 200) / q.ar)}"></canvas>` : `<svg viewBox="0 0 100 100" aria-hidden="true">${q.options[i].svg}</svg>`;
 
 /* ---------- home ---------- */
 function home() {
-  stopTimer(); session = null; keyQs = [];
+  stopTimer(); if (session && session.timer) clearTimeout(session.timer); session = null; keyQs = [];
   const r = rankOf(S.stars), next = RANKS[r + 1], lo = RANKS[r][0], pct = next ? Math.round(100 * (S.stars - lo) / (next[0] - lo)) : 100;
   const thumbs = {};
   const card = t => {
@@ -878,6 +1861,7 @@ function home() {
     </div>
     <div class="cols">
       <div class="stations"><button class="station wide train" data-train="pc"><span><h3>Training</h3><p class="blurb">New here? Learn the steps for each kind of puzzle first.</p></span></button>
+        <button class="station wide drill" data-act="drill"><span><h3>Careful Drill</h3><p class="blurb">Look, cross out, check. Can you get 10 in a row with no mistakes?</p><span class="meta"><span>Best clean streak: ${S.drill.best}</span></span></span></button>
         ${TYPES.map(card).join('')}
         <button class="station wide mix" data-go="mix"><span><h3>Mixed Practice</h3><p class="blurb">All four kinds, one after another.</p></span></button></div>
       <aside class="tests">
@@ -896,7 +1880,7 @@ function home() {
 /* ---------- practice ---------- */
 function startPractice(type) { session = { mode: 'practice', type, i: 0, total: 10, res: [], stars: 0 }; newQ(); }
 function newQ() {
-  const s = session, r = Math.random(), t = s.type === 'mix' ? (r < .2 ? 'pc' : r < .5 ? 'ra' : r < .75 ? 'sr' : 'sv') : s.type;
+  const s = session, r = Math.random(), t = s.type === 'mix' ? (r < .17 ? 'pc' : r < .42 ? 'ra' : r < .63 ? 'sr' : 'sv') : s.type;
   s.q = NN.gen(t, S.lvl[t]); s.tries = 0; s.done = false; s.t0 = Date.now(); renderQ();
 }
 function renderQ() {
@@ -905,7 +1889,7 @@ function renderQ() {
   view.innerHTML = `<section class="play">
     <div class="top">
       <button class="btn quiet" data-act="quit">${test ? 'End test' : 'Home'}</button>
-      <div class="where"><strong>${test ? `Puzzle ${s.i + 1} of ${s.qs.length}` : TNAME[q.type]}</strong><span>${q.prompt}</span></div>
+      <div class="where"><strong>${test ? `${TNAME[q.type]}, puzzle ${s.i + 1} of ${s.qs.length}` : TNAME[q.type]}</strong><span>${q.prompt}</span></div>
       ${test ? `<div class="chip">Code ${s.code}</div><div class="clock" id="clock" aria-label="Time left"></div>` : dots}
     </div>
     <div class="stem">${stemHTML(q)}</div>
@@ -925,22 +1909,24 @@ function choose(i) {
   const first = s.tries === 0, ms = Date.now() - s.t0, t = q.type;
   if (i === q.answer) {
     s.done = true; btns[i].classList.add('right'); btns.forEach((b, k) => { b.disabled = true; if (k !== i) b.classList.add('dim'); });
+    fillAnswer($('.stem', view), q);
     const gain = first ? 2 : 1; s.stars += gain;
     if (first) {
-      record(t, true, ms); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
+      record(t, true, ms, null, q); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
       if (++S.up[t] >= 3 && S.lvl[t] < 3) { S.lvl[t]++; S.up[t] = 0; toast('Level ' + S.lvl[t] + ' puzzles unlocked!'); }
       else if (S.streak > 0 && S.streak % 5 === 0) toast(S.streak + ' in a row!');
     }
     addStars(gain); tone(first ? [660, 880] : [660]);
-    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
   } else {
     btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; s.tries++;
     const tag = q.tags[i];
-    if (first) { record(t, false, ms, tag); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
+    if (first) { record(t, false, ms, tag, q); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
     tone([200]);
     if (s.tries >= 2) {
       s.done = true; btns.forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('right'); });
-      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p>${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button>`;
+      fillAnswer($('.stem', view), q);
+      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
       if (q.anim) watch(q);
     } else $('#fb').innerHTML = `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]} Try again.</p>`;
   }
@@ -962,15 +1948,90 @@ function roundEnd() {
   session = null; bar();
 }
 
+
+/* ---------- careful drill: look, cross out, check ---------- */
+function startDrill() { session = { mode: 'drill', streak: 0 }; drillQ(); }
+function drillQ() {
+  const s = session, r = Math.random(), t = r < .17 ? 'pc' : r < .42 ? 'ra' : r < .63 ? 'sr' : 'sv';
+  s.q = NN.gen(t, Math.random() < .6 ? 1 : 2); s.phase = 'look'; s.crossed = 0; s.sel = null; s.slip = false; s.t0 = Date.now();
+  const q = s.q;
+  view.innerHTML = `<section class="play">
+    <div class="top">
+      <button class="btn quiet" data-act="quit">Home</button>
+      <div class="where"><strong>Careful Drill</strong><span>${q.prompt}</span></div>
+      <div class="streak"><span>Clean streak</span><div class="dots" id="sdots"></div></div>
+    </div>
+    <div class="stem">${stemHTML(q)}</div>
+    <div class="opts locked" id="dopts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<button class="opt" data-dopt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`).join('')}</div>
+    <div class="fb" id="fb" aria-live="polite"></div></section>`;
+  paintQ(view, q); drillUI();
+  clearTimeout(s.timer); s.timer = setTimeout(() => { if (session === s && s.q === q && s.phase === 'look') { s.phase = 'cross'; drillUI(); } }, 3000);
+}
+function drillUI(msg) {
+  const s = session, o = $('#dopts'), fb = $('#fb'); if (!s || !o || !fb) return;
+  o.classList.toggle('locked', s.phase === 'look');
+  $('#sdots').innerHTML = Array.from({ length: 10 }, (_, k) => `<i class="${k < s.streak ? 'ok' : ''}"></i>`).join('');
+  $('#sdots').setAttribute('aria-label', `${s.streak} of 10`);
+  const step = s.phase === 'look' ? 0 : (s.phase === 'cross' && s.sel == null && s.crossed < 2) ? 1 : 2;
+  const chips = `<div class="steps3">${['Look', 'Cross out', 'Check'].map((w, i) => `<i class="${s.phase !== 'done' && i === step ? 'on' : (i < step || s.phase === 'done') ? 'did' : ''}">${i + 1} ${w}</i>`).join('')}</div>`;
+  let body;
+  if (s.phase === 'look') body = `<p>Look at the puzzle first. What is the rule?</p><div class="lookbar"><i></i></div>`;
+  else if (s.phase === 'done') body = msg;
+  else if (s.sel != null) body = `<p><b>You picked ${LET[s.sel]}.</b> Check it against the puzzle one more time.</p><button class="btn" data-act="dcross">Cross it out instead</button><button class="btn go" data-act="dlock">Lock it in</button>`;
+  else body = `<p>${msg ? msg + ' ' : ''}${s.crossed < 2 ? `Tap a choice that cannot be right. <b>${s.crossed} of 2</b> crossed out.` : 'Now tap your answer, or keep crossing out.'}</p>`;
+  fb.innerHTML = (s.phase === 'done' ? '' : chips) + body;
+}
+function drillTap(i) {
+  const s = session; if (!s || s.mode !== 'drill' || s.phase !== 'cross') return;
+  const btns = view.querySelectorAll('.opt'); if (btns[i].disabled) return;
+  if (s.crossed < 2) return drillCross(i);
+  s.sel = i; btns.forEach((b, k) => b.classList.toggle('picked', k === i)); drillUI();
+}
+function drillCross(i) {
+  const s = session, q = s.q, btns = view.querySelectorAll('.opt');
+  btns.forEach(b => b.classList.remove('picked')); s.sel = null;
+  if (i === q.answer) {
+    s.slip = true; s.streak = 0; S.drill.xright++; tone([200]);
+    btns[i].classList.remove('shake'); void btns[i].offsetWidth; btns[i].classList.add('shake');
+    drillUI(`<b class="bad">Look again at ${LET[i]}.</b> That one could be right. Your streak starts over.`);
+  } else {
+    btns[i].classList.add('xed'); btns[i].disabled = true; s.crossed++; tone([520]);
+    if (s.crossed === 4) { s.sel = q.answer; btns[q.answer].classList.add('picked'); drillUI(); }
+    else drillUI(`<b class="good">Yes, not ${LET[i]}.</b> ${q.whys[i] || ''}`);
+  }
+  save();
+}
+function drillLock() {
+  const s = session; if (!s || s.mode !== 'drill' || s.sel == null || s.phase !== 'cross') return;
+  const q = s.q, i = s.sel, ok = i === q.answer, clean = ok && !s.slip, btns = view.querySelectorAll('.opt');
+  s.phase = 'done'; btns.forEach((b, k) => { b.disabled = true; b.classList.remove('picked'); if (k === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+  fillAnswer($('.stem', view), q);
+  S.drill.n++; record(q.type, ok, Date.now() - s.t0, ok ? null : q.tags[i], q);
+  if (clean) { s.streak++; S.drill.clean++; S.drill.best = Math.max(S.drill.best, s.streak); addStars(2); tone([660, 880]); }
+  else if (ok) { addStars(1); tone([660]); }
+  else { s.streak = 0; tone([200]); }
+  const head = ok ? `<p><b class="good">${clean ? 'Yes, ' + LET[i] + '! A clean one. +2 stars' : 'Yes, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>`
+    : `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} <b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>`;
+  drillUI(head + `<div class="acts">${watchBtn(q)}<button class="btn go" data-act="dnext">${s.streak >= 10 ? 'Finish' : 'Next puzzle'}</button></div>`);
+  bar(); save();
+}
+function drillNext() {
+  const s = session; if (!s || s.mode !== 'drill' || s.phase !== 'done') return;
+  if (s.streak < 10) return drillQ();
+  addStars(5); confetti(); tone([523, 659, 784, 1047]); save(); bar(); session = null;
+  view.innerHTML = `<section class="page"><h1>Ten in a row, no mistakes!</h1>
+    <div class="panel"><p class="lead">That is how to take the test. <b>Look</b> at the puzzle first. <b>Cross out</b> the ones that cannot be right. <b>Check</b> your pick before you move on. You earned 5 bonus stars.</p></div>
+    <p class="lead">Now try it without the locks. Say the three words in your head on every puzzle.</p>
+    <div class="row"><button class="btn go" data-test="mini">Take a mini test</button><button class="btn" data-act="drill">Drill again</button><button class="btn" data-view="home">Back to the gym</button></div></section>`;
+}
+
 /* ---------- tests ---------- */
 const normCode = v => (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const randCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
 function buildTest(code, kind) {
   const plan = TEST[kind].plan, slots = [];
-  for (const t of TYPES) for (let k = 0; k < plan[t]; k++) { const f = (k + .5) / plan[t]; slots.push({ t, lvl: f < .17 ? 1 : f < .55 ? 2 : 3 }); }
-  NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|order'));
-  const ordered = [1, 2, 3].flatMap(l => NN.shuffle(slots.filter(s => s.lvl === l)));
-  const qs = ordered.map((s, i) => { NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|' + i)); return NN.gen(s.t, s.lvl); });
+  for (const t of TYPES) for (let k = 0; k < plan[t]; k++) { const f = (k + .5) / plan[t]; slots.push({ t, lvl: f < .2 ? 1 : f < .6 ? 2 : 3 }); }
+  const qs = slots.map((s, i) => { NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|v2|' + i)); return NN.gen(s.t, s.lvl); });
   NN.unseed(); return qs;
 }
 function testIntro(kind) {
@@ -978,7 +2039,7 @@ function testIntro(kind) {
   session = { mode: 'intro', kind, code };
   view.innerHTML = `<section class="page"><h1>${T.name}</h1>
     <div class="panel"><p class="muted">Test code</p><p class="code">${code}</p><p class="lead" style="margin-top:10px">Type this code on another tablet to get the very same test.</p></div>
-    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes. No hints this time. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
+    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes, in four parts: Pattern Completion, Reasoning by Analogy, Serial Reasoning, then Spatial Visualization. Each part starts easy and gets harder. No hints this time. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
     <div class="row"><button class="btn go" data-act="begin">Start the clock</button><button class="btn" data-view="home">Not now</button></div></section>`;
 }
 function beginTest() {
@@ -1008,7 +2069,7 @@ function finishTest(timeUp) {
   if (!timeUp) leaveQ(); else s.ms[s.i] += Date.now() - s.t0;
   stopTimer();
   const by = { pc: [0, 0], ra: [0, 0], sr: [0, 0], sv: [0, 0] }; let ok = 0;
-  s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel]); });
+  s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel], sel == null ? null : q); });
   const secs = Math.min(TEST[s.kind].secs, Math.round((Date.now() - s.start) / 1000));
   S.tests.unshift({ d: Date.now(), kind: s.kind, code: s.code, n: s.qs.length, ok, secs, by }); S.tests = S.tests.slice(0, 12);
   addStars(ok); save(); bar();
@@ -1029,7 +2090,7 @@ function keyItem(q, k, sel, taken) {
 }
 function paintKeys() {
   const items = Array.from(view.querySelectorAll('.key')); let k = 0;
-  (function go() { if (k >= items.length || !items[k].isConnected) return; paintQ(items[k], keyQs[k]); k++; setTimeout(go, 0); })();
+  (function go() { if (k >= items.length || !items[k].isConnected) return; paintQ(items[k], keyQs[k]); if (!items[k].classList.contains('hide')) fillAnswer(items[k], keyQs[k]); k++; setTimeout(go, 0); })();
 }
 function keyView(kind) {
   const code = normCode($('#keycode').value);
@@ -1048,12 +2109,24 @@ const LESSONS = {
     { kind: 'pc', title: 'Fill the hole', steps: ['Look at the whole picture. What is the pattern? Stripes, rings, squares?', 'Look at the edges of the hole. Which colors touch each edge?', 'Follow each line into the hole with your finger. It keeps going the same way and stays the same width.', 'Check your piece on all four edges. If one edge does not match, cross that answer out.'] }] },
   ra: { what: 'The pictures in a row go together in some way. Find how, then make the next row go together the same way.', parts: [
     { kind: 'ra22', title: 'Two rows, one change', steps: ['Look at the top row. What changed from the first picture to the second? Say it out loud.', 'Check five things: color, size, direction, how many, and what is inside.', 'Go to the bottom row. Make the same change to that picture.', 'Find your picture in the answers. Do not pick the one that belongs to the top row.'] },
+    { kind: 'ra-swap', title: 'Colors that trade places', steps: ['Name the box color and the shape color in the first picture.', 'In the second picture, did they trade places?', 'Trade the two colors in the bottom picture. The shape itself does not change.'] },
+    { kind: 'ra-half', title: 'Whole to half', steps: ['The top shape was cut in half. Which half stayed: left, right, top or bottom?', 'Cut the bottom shape the same way.', 'Keep the same half and the same color.'] },
+    { kind: 'ra-move', title: 'A mark that moves', steps: ['Find the small mark in the first picture. Where is it in the second?', 'Did it go to the next corner, or all the way across?', 'Move the bottom mark the same way from where it starts.'] },
+    { kind: 'ra-inout', title: 'Inside and outside trade', steps: ['Name the big shape and the small shape inside it.', 'In the second picture the small one became big and the big one became small.', 'Do the same below. Each shape keeps its own color.'] },
+    { kind: 'ra-sides', title: 'One more side', steps: ['Count the sides of the first shape, then the second.', 'How many sides were added or taken away?', 'Count the sides of the bottom shape and change it by the same number.'] },
     { kind: 'ra33', title: 'Bigger grids', steps: ['Go across one row. What is the same in every box?', 'Go down one column. What is the same in every box?', 'The empty box has to match its row and its column.'] }] },
   sr: { what: 'The same pictures are in every row, but they move over each time.', parts: [
-    { kind: 'sr', title: 'Find the one that is missing', steps: ['Name the pictures in the top row.', 'Look at the next row. The same pictures are there, but each one slid over one spot.', 'Find the row with the empty box. Which picture is not there yet?', 'Check the column too. Every column has each picture one time.', 'On harder puzzles the shapes and the colors slide in different directions. Find the shape first, then the color.'] }] },
+    { kind: 'sr', title: 'Find the one that is missing', steps: ['Name the pictures in the top row.', 'Look at the next row. The same pictures are there, but each one slid over one spot.', 'Find the row with the empty box. Which picture is not there yet?', 'Check the column too. Every column has each picture one time.', 'On harder puzzles the shapes and the colors slide in different directions. Find the shape first, then the color.'] },
+    { kind: 'sr-count', title: 'Counting up and down', steps: ['Count the small shapes in each box of the top row. Does the number go up or down?', 'Check the next row. Does it change the same way?', 'Count the boxes next to the empty one, then take one more step.'] },
+    { kind: 'sr-walk', title: 'A mark that steps around', steps: ['Find the mark in each box of one row. Which way is it stepping?', 'Follow the steps in the row with the empty box.', 'Put the mark on its next spot, in that row\'s color.'] },
+    { kind: 'sr-sum', title: 'Two boxes make the third', steps: ['In a full row, check that the third box is the first two put together.', 'In the row with the empty box, put the two pictures together.', 'If the empty box is the first or second one, take away what the other box already has.'] },
+    { kind: 'sr-tex', title: 'Shapes and fills', steps: ['Each row has three shapes and three fills: plain, dotted and striped.', 'In the row with the empty box, which shape is not there yet?', 'Which fill is not there yet? The answer has both.'] }] },
   sv: { what: 'Move shapes in your head. You may need to stack them, fold them or turn them.', parts: [
     { kind: 'stack', title: 'Stacking', steps: ['Look at the first picture. Then look at the second picture.', 'In your head, slide one on top of the other. Nothing turns and nothing moves away.', 'The answer has every line and dot from both pictures.', 'Count the parts. None missing, none extra.'] },
+    { kind: 'sv-bars', title: 'Combining colored pieces', steps: ['Look at the first picture. Name each piece: its color and where it sits.', 'Do the same for the second picture.', 'The answer has every piece from both, in the same place and the same color.'] },
+    { kind: 'sv-over', title: 'Which one is on top', steps: ['Look at the third box in the top row. Which shape can you see all of? That one is on top.', 'Did it come from the first box or the second box?', 'In the bottom row, put the shape from that same box on top.'] },
     { kind: 'fold', title: 'Folding', steps: ['Find each shape that sticks out of the square.', 'Fold it over the edge it touches, like closing the cover of a book.', 'It lands inside the square, on the same side, flipped over. A point that stuck out now points in.', 'The color stays the same. Check one shape at a time.', 'On harder puzzles the whole picture also turns after it folds. The top row shows you how.'] },
+    { kind: 'sv-tuck', title: 'Folding from sides and corners', steps: ['Find every piece outside the square, on a side or at a corner.', 'Fold each one over the edge or corner it touches. It lands inside, flipped.', 'It stays on the same side or corner and keeps its color.'] },
     { kind: 'turn', title: 'Turning', steps: ['Pick one colored square or one corner to watch.', 'In the top row, see where it went. A quarter turn, a half turn or a mirror flip?', 'Move the same spot the same way in the bottom picture.', 'Check a second spot to be sure.'] }] }
 };
 const keyBody = (q, k, sel, taken, pickable) => { const el = pickable ? 'button' : 'div'; return `<div class="key-body"><div class="key-stem">${stemHTML(q, true)}</div><div>
@@ -1073,14 +2146,14 @@ function train(type) {
     <div class="row">${TYPES.map(t => `<button class="btn ${t === trainType ? 'blue' : ''}" data-train="${t}" aria-pressed="${t === trainType}">${TNAME[t]}</button>`).join('')}</div>
     <p class="lead">${L.what}</p>
     ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2><ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
-    <div class="panel"><h3>On test day</h3><ul class="tips"><li>Look at all five answers before you pick.</li><li>Stuck? Cross out the ones that cannot be right, pick the best one left, and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
+    <div class="panel"><h3>On test day</h3><ul class="tips"><li><b>Look</b> at the puzzle before you look at the answers.</li><li><b>Cross out</b> the answers that cannot be right.</li><li><b>Check</b> your pick against the puzzle before you move on. Easy puzzles count just as much as hard ones.</li><li>Stuck? Pick the best one left and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
     <div class="row"><button class="btn go" data-go="${trainType}">Practice ${TNAME[trainType]}</button></div></section>`;
   view.scrollTop = 0; paintKeys();
 }
 function pickExample(k, i) {
   const el = $(`[data-ex="${k}"]`), q = keyQs[k]; if (!el || !q || !el.classList.contains('hide')) return;
   const msg = $('.exmsg', el), tiles = el.querySelectorAll('.kopt');
-  if (i === q.answer) { el.classList.remove('hide'); msg.innerHTML = `<b class="good">Yes, ${LET[i]}!</b>`; const rb = $('[data-reveal]', el); if (rb) rb.hidden = true; tone([660, 880]); }
+  if (i === q.answer) { el.classList.remove('hide'); fillAnswer(el, q); msg.innerHTML = `<b class="good">Yes, ${LET[i]}!</b>`; const rb = $('[data-reveal]', el); if (rb) rb.hidden = true; tone([660, 880]); }
   else { tiles[i].classList.add('wrong'); msg.innerHTML = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} Try again.`; tone([200]); }
 }
 function newExample(k) {
@@ -1091,7 +2164,7 @@ function newExample(k) {
 /* ---------- watch it turn / flip / fold ---------- */
 function watch(q) {
   const a = q.anim; if (!a) return; watching = q;
-  const cap = a.kind === 'fold' ? (a.deg ? 'Each shape folds in. Then the picture makes a quarter turn.' : 'Each shape folds over its edge and lands inside, flipped over.')
+  const cap = a.kind === 'fold' ? (a.deg ? `Each shape folds in. Then the picture makes a ${Math.abs(a.deg) === 180 ? 'half' : 'quarter'} turn.` : 'Each shape folds over its edge and lands inside, flipped over.')
     : a.kind === 'flip' ? 'It flips sideways, like in a mirror.' : a.deg === 180 ? 'A half turn. It ends upside down.' : a.deg > 0 ? 'A quarter turn to the right.' : 'A quarter turn to the left.';
   const moving = a.kind === 'fold' ? a.base + a.flaps.map(f => `<g class="flap">${f.svg}</g>`).join('') : a.from;
   const m = $('#modal');
@@ -1129,13 +2202,16 @@ function reportData() {
   });
   const seen = TYPES.filter(t => S.by[t].n >= 5), acc = t => S.by[t].ok / S.by[t].n, sec = t => S.by[t].ms / S.by[t].n / 1000;
   const weak = seen.slice().sort((a, b) => acc(a) - acc(b))[0], slow = seen.filter(t => sec(t) > PACE).sort((a, b) => sec(b) - sec(a))[0];
-  return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec };
+  const sum = o => TYPES.reduce((a, t) => a + (o[t] || 0), 0), top = o => TYPES.filter(t => o[t]).sort((a, b) => o[b] - o[a])[0];
+  return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec, rush: sum(S.rush), rushTop: top(S.rush), easy: sum(S.easy), easyTop: top(S.easy) };
 }
 function report() {
   stopTimer(); session = null;
   const R = reportData(), enough = R.n >= 8;
   const focus = [];
   if (R.weak) focus.push(`<li class="type"><b>${TNAME[R.weak]}</b><br>Lowest score so far: ${S.by[R.weak].ok} of ${S.by[R.weak].n} right on the first try. Do a round or two at this station first.</li>`);
+  if (R.rush >= 3) focus.push(`<li><b>Rushing</b>, ${R.rush} wrong answers given in under ${RUSH_MS / 1000} seconds${R.rushTop ? ', mostly in ' + TNAME[R.rushTop] : ''}<br>These are speed mistakes, not understanding gaps. Run the Careful Drill before more practice.</li>`);
+  if (R.easy >= 3) focus.push(`<li><b>Misses on easy puzzles</b>, ${R.easy} so far${R.easyTop ? ', mostly in ' + TNAME[R.easyTop] : ''}<br>Level 1 puzzles are ones they can do. A miss here is usually a skipped check.</li>`);
   for (const t of R.tags) focus.push(`<li><b>${TAGS[t.k][0]}</b>, missed ${t.count} times${t.where ? ', mostly in ' + TNAME[t.where] : ''}<br>${TAGS[t.k][1]}</li>`);
   if (R.slow) focus.push(`<li class="type"><b>Speed in ${TNAME[R.slow]}</b><br>About ${Math.round(R.sec(R.slow))} seconds per puzzle. The real test leaves about ${Math.round(PACE)} seconds each.</li>`);
   view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
@@ -1144,6 +2220,9 @@ function report() {
     <div class="panel stat3"><div><b>${R.n}</b>puzzles answered</div><div><b>${R.n ? Math.round(100 * R.ok / R.n) + '%' : 'n/a'}</b>right on the first try</div><div><b>${R.n ? Math.round(R.secs) + ' sec' : 'n/a'}</b>per puzzle (test pace is about ${Math.round(PACE)})</div></div>
     <h2>Where to focus</h2>
     ${!enough ? `<div class="panel"><p>Not enough puzzles yet. This fills in after about 8 answers.</p></div>` : focus.length ? `<ul class="focus">${focus.join('')}</ul>` : `<div class="panel"><p>No weak spot stands out. Keep mixing all four kinds, then try a timed test.</p></div>`}
+    <h2>Careful habits</h2>
+    <div class="panel stat3"><div><b>${R.rush}</b>rushed misses (wrong in under ${RUSH_MS / 1000} seconds)</div><div><b>${R.easy}</b>misses on easy puzzles</div><div><b>${S.drill.best}</b>best clean streak in the Careful Drill</div></div>
+    <p class="muted">Careful Drill so far: ${S.drill.n} puzzles, ${S.drill.clean} with no mistake. The right answer was crossed out ${S.drill.xright} ${S.drill.xright === 1 ? 'time' : 'times'}.</p>
     <h2>By puzzle kind</h2>
     <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], S.by[t].ok, S.by[t].n, `Level ${S.lvl[t]} of 3${S.by[t].n ? ', about ' + Math.round(R.sec(t)) + ' sec each' : ''}`, R.weak === t)).join('')}</div>
     <h2>Tests taken</h2>
@@ -1159,6 +2238,7 @@ function report() {
 function reportText() {
   const R = reportData(), L = ['Puzzle Gym report', `${R.n} puzzles, ${R.n ? Math.round(100 * R.ok / R.n) : 0}% right on the first try, about ${Math.round(R.secs)} sec each`];
   for (const t of TYPES) L.push(`${TNAME[t]}: ${S.by[t].ok} of ${S.by[t].n}, level ${S.lvl[t]}`);
+  L.push(`Rushed misses: ${R.rush}. Misses on easy puzzles: ${R.easy}. Best clean streak: ${S.drill.best}. Right answers crossed out: ${S.drill.xright}`);
   if (R.weak) L.push('Weakest kind: ' + TNAME[R.weak]);
   for (const t of R.tags) L.push(`Focus: ${TAGS[t.k][0]} (${t.count} misses)`);
   for (const t of S.tests) L.push(`Test ${t.code} (${t.kind}): ${t.ok} of ${t.n} in ${fmtTime(t.secs)}`);
@@ -1167,17 +2247,22 @@ function reportText() {
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick]'); if (!t || t.disabled) return;
+  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-dopt]'); if (!t || t.disabled) return;
   const d = t.dataset;
   if (d.go) startPractice(d.go);
   else if (d.test) testIntro(d.test);
   else if (d.view) { if (d.view === 'report') report(); else home(); }
   else if (d.opt) choose(+d.opt);
+  else if (d.dopt) drillTap(+d.dopt);
+  else if (d.act === 'drill') startDrill();
+  else if (d.act === 'dlock') drillLock();
+  else if (d.act === 'dcross') { if (session && session.sel != null) drillCross(session.sel); }
+  else if (d.act === 'dnext') drillNext();
   else if (d.watch) watch(d.watch === 'cur' ? session && session.q : keyQs[+d.watch]);
   else if (d.key) keyView(d.key);
   else if (d.train) train(d.train);
   else if (d.expick) { const p = d.expick.split(':'); pickExample(+p[0], +p[1]); }
-  else if (d.reveal) { const el = $(`[data-ex="${d.reveal}"]`); el.classList.remove('hide'); t.hidden = true; const m = $('.exmsg', el); if (m) m.textContent = ''; }
+  else if (d.reveal) { const el = $(`[data-ex="${d.reveal}"]`); el.classList.remove('hide'); fillAnswer(el, keyQs[+d.reveal]); t.hidden = true; const m = $('.exmsg', el); if (m) m.textContent = ''; }
   else if (d.newex) newExample(+d.newex);
   else if (d.act === 'next') next();
   else if (d.act === 'begin') beginTest();
