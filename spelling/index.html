@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowman Spelling</title>
+<meta name="description" content="Hear the word, spell it, and build snowmen. Spelling bee practice with three levels.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Snowman Spelling">
+<meta property="og:title" content="Snowman Spelling">
+<meta property="og:description" content="Hear the word, spell it, and build snowmen.">
+<meta property="og:url" content="https://sethschwartz.dev/spelling/">
+<meta property="og:image" content="https://sethschwartz.dev/spelling/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Snowman Spelling: a snowman in a hat and scarf beside the game's name">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="https://sethschwartz.dev/spelling/icon.png">
+<link rel="apple-touch-icon" href="https://sethschwartz.dev/spelling/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one column sized for an iPad or phone. Snowman being built on top, the typed answer in the middle, a letter keyboard at the bottom. */
+  --sky:#dcedf5;
+  --snow:#ffffff;
+  --ink:#14304a;
+  --ink-soft:#4a6a82;
+  --frost:#a9c9da;
+  --carrot:#f28322;
+  --scarf:#cf3a4f;
+  --pine:#1d7a5a;
+  --display:"Grandstander","Comic Sans MS","Trebuchet MS",sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:400 17px/1.45 var(--body);-webkit-text-size-adjust:100%}
+[hidden]{display:none !important}
+button,.btn{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+.app{max-width:680px;min-height:100%;margin:0 auto;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:800 clamp(1.15rem,5.4vw,1.5rem)/1.1 var(--display);margin:0;white-space:nowrap}
+h2{font:800 1.7rem/1.15 var(--display);margin:0;text-wrap:balance}
+h3{margin:0 0 6px;font-size:.95rem}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--snow);border-radius:999px;padding:8px 18px;font-weight:700;min-height:44px;text-align:center}
+.btn.primary{background:var(--carrot)}
+.btn.quiet{border-color:transparent;background:transparent;text-decoration:underline;padding-inline:6px}
+.btn svg{width:20px;height:20px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{margin:0;color:var(--ink-soft);font-size:.9rem}
+.error{color:var(--scarf);font-weight:700}
+
+/* ---------- home ---------- */
+.home{display:flex;flex-direction:column;gap:16px}
+.hero{display:flex;align-items:center;gap:16px}
+.hero svg{width:92px;height:144px;flex:none}
+.hero p{margin:0}
+.hero .count{font:800 1.25rem/1.2 var(--display)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--ink);border-bottom-width:5px;border-radius:14px;background:var(--snow);padding:12px 16px;min-height:76px}
+.mode strong{font:800 1.3rem/1.15 var(--display)}
+.mode span{font-size:.92rem}
+.mode.primary{background:var(--carrot)}
+.mode:disabled{opacity:.4;cursor:default}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.level{display:flex;flex-direction:column;align-items:flex-start;border:2px solid var(--ink);border-radius:12px;background:var(--snow);padding:8px 12px;min-height:58px;text-align:left}
+.level strong{font:800 1.05rem/1.2 var(--display)}
+.level span{font-size:.85rem}
+.level.locked{border-style:dashed;color:var(--ink-soft)}
+.level.on{background:var(--ink);color:var(--snow);border-style:solid}
+.lock-note{margin:0;font-weight:700}
+.unlock{margin:0;padding:10px 14px;border-radius:12px;background:var(--pine);color:var(--snow);font:800 1.15rem/1.3 var(--display)}
+details.listen{border:2px solid var(--frost);border-radius:12px;padding:10px 14px}
+details.listen summary{font-weight:700;cursor:pointer;min-height:28px}
+details.listen .row{margin:10px 0}
+.words.tap button{padding:6px 12px;border-radius:8px;background:var(--snow);border:2px solid var(--frost);font-weight:700;min-height:40px}
+.words.tap li{padding:0;border:0;background:none}
+.rules{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.rules li{display:flex;gap:10px;align-items:baseline}
+.rules b{flex:none;min-width:5.6em;padding:1px 8px;border-radius:999px;background:var(--snow);border:2px solid var(--frost);text-align:center;font-variant-numeric:tabular-nums}
+.rules .plus{border-color:var(--pine);color:var(--pine)}
+.rules .minus{border-color:var(--scarf);color:var(--scarf)}
+
+/* ---------- play ---------- */
+.play{display:flex;flex-direction:column;gap:9px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.track{height:8px;border-radius:99px;background:var(--snow);border:1px solid var(--frost);overflow:hidden}
+.track i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.stage{position:relative;display:flex;align-items:flex-end;gap:10px;overflow:hidden;border-bottom:6px solid var(--snow);border-radius:0 0 8px 8px}
+.builder-wrap{position:relative;flex:none}
+#builder{height:clamp(100px,20vh,220px);width:auto;display:block}
+.yard{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;align-content:flex-end}
+.yard svg{width:25px;height:39px;flex:none}
+.stage .yard{flex:1 1 0;min-width:0;padding-bottom:2px}
+.stage .yard .note{padding-bottom:8px}
+@media (min-width:700px){ .stage .yard svg{width:36px;height:56px} }
+
+.sm .snowball{fill:var(--snow);stroke:var(--frost);stroke-width:3}
+.sm .ghost circle{fill:none;stroke:var(--frost);stroke-width:2;stroke-dasharray:3 7}
+.sm .ground{fill:var(--snow)}
+.pc{opacity:0;transform:scaleY(.15);transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.pc.on{opacity:1;transform:none}
+.pc.half{opacity:.7;transform:none}
+.pc.half .snowball{stroke:var(--ink-soft);stroke-dasharray:7 6}
+#pc-all{transform-box:fill-box;transform-origin:50% 100%}
+.stage.won #pc-all{animation:hop .4s ease-in-out 2}
+@keyframes hop{50%{transform:translateY(-12px)}}
+.flake{position:absolute;top:-12px;width:9px;height:9px;border-radius:50%;background:var(--snow);opacity:0;pointer-events:none}
+.stage.won .flake{animation:fall 1.5s linear forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(240px)}}
+.toast{position:absolute;right:86%;top:18%;padding:2px 12px;border-radius:999px;background:var(--snow);border:2px solid var(--pine);color:var(--pine);font-weight:700;white-space:nowrap;opacity:0;pointer-events:none}
+.toast.loss{border-color:var(--scarf);color:var(--scarf)}
+.toast.go{animation:rise 1.3s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+
+.answer{min-height:68px;border:3px solid var(--ink);border-radius:14px;background:var(--snow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;text-align:center}
+.answer .typed{font:700 min(2.3rem,calc(130vw / var(--n,8)))/1.15 var(--body);letter-spacing:.04em;white-space:pre}
+.answer .placeholder{color:var(--ink-soft);font-size:1.1rem}
+.answer .label{font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+.answer .was{font-size:.95rem;color:var(--ink-soft)}
+.answer .was s{color:var(--scarf)}
+.answer.right{border-color:var(--pine)}
+.answer.right .typed{color:var(--pine)}
+.answer.reveal{border-color:var(--scarf)}
+.caret{display:inline-block;width:3px;height:1em;background:var(--carrot);vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.feedback{min-height:1.5em;margin:0;text-align:center;font-weight:700}
+.feedback.good{color:var(--pine)}
+.feedback.bad{color:var(--scarf)}
+.hear-row{display:flex;justify-content:center;min-height:44px}
+
+.kb{display:flex;flex-direction:column;gap:7px}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.kb-row.r2{padding-inline:4.5%}
+.key{flex:1 1 0;min-width:0;max-width:62px;height:50px;padding:0;border:2px solid var(--frost);border-bottom-width:4px;border-radius:10px;background:var(--snow);font:700 1.4rem/1 var(--body);display:grid;place-items:center}
+.key:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.key:disabled{cursor:default}
+.key.wide{flex:1.6 1 0;max-width:96px}
+.key.wide svg{width:26px;height:20px}
+.key.space{flex:3 1 0;max-width:none;font-size:1rem}
+.key.check{flex:5 1 0;max-width:none;background:var(--carrot);border-color:var(--ink);font:800 1.25rem/1 var(--display)}
+.key.check:disabled{opacity:.45}
+.kb.locked .key:not(.check){opacity:.4}
+@media (min-width:700px) and (min-height:700px){ .key{height:58px;font-size:1.6rem} }
+
+/* ---------- round summary ---------- */
+.done{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.done .yard svg{width:38px;height:60px}
+.score{font:800 1.1rem/1.3 var(--display);margin:0}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.words li{padding:4px 12px;border-radius:8px;background:var(--snow);border:2px solid var(--frost);font-weight:700;overflow-wrap:anywhere}
+.group{margin-bottom:12px}
+.group.second li{border-color:var(--carrot)}
+.group.missed li{border-color:var(--scarf)}
+
+/* ---------- word list ---------- */
+.setup{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.field{font-weight:700;display:flex;flex-direction:column;gap:6px}
+.setup textarea{font:400 1.15rem/1.5 var(--body);color:var(--ink);background:var(--snow);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;min-height:200px;resize:vertical;width:100%}
+.scan{border:2px dashed var(--ink-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.scan input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scan .btn.busy{opacity:.5;pointer-events:none}
+fieldset{border:2px solid var(--frost);border-radius:12px;margin:0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:700;padding:0 6px}
+.choice{display:flex;gap:10px;align-items:flex-start}
+.choice input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ink)}
+.choice small{display:block;color:var(--ink-soft)}
+.voice-opts{display:flex;flex-wrap:wrap;gap:10px 16px;padding-left:30px}
+.voice-opts label{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mini" viewBox="56 12 148 232">
+      <circle cx="130" cy="190" r="46" fill="#fff" stroke="#a9c9da" stroke-width="4"/>
+      <path d="M102 122 L62 98 M158 122 L198 98" fill="none" stroke="#7a5236" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="130" cy="126" r="34" fill="#fff" stroke="#a9c9da" stroke-width="4"/>
+      <circle cx="130" cy="74" r="26" fill="#fff" stroke="#a9c9da" stroke-width="4"/>
+      <circle cx="121" cy="68" r="3.4" fill="#14304a"/><circle cx="139" cy="68" r="3.4" fill="#14304a"/>
+      <path d="M130 73 L154 78 L130 83 Z" fill="#f28322"/>
+      <path d="M106 92 Q130 106 154 92 L155 101 Q130 115 105 101 Z" fill="#cf3a4f"/>
+      <rect x="102" y="47" width="56" height="7" rx="3.5" fill="#14304a"/>
+      <rect x="112" y="18" width="36" height="31" rx="3" fill="#14304a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="bar">
+    <h1>Snowman Spelling</h1>
+    <div class="row">
+      <button class="btn" id="btn-stop" type="button" hidden>Stop</button>
+      <button class="btn" id="btn-words" type="button">Grown-ups</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main class="home" id="view-home">
+    <div class="levels" id="levels" role="group" aria-label="Difficulty level"></div>
+    <div class="hero">
+      <svg viewBox="0 0 148 232" role="img" aria-label="A finished snowman"><use href="#mini"/></svg>
+      <div>
+        <p class="count" id="home-count">12 words on the list</p>
+        <p>Listen to each word, type it, and build as many snowmen as you can.</p>
+      </div>
+    </div>
+    <p class="lock-note" id="lock-note" hidden></p>
+    <div class="modes">
+      <button class="mode" id="btn-resume" type="button" hidden><strong>Keep going</strong><span id="resume-sub"></span></button>
+      <button class="mode" id="btn-random" type="button"><strong id="random-title">Random 25</strong><span id="random-sub"></span></button>
+      <button class="mode" id="btn-all" type="button"><strong id="all-title">Whole level</strong><span id="all-sub"></span></button>
+    </div>
+    <ul class="rules" aria-label="How snowmen get built">
+      <li><b class="plus">+1 piece</b><span>Right on the first try</span></li>
+      <li><b class="plus">+&#189; piece</b><span>Right on the second try</span></li>
+      <li><b class="minus">&#8722;1 piece</b><span>Missed both tries. The word is shown, then on to the next.</span></li>
+      <li><b>4 pieces</b><span>Make one snowman</span></li>
+    </ul>
+  </main>
+
+  <!-- PLAY -->
+  <main class="play" id="view-play" hidden>
+    <div class="meta"><span id="progress">Word 1 of 25</span><span id="score">Snowmen: 0</span></div>
+    <div class="track" aria-hidden="true"><i id="track"></i></div>
+    <div class="stage" id="stage">
+      <div class="yard" id="yard"></div>
+      <div class="builder-wrap">
+      <svg class="sm" id="builder" viewBox="40 6 180 240" role="img" aria-labelledby="b-title">
+        <title id="b-title">The snowman being built</title>
+        <ellipse class="ground" cx="130" cy="238" rx="86" ry="8"/>
+        <g class="ghost">
+          <circle cx="130" cy="190" r="46"/><circle cx="130" cy="126" r="34"/><circle cx="130" cy="74" r="26"/>
+        </g>
+        <g id="pc-all">
+          <g class="pc" id="pc1"><circle class="snowball" cx="130" cy="190" r="46"/></g>
+          <g class="pc" id="pc2">
+            <circle class="snowball" cx="130" cy="126" r="34"/>
+            <circle cx="130" cy="114" r="3.4" fill="#14304a"/><circle cx="130" cy="128" r="3.4" fill="#14304a"/><circle cx="130" cy="142" r="3.4" fill="#14304a"/>
+          </g>
+          <g class="pc" id="pc3">
+            <circle class="snowball" cx="130" cy="74" r="26"/>
+            <circle cx="121" cy="68" r="3" fill="#14304a"/><circle cx="139" cy="68" r="3" fill="#14304a"/>
+            <path d="M130 73 L154 78 L130 83 Z" fill="#f28322"/>
+            <path d="M119 86 Q130 95 141 86" fill="none" stroke="#14304a" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g class="pc" id="pc4">
+            <path d="M102 122 L62 98 M76 106 L64 116 M72 104 L66 90 M158 122 L198 98 M184 106 L196 116 M188 104 L194 90" fill="none" stroke="#7a5236" stroke-width="5" stroke-linecap="round"/>
+            <path d="M106 92 Q130 106 154 92 L155 101 Q130 115 105 101 Z" fill="#cf3a4f"/>
+            <path d="M144 103 L152 128 L138 128 Z" fill="#cf3a4f"/>
+            <rect x="102" y="47" width="56" height="7" rx="3.5" fill="#14304a"/>
+            <rect x="112" y="18" width="36" height="31" rx="3" fill="#14304a"/>
+            <rect x="112" y="39" width="36" height="6" fill="#cf3a4f"/>
+          </g>
+        </g>
+      </svg>
+      <span class="toast" id="toast" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="answer" id="answer" aria-label="Your spelling"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <div class="hear-row">
+      <button class="btn" id="btn-hear" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="hear-label">Hear it again</span>
+      </button>
+    </div>
+    <div class="kb" id="kb" role="group" aria-label="Keyboard"></div>
+  </main>
+
+  <!-- DONE -->
+  <main class="done" id="view-done" hidden>
+    <h2 id="done-title">You built 0 snowmen!</h2>
+    <div class="yard" id="done-yard" style="justify-content:flex-start"></div>
+    <p class="unlock" id="done-unlock" hidden></p>
+    <p class="score" id="done-score"></p>
+    <div id="done-groups"></div>
+    <div class="row">
+      <button class="btn primary" id="btn-practice" type="button">Practice the tricky words</button>
+      <button class="btn" id="btn-done-home" type="button">Back to start</button>
+    </div>
+  </main>
+
+  <!-- WORD LIST -->
+  <main class="setup" id="view-words" hidden>
+    <h2>For grown-ups</h2>
+    <fieldset>
+      <legend>Levels</legend>
+      <label class="choice" for="unlock-all"><input type="checkbox" id="unlock-all">
+        <span>Open every level<small>Normally the next level opens after a Random 25 round that builds 5 snowmen.</small></span></label>
+    </fieldset>
+    <h3>Your own word list (optional)</h3>
+    <div class="scan" id="scan">
+      <div class="row">
+        <label class="btn primary" id="lbl-camera" for="file-camera">Take a photo of the list</label>
+        <label class="btn" id="lbl-pick" for="file-pick">Choose a photo</label>
+        <input type="file" id="file-camera" accept="image/*" capture="environment">
+        <input type="file" id="file-pick" accept="image/*">
+      </div>
+      <p class="note" id="scan-status" aria-live="polite">Lay the sheet flat in good light and fill the picture with it. The words it finds go in the box below for you to check.</p>
+    </div>
+    <label class="field" for="word-input"><span id="word-count">One word on each line</span>
+      <textarea id="word-input" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    </label>
+    <p class="error" id="word-error" hidden>Add at least one word. Use letters only.</p>
+    <fieldset>
+      <legend>How each word is given</legend>
+      <label class="choice" for="read-speak"><input type="radio" name="read" id="read-speak" value="speak">
+        <span>Read it out loud<small>The Bee lists use a recorded voice. Your own words use Claude's voice or the device's voice.</small></span></label>
+      <div class="voice-opts" id="voice-opts">
+        <label for="voice-select">Voice <select id="voice-select"></select></label>
+        <label for="speed-select">Speed <select id="speed-select"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>
+      </div>
+      <label class="choice" for="read-flash"><input type="radio" name="read" id="read-flash" value="flash">
+        <span>Flash it on the screen<small>Shows the word for a moment, then hides it. Use this if there is no sound.</small></span></label>
+      <div class="row"><button class="btn" id="btn-test" type="button">Test the voice</button><span class="note" id="test-note"></span></div>
+    </fieldset>
+    <div class="row">
+      <button class="btn primary" id="btn-save" type="button">Save</button>
+      <button class="btn" id="btn-back" type="button">Back</button>
+      <button class="btn quiet" id="btn-clear" type="button">Clear the box</button>
+    </div>
+    <details class="listen" id="listen">
+      <summary>Check how the recorded words sound</summary>
+      <p class="note">Pick a level, then tap any word to hear its recording.</p>
+      <div class="row" id="listen-levels"></div>
+      <ul class="words tap" id="listen-words"></ul>
+    </details>
+    <p class="note">Your list, the scores and the open levels are saved on this device only.</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LEVELS = [{"id":"one","name":"One Bee","words":["ran","wind","leg","dirt","rod","good","most","hurt","shy","bunny","down","steps","drink","silly","sick","path","mist","stars","truck","fire","still","hello","bush","late","pump","shell","yarn","wings","sharp","easy","body","house","rich","shift","heart","tusk","shoot","seal","even","dive","claws","crack","come","fine","winter","apple","sound","mossy","yellow","shine","chips","beans","mouth","spray","year","truth","paper","rabbit","feed","tallest","inside","frozen","speak","cliffs","whale","market","flock","crunch","lizard","beware","sparkle","sweater","nurse","wrong","hopped","money","cabin","darkness","always","sprout","carve","shadows","morning","alive","earth","friend","lovely","return","half","swift","grandfather","footprints","fear","thirsty","peer","gentle","riddle","voice","peach","pancakes","illness","lead","groan","sloth","knit","cloak","parade","whistle","total","indoors","trouble","relax","finish","holiday","safety","stout","spiders","entire","library","guide","hospital","mustard","company","ginger","narrow","medium","pennies","hiking","foolish","afraid","remember","result","charming","source","pearls","tangy","beasts","shivering","barge","grumpily","smoothly","cottage","humble","seventy","dangle","distance","breeze","soared","frazzled","bamboo"]},{"id":"two","name":"Two Bee","words":["buttons","cuddle","puffy","tiptoed","clever","basement","burlap","wetlands","invite","butterflies","kelp","property","carefully","sniffling","beneath","tractor","permit","awning","fickle","relief","lunar","boycotting","molten","elite","woven","proclaim","thimble","custody","granola","warrior","rigid","fierce","laughter","salary","disappear","hurdler","lounge","jovial","inferior","December","duration","dictionary","business","reinstate","examine","versus","lullaby","opposite","tissues","marlin","Halloween","compliment","compromise","incident","Japanese","investment","bifocals","cutlery","chisel","fundraiser","geologist","bellowed","organism","quail","atmosphere","disappointment","truant","pamphlet","helium","suggested","chimpanzees","desperate","annoyance","interruption","concentrate","piñata","territory","stragglers","albino","ridiculous","monorail","exploratory","indigo","bratwurst","alphabetical","integrity","Oregon","rebuttal","prejudice","solidarity","calico","sputnik","cartridge","segregation","tortillas","civilian","fertilizer|fertiliser","apprentice","synthetic","Caesar","sorceress","glamorous","salamanders","suspension","singularity","fictitious","convertible","snarkiness","battalion","collateral","initiation","mascara","perimeter","precedent","materialize|materialise","magnesium","meticulous","haddock","hypothermia","optometrist","megahertz","cosmodrome","arthritis","schnauzer","insurrection","regolith","pentathletes","persnickety","fascism","pheasants","predecessor","Senegal","reservoir","duende","conscious","Polaroid","carrion","matrilineal","piteously","arnica","elliptical","glaucoma","iridium","adrenaline","cemetery","staccato","rendezvous","romerillo","dachshund","Aeolus"]},{"id":"three","name":"Three Bee","words":["newt","thrummed","censers","lapels","generosity","burnished","embankment","unrelenting","wallowing","imperial","mortar","arsonists","mewling","generator","persistent","authority","panoramic","Doberman","dominion","decisively","gauntlets","inanimate","lemmings","auditory","appetizing","sentinels","frequency","self-sufficient","prospective","subscription","blithely","conspicuous","preconception","procession","tenuous","perpendicular","hemisphere","seminal","saxophone","torrential","reluctance","consulate","canter","sauntered","propeller","modish","cuisine","juniper","settee","unconscious","influenza","palazzo","finesse","foliage","odorant|odourant","irrelevant","curriculum","quizzically","crocheted","diplomatically","enigmatic","increments","apologetic","calibrate","hypothesis","reassurance","credenza","comprehensible","protectorate","Delaware","phenomenon","trenchant","pulmonary","undulating","alleviate","despondent","approximation","phantasmal","legation","echolocation","glycerin|glycerine","brazier|brasier","diffidence","conflagration","alabaster","arachnid","butane","thermotaxis","arugula","pathologically","cataract","inaugurate","vibrometer","affinities","quiche","bioluminescence","mayonnaise","embodiment","euphemism","chickadee","sputum","porpoises","acolyte","asymmetric","cerulean","psychological","innocuous","sharpei","cul-de-sac","assemblage","Tripoli","endothermy","electrolytes","leprosy","neurological","éclair","ototoxic","eureka","mysticetes","irascibility","Aphrodite","annelids","Eritrea","a cappella","bogong moth","kerosene|kerosine","forsythia","Amharic","yakuza","Pennsylvania","salicylic acid","Gloucester","sensilla","ampulla","stomatopods","prosciutto","eponymous","solenodon","frankincense","chitinous","Presbyterian","Sierra Leone","trichobothria","Krio","lactobacillus","Bildungsroman","Cappadocia","Addis Ababa","spes phthisica","vibrissae"]}];
+  var CLUES = {"mist":"The morning mist hid the hills.","claws":"The cat has sharp claws.","whale":"A whale swims in the ocean.","shoot":"Shoot the ball into the hoop.","wind":"The wind is blowing.","lead":"Lead the way.","knit":"Grandma can knit a scarf.","morning":"I wake up in the morning.","peer":"Peer through the window.","groan":"He let out a groan.","compliment":"She gave me a nice compliment.","censers":"The censers held burning incense.","canter":"The horse began to canter."};
+  var PER = 4, SET = 25, MAX_WORDS = 200, PASS = 0.8;
+  var SILENCE = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAACQAABCAARUVFRUVFRUVFRUVdXV1dXV1dXV1dXXR0dHR0dHR0dHR0i4uLi4uLi4uLi4uioqKioqKioqKiorq6urq6urq6urq60dHR0dHR0dHR0dHo6Ojo6Ojo6Ojo6P//////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQD8AAAAAAAAAQgDeb0IwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+  var CLIP_RATES = { slow:0.88, normal:1, fast:1.12 };
+  var K = { words:"snowman-spelling-words", read:"snowman-spelling-read", session:"snowman-spelling-session2", progress:"snowman-spelling-progress", voice:"snowman-spelling-voice2", speed:"snowman-spelling-speed" };
+  var RATES = { slow:0.65, normal:0.8, fast:0.95 };
+  /* Voices that are jokes or very robotic on Apple devices; never picked or offered. */
+  var NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|fred|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+  var PREFERRED = ["samantha","ava","allison","susan","zoe","nicky","evan","aaron","tom","alex","google us english","microsoft aria","microsoft jenny","microsoft zira"];
+  var FRACS = ["","⅛","¼","⅜","½","⅝","¾","⅞"];
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var SCAN_PROMPT = "This photo shows a school spelling word list. Read every spelling word on the sheet, in reading order (down each column, left column first). " +
+    "Reply with only the words, one per line, in lowercase. No numbering, no headings, no definitions, no other text. " +
+    "Skip the title, names, dates and instructions. If you cannot read any spelling words, reply with exactly NONE.";
+
+  var store = {
+    get: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} },
+    del: function(k){ try { window.localStorage.removeItem(k); } catch(e){} },
+    json: function(k){ try { return JSON.parse(this.get(k) || "null"); } catch(e){ return null; } }
+  };
+  var $ = function(id){ return document.getElementById(id); };
+
+  var S = { words:[], read:"speak", voiceName:"", speed:"normal", view:"home", prev:"home", session:null, done:null, level:"one", unlocked:{}, unlockAll:false, best:{}, celebrate:false, flashing:false };
+  var timers = { next:0, flash:0 };
+
+  /* ---------- helpers ---------- */
+  function parseWords(text, strict){
+    var seen = {}, out = [];
+    String(text).replace(/[‘’]/g,"'").split(/[\n,;]+/).forEach(function(raw){
+      var w = raw.toLowerCase().replace(/[^a-z'\- ]/g,"").replace(/\s+/g," ").trim().replace(/^[-' ]+|[-' ]+$/g,"");
+      if (!/[a-z]/.test(w) || w.length > 24 || seen[w]) return;
+      if (strict && w.split(" ").length > 2) return;
+      seen[w] = true; out.push(w);
+    });
+    return out.slice(0, MAX_WORDS);
+  }
+  /* A list entry is a spelling, or several accepted spellings joined by "|". */
+  function stripMarks(t){ t = String(t); return t.normalize ? t.normalize("NFD").replace(/[\u0300-\u036f]/g,"") : t; }
+  function norm(t){ return stripMarks(t).toLowerCase().replace(/[^a-z'\- ]/g,"").replace(/\s+/g," ").trim(); }
+  function alts(entry){ return String(entry).split("|"); }
+  function showText(entry){ return alts(entry).join(" or "); }
+  function answersOf(entry){ return alts(entry).map(norm); }
+  function sayText(entry){ var w = alts(entry)[0]; return CLUES[w] ? w + ". " + CLUES[w] : w; }
+  function allLevels(){ return LEVELS.concat(S.words.length ? [{ id:"mine", name:"My list", words:S.words }] : []); }
+  function getLevel(id){ return allLevels().filter(function(l){ return l.id === id; })[0] || LEVELS[0]; }
+  function levelIndex(id){ for (var i=0;i<LEVELS.length;i++){ if (LEVELS[i].id === id) return i; } return -1; }
+  function isOpen(id){ return id === "mine" || id === LEVELS[0].id || S.unlockAll || !!S.unlocked[id]; }
+  function saveProgress(){ store.set(K.progress, JSON.stringify({ unlocked:S.unlocked, best:S.best, unlockAll:S.unlockAll, level:S.level })); }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function eighths(pieces){ return Math.round(pieces * 2); }
+  function shortScore(pieces){
+    var e = eighths(pieces), w = Math.floor(e/8), r = e % 8;
+    if (!e) return "0";
+    return (w ? String(w) : "") + FRACS[r];
+  }
+  function snowmenText(pieces){
+    var e = eighths(pieces), w = Math.floor(e/8), r = e % 8;
+    if (!e) return "0 snowmen";
+    if (!w) return FRACS[r] + " of a snowman";
+    if (!r) return w + (w === 1 ? " snowman" : " snowmen");
+    return w + FRACS[r] + " snowmen";
+  }
+  function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+  function miniSvg(){
+    var s = document.createElementNS(SVGNS, "svg"), u = document.createElementNS(SVGNS, "use");
+    s.setAttribute("viewBox", "0 0 148 232"); s.setAttribute("aria-hidden", "true");
+    u.setAttribute("href", "#mini"); s.appendChild(u);
+    return s;
+  }
+  function fillYard(box, count, emptyText){
+    box.textContent = "";
+    if (!count && emptyText){ var p = document.createElement("span"); p.className = "note"; p.textContent = emptyText; box.appendChild(p); return; }
+    for (var i=0;i<count;i++) box.appendChild(miniSvg());
+  }
+
+  /* ---------- voice ---------- */
+  var synth = ("speechSynthesis" in window) && (typeof window.SpeechSynthesisUtterance !== "undefined") ? window.speechSynthesis : null;
+  var voice = null;
+  var useCap = function(name){
+    try { return (window.claude && window.claude.use) ? window.claude.use(name) : Promise.resolve(null); }
+    catch(e){ return Promise.resolve(null); }
+  };
+  var ttsReady = useCap("tts").catch(function(){ return null; });
+  var sampleReady = useCap("sample").catch(function(){ return null; });
+
+  function goodVoices(){
+    var vs = [];
+    try { vs = (synth && synth.getVoices()) || []; } catch(e){ vs = []; }
+    function score(v){
+      var n = String(v.name).toLowerCase(), all = n + " " + String(v.voiceURI || "").toLowerCase(), pts = 0;
+      if (/^en[-_]us/i.test(v.lang)) pts += 1000;
+      if (/premium/.test(all)) pts += 300; else if (/enhanced/.test(all)) pts += 200;
+      for (var i=0;i<PREFERRED.length;i++){ if (n.indexOf(PREFERRED[i]) === 0){ pts += 100 - i; break; } }
+      return pts;
+    }
+    return Array.prototype.filter.call(vs, function(v){ return /^en/i.test(v.lang) && !NOVELTY.test(v.name); })
+      .map(function(v){ return { v:v, pts:score(v) }; })
+      .sort(function(a,b){ return b.pts - a.pts; })
+      .map(function(x){ return x.v; });
+  }
+  function pickVoice(){
+    var list = goodVoices();
+    voice = list.filter(function(v){ return v.name === S.voiceName; })[0] || list[0] || null;
+    var sel = $("voice-select"), cv = claudeVoice();
+    sel.textContent = "";
+    var rec = document.createElement("option"); rec.value = "recorded"; rec.textContent = "Recorded voice"; sel.appendChild(rec);
+    if (tts) Object.keys(CLAUDE_VOICES).forEach(function(id){
+      var o = document.createElement("option"); o.value = "claude:" + id;
+      o.textContent = "Claude: " + CLAUDE_VOICES[id];
+      sel.appendChild(o);
+    });
+    if (!list.length && !tts){
+      var none = document.createElement("option"); none.value = ""; none.textContent = "Device default"; sel.appendChild(none);
+    }
+    list.forEach(function(v){
+      var o = document.createElement("option"); o.value = v.name;
+      o.textContent = v.name + (/^en[-_]us/i.test(v.lang) ? "" : " (" + v.lang + ")");
+      sel.appendChild(o);
+    });
+    sel.value = useRecorded() ? "recorded" : (cv ? "claude:" + cv : (voice ? voice.name : ""));
+  }
+  if (synth){
+    pickVoice();
+    try { synth.addEventListener("voiceschanged", pickVoice); } catch(e){}
+  }
+  var CLAUDE_VOICES = { buttery:"Buttery", airy:"Airy", glassy:"Glassy", rounded:"Rounded" };
+  var CLAUDE_RATES = { slow:0.75, normal:0.9, fast:1.05 };
+  var tts = null, speakSeq = 0;
+  ttsReady.then(function(t){ tts = t; if (t) pickVoice(); });
+  /* Claude's voice is used wherever the page is offered it, unless a device voice was chosen. */
+  function claudeVoice(){
+    if (!tts) return "";
+    var m = /^claude:(\w+)$/.exec(S.voiceName || "");
+    if (m) return CLAUDE_VOICES[m[1]] ? m[1] : "buttery";
+    return useRecorded() ? "buttery" : "";
+  }
+  /* Recorded clips: one file per level, fetched once, played through a single audio element. */
+  var CLIPS = {}, clipLoads = {}, player = null;
+  function useRecorded(){ return !S.voiceName || S.voiceName === "recorded"; }
+  function loadClips(levelId){
+    if (levelIndex(levelId) < 0) return Promise.resolve(false);
+    if (!clipLoads[levelId]){
+      clipLoads[levelId] = fetch("audio/" + levelId + ".json")
+        .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(data){ Object.keys(data).forEach(function(k){ CLIPS[k] = data[k]; }); return true; })
+        .catch(function(){ clipLoads[levelId] = null; return false; });
+    }
+    return clipLoads[levelId];
+  }
+  function getPlayer(){ if (!player){ player = new Audio(); player.preload = "auto"; } return player; }
+  function unlockAudio(){
+    try { var a = getPlayer(); a.src = SILENCE; var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
+  }
+  function playClip(b64, slow, onFail, fromTap){
+    var seq = ++speakSeq;
+    try {
+      var a = getPlayer();
+      try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch(e){}
+      try { if (tts) tts.stop(); } catch(e){}
+      a.pause();
+      a.src = "data:audio/mpeg;base64," + b64;
+      var rate = (CLIP_RATES[S.speed] || 1) * (slow ? 0.82 : 1);
+      a.defaultPlaybackRate = rate; a.playbackRate = rate;
+      var p = a.play();
+      if (p && p.catch) p.catch(function(err){
+        if (seq !== speakSeq) return;
+        var name = err && err.name;
+        if (name === "AbortError") return;
+        if (name === "NotAllowedError" && !fromTap){ needTap(); return; }
+        onFail();
+      });
+    } catch(e){ onFail(); }
+  }
+  function sayEntry(entry, slow, onFail, fromTap){
+    var clip = useRecorded() ? CLIPS[entry] : null, text = sayText(entry);
+    if (clip) playClip(clip, slow, function(){ speak(text, slow, onFail, fromTap); }, fromTap);
+    else { try { if (player) player.pause(); } catch(e){} speak(text, slow, onFail, fromTap); }
+  }
+  function speak(text, slow, onFail, fromTap){
+    var seq = ++speakSeq, cv = claudeVoice();
+    if (!cv){ speakDevice(text, slow, onFail, fromTap, false); return; }
+    try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch(e){}
+    tts.speak(text, { voice: cv, rate: slow ? 0.7 : (CLAUDE_RATES[S.speed] || 0.9) }).catch(function(err){
+      if (seq !== speakSeq) return;
+      if (err && err.code === "not_granted"){ tts = null; pickVoice(); }
+      speakDevice(text, slow, onFail, fromTap, true);
+    });
+  }
+  function speakDevice(text, slow, onFail, fromTap, triedClaude){
+    function giveUp(){
+      if (triedClaude || !tts){ onFail(); return; }
+      var seq = speakSeq;
+      tts.speak(text, { rate: slow ? 0.7 : 0.9 }).catch(function(){ if (seq === speakSeq) onFail(); });
+    }
+    if (synth){
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        var u = new window.SpeechSynthesisUtterance(text);
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang : "en-US";
+        var base = RATES[S.speed] || RATES.normal;
+        u.rate = slow ? base * 0.78 : base;
+        u.onerror = function(e){
+          var code = e && e.error;
+          if (code === "canceled" || code === "interrupted") return;
+          if (code === "not-allowed" && !fromTap){ needTap(); return; }
+          synth = null; giveUp();
+        };
+        synth.speak(u);
+        return;
+      } catch(e){ synth = null; }
+    }
+    giveUp();
+  }
+  function hush(){
+    speakSeq++;
+    try { if (synth) synth.cancel(); } catch(e){}
+    try { if (tts) tts.stop(); } catch(e){}
+    try { if (player) player.pause(); } catch(e){}
+  }
+  function needTap(){
+    var s = S.session;
+    if (S.view === "play" && s && s.phase === "typing" && !s.note){ s.note = "tap"; renderPlay(); }
+  }
+  function voiceBroken(){
+    S.read = "flash";
+    if (S.view === "play" && S.session && S.session.phase === "typing"){
+      S.session.note = "novoice";
+      flash();
+    }
+  }
+  function present(slow, fromTap){
+    var s = S.session;
+    if (!s || s.phase !== "typing") return;
+    if (fromTap && s.note === "tap") s.note = "";
+    if (S.read === "flash") flash();
+    else sayEntry(s.list[s.i], slow, voiceBroken, fromTap);
+  }
+  function flash(){
+    var s = S.session;
+    S.flashing = true;
+    renderPlay();
+    clearTimeout(timers.flash);
+    timers.flash = setTimeout(function(){ S.flashing = false; if (S.view === "play") renderPlay(); }, 1400 + showText(s.list[s.i]).length * 160);
+  }
+
+  /* ---------- session ---------- */
+  function startSession(kind, list, levelId){
+    S.session = { kind:kind, level:levelId, list:list, i:0, attempt:0, typed:"", lastTyped:"", pieces:0, results:{}, phase:"typing", msg:"", note:"" };
+    S.celebrate = false; S.flashing = false;
+    saveSession();
+    show("play");
+    begin();
+  }
+  /* First word after a tap. If the level's recordings are still loading, wait for them. */
+  function begin(){
+    var s = S.session;
+    if (S.read === "flash" || !useRecorded() || levelIndex(s.level) < 0 || CLIPS[s.list[s.i]]){ present(false, true); return; }
+    unlockAudio();
+    var went = false, go = function(){ if (went) return; went = true; if (S.session === s && S.view === "play") present(false, false); };
+    loadClips(s.level).then(go);
+    setTimeout(go, 6000);
+  }
+  function saveSession(){
+    if (S.session) store.set(K.session, JSON.stringify(S.session)); else store.del(K.session);
+  }
+  function advance(){
+    var s = S.session;
+    s.i++; s.attempt = 0; s.typed = ""; s.lastTyped = ""; s.phase = "typing"; s.msg = "";
+    if (s.note === "tap") s.note = "";
+  }
+  function next(){
+    clearTimeout(timers.next); clearTimeout(timers.flash);
+    S.celebrate = false; S.flashing = false;
+    advance();
+    if (S.session.i >= S.session.list.length){ finish(); return; }
+    saveSession();
+    renderPlay();
+    present();
+  }
+  function gain(delta){
+    var s = S.session, before = s.pieces;
+    s.pieces = Math.max(0, before + delta);
+    var change = s.pieces - before;
+    if (Math.floor(s.pieces / PER) > Math.floor(before / PER)) S.celebrate = true;
+    return change;
+  }
+  function press(ch){
+    var s = S.session;
+    if (!s || s.phase !== "typing" || S.flashing || s.typed.length >= 28) return;
+    s.typed += ch;
+    renderPlay();
+  }
+  function backspace(){
+    var s = S.session;
+    if (!s || s.phase !== "typing" || S.flashing) return;
+    s.typed = s.typed.slice(0, -1);
+    renderPlay();
+  }
+  function check(){
+    var s = S.session;
+    if (!s || S.view !== "play") return;
+    if (s.phase === "reveal"){ next(); return; }
+    if (s.phase !== "typing" || S.flashing) return;
+    var guess = s.typed.replace(/\s+/g," ").trim(), word = s.list[s.i];
+    if (!guess) return;
+    hush();
+    if (answersOf(word).indexOf(norm(guess)) >= 0){
+      var first = s.attempt === 0;
+      s.results[word] = first ? "first" : "second";
+      s.phase = "right"; s.msg = first ? "first" : "second";
+      var got = gain(first ? 1 : 0.5);
+      saveSession(); renderPlay();
+      toast("+" + (got === 0.5 ? "½" : "1") + " piece", false);
+      timers.next = setTimeout(next, 1250);
+    } else if (s.attempt === 0){
+      s.attempt = 1; s.lastTyped = guess; s.typed = ""; s.msg = "retry";
+      saveSession(); renderPlay();
+      present(true, true);
+    } else {
+      s.results[word] = "missed";
+      s.lastTyped = guess; s.phase = "reveal"; s.msg = "reveal";
+      var lost = gain(-1);
+      saveSession(); renderPlay();
+      if (lost) toast("−1 piece", true);
+    }
+  }
+  function finish(){
+    var s = S.session, newBest = false, opened = "";
+    if (s.kind === "random" || s.kind === "all"){
+      var b = S.best[s.level] || (S.best[s.level] = { random:0, all:0 });
+      if (s.pieces > (b[s.kind] || 0)){ b[s.kind] = s.pieces; newBest = true; }
+      var idx = levelIndex(s.level), nextLevel = idx >= 0 ? LEVELS[idx + 1] : null;
+      var enough = s.pieces >= PASS * s.list.length && (s.kind === "all" || s.list.length >= SET);
+      if (nextLevel && enough && !S.unlocked[nextLevel.id]){ S.unlocked[nextLevel.id] = true; opened = nextLevel.name; }
+      saveProgress();
+    }
+    S.done = { kind:s.kind, level:s.level, list:s.list, results:s.results, pieces:s.pieces, newBest:newBest, opened:opened };
+    S.session = null; saveSession();
+    show("done");
+  }
+  function toast(text, loss){
+    var t = $("toast");
+    t.textContent = text;
+    t.className = "toast" + (loss ? " loss" : "");
+    void t.offsetWidth;
+    t.classList.add("go");
+  }
+
+  /* ---------- render ---------- */
+  var KB_ROWS = ["qwertyuiop","asdfghjkl","zxcvbnm"];
+  function buildKeyboard(){
+    var kb = $("kb");
+    KB_ROWS.forEach(function(row, ri){
+      var r = document.createElement("div"); r.className = "kb-row r" + (ri+1);
+      row.split("").forEach(function(ch){ r.appendChild(makeKey(ch, ch, "Letter " + ch)); });
+      if (ri === 2){
+        var del = makeKey("back", "", "Delete the last letter"); del.classList.add("wide");
+        del.innerHTML = '<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M9 2h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H9l-7-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 7l6 6M19 7l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+        r.appendChild(del);
+      }
+      kb.appendChild(r);
+    });
+    var last = document.createElement("div"); last.className = "kb-row r4";
+    var ap = makeKey("'", "'", "Apostrophe"); ap.id = "key-apos";
+    var hy = makeKey("-", "-", "Hyphen"); hy.id = "key-hyphen";
+    var sp = makeKey(" ", "space", "Space"); sp.id = "key-space"; sp.classList.add("space");
+    var ck = makeKey("check", "Check", ""); ck.id = "key-check"; ck.classList.add("check"); ck.removeAttribute("aria-label");
+    last.appendChild(ap); last.appendChild(hy); last.appendChild(sp); last.appendChild(ck);
+    kb.appendChild(last);
+    for (var f=0;f<12;f++){
+      var s = document.createElement("span"); s.className = "flake";
+      s.style.left = (6 + f*8 + (f%3)*2) + "%";
+      s.style.animationDelay = ((f*37)%10)/16 + "s";
+      $("stage").appendChild(s);
+    }
+  }
+  function makeKey(k, label, aria){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "key"; b.dataset.k = k; b.textContent = label;
+    if (aria) b.setAttribute("aria-label", aria);
+    return b;
+  }
+
+  function renderHome(){
+    var cur = getLevel(S.level), s = S.session; S.level = cur.id;
+    var box = $("levels"); box.textContent = "";
+    allLevels().forEach(function(l){
+      var b = document.createElement("button"), open = isOpen(l.id);
+      b.type = "button"; b.className = "level" + (l.id === cur.id ? " on" : "") + (open ? "" : " locked");
+      b.dataset.level = l.id; b.setAttribute("aria-pressed", l.id === cur.id ? "true" : "false");
+      var name = document.createElement("strong"); name.textContent = l.name;
+      var sub = document.createElement("span"); sub.textContent = open ? plural(l.words.length, "word", "words") : "Locked";
+      b.appendChild(name); b.appendChild(sub); box.appendChild(b);
+    });
+    var n = cur.words.length, open = isOpen(cur.id), best = S.best[cur.id] || {}, idx = levelIndex(cur.id);
+    var goal = snowmenText(PASS * SET), note = "";
+    if (!open) note = "Locked. Build " + goal + " in one Random " + SET + " round of " + LEVELS[idx - 1].name + " to open " + cur.name + ".";
+    else if (idx >= 0 && LEVELS[idx + 1] && !isOpen(LEVELS[idx + 1].id)) note = "Build " + goal + " in one Random " + SET + " round to open " + LEVELS[idx + 1].name + ".";
+    $("lock-note").hidden = !note; $("lock-note").textContent = note;
+    $("home-count").textContent = cur.name + ": " + plural(n, "word", "words");
+    $("random-title").textContent = n > SET ? "Random " + SET : "Mixed up";
+    $("random-sub").textContent = (n > SET ? SET + " words picked at random" : "All " + plural(n, "word", "words") + " in a random order") +
+      (best.random ? ". Best: " + snowmenText(best.random) : "");
+    $("all-title").textContent = cur.id === "mine" ? "Whole list" : "Whole level";
+    $("all-sub").textContent = "All " + plural(n, "word", "words") + ", in list order" + (best.all ? ". Best: " + snowmenText(best.all) : "");
+    $("btn-random").disabled = !open; $("btn-all").disabled = !open;
+    var canResume = !!(s && s.i < s.list.length);
+    $("btn-resume").hidden = !canResume;
+    if (canResume) $("resume-sub").textContent = getLevel(s.level).name + ", word " + (s.i + 1) + " of " + s.list.length + ", " + snowmenText(s.pieces) + " so far";
+    $("btn-resume").classList.toggle("primary", canResume);
+    $("btn-random").classList.toggle("primary", !canResume && open);
+  }
+
+  function renderPlay(){
+    var s = S.session; if (!s) return;
+    var word = s.list[s.i], typing = s.phase === "typing";
+
+    $("progress").textContent = "Word " + (s.i + 1) + " of " + s.list.length;
+    $("score").textContent = "Snowmen: " + shortScore(s.pieces);
+    $("track").style.width = Math.round(100 * (s.i + (typing ? 0 : 1)) / s.list.length) + "%";
+
+    /* snowman being built */
+    var finished = Math.floor(s.pieces / PER), cur = s.pieces - finished * PER;
+    if (S.celebrate){ finished -= 1; cur = PER; }
+    for (var k=1;k<=PER;k++){
+      var pc = $("pc" + k), on = cur >= k;
+      pc.classList.toggle("on", on);
+      pc.classList.toggle("half", !on && cur >= k - 0.5);
+    }
+    $("stage").classList.toggle("won", S.celebrate);
+    var yard = $("yard");
+    if (yard.dataset.n !== String(finished)){
+      yard.dataset.n = String(finished);
+      fillYard(yard, finished, "Finished snowmen line up here");
+    }
+
+    /* answer box */
+    var box = $("answer"); box.textContent = ""; box.className = "answer";
+    var line = document.createElement("span"); line.className = "typed";
+    var shown = s.typed;
+    if (S.flashing){
+      addLabel(box, "Look closely"); shown = showText(word); line.textContent = shown; box.appendChild(line);
+    } else if (s.phase === "reveal"){
+      box.classList.add("reveal");
+      addLabel(box, "This is how you spell it");
+      shown = showText(word); line.textContent = shown; box.appendChild(line);
+      var was = document.createElement("span"); was.className = "was";
+      was.appendChild(document.createTextNode("You typed "));
+      var st = document.createElement("s"); st.textContent = s.lastTyped; was.appendChild(st);
+      box.appendChild(was);
+    } else if (!s.typed && typing){
+      var ph = document.createElement("span"); ph.className = "placeholder";
+      ph.textContent = S.read === "flash" ? "Type the word you saw" : "Type the word you hear";
+      box.appendChild(ph);
+    } else {
+      if (s.phase === "right") box.classList.add("right");
+      line.textContent = s.typed;
+      if (typing){ var c = document.createElement("i"); c.className = "caret"; line.appendChild(c); }
+      box.appendChild(line);
+    }
+    box.style.setProperty("--n", Math.max(8, shown.length));
+
+    /* feedback */
+    var fb = $("feedback"); fb.textContent = ""; fb.className = "feedback";
+    if (s.msg === "first"){ fb.classList.add("good"); fb.textContent = S.celebrate ? "Correct! You finished a snowman!" : "Correct!"; }
+    else if (s.msg === "second"){ fb.classList.add("good"); fb.textContent = S.celebrate ? "You got it! You finished a snowman!" : "You got it!"; }
+    else if (s.msg === "retry"){
+      fb.classList.add("bad");
+      fb.appendChild(document.createTextNode("Not quite. You typed "));
+      var b = document.createElement("s"); b.textContent = s.lastTyped; fb.appendChild(b);
+      fb.appendChild(document.createTextNode(S.read === "flash" ? ". Look again and try once more." : ". Listen again and try once more."));
+    }
+    else if (s.msg === "reveal"){ fb.textContent = "Read the word, then tap Next word."; }
+    else if (s.note === "novoice"){ fb.textContent = "No voice on this device, so the word flashes instead."; }
+    else if (s.note === "tap"){ fb.textContent = "Tap Hear it again to hear the word."; }
+
+    /* keys */
+    var locked = !typing || S.flashing;
+    $("kb").classList.toggle("locked", locked);
+    Array.prototype.forEach.call($("kb").querySelectorAll(".key"), function(key){ key.disabled = locked; });
+    var ck = $("key-check");
+    ck.textContent = s.phase === "reveal" ? (s.i + 1 >= s.list.length ? "See your snowmen" : "Next word") : "Check";
+    ck.disabled = s.phase === "right" || S.flashing || (typing && !s.typed.trim());
+    var joined = s.marks;
+    if (typeof joined !== "string") joined = s.marks = s.list.map(function(e){ return answersOf(e).join(""); }).join("").replace(/[a-z]/g, "");
+    $("key-apos").hidden = joined.indexOf("'") < 0;
+    $("key-hyphen").hidden = joined.indexOf("-") < 0;
+    $("key-space").hidden = joined.indexOf(" ") < 0;
+    $("btn-hear").hidden = !typing || S.flashing;
+    $("hear-label").textContent = S.read === "flash" ? "Show the word again" : "Hear it again";
+  }
+  function addLabel(box, text){ var l = document.createElement("span"); l.className = "label"; l.textContent = text; box.appendChild(l); }
+
+  function renderDone(){
+    var d = S.done; if (!d) return;
+    var groups = { first:[], second:[], missed:[] };
+    d.list.forEach(function(w){ if (groups[d.results[w]]) groups[d.results[w]].push(w); });
+    var total = d.list.length;
+    $("done-title").textContent = "You built " + snowmenText(d.pieces) + "!";
+    fillYard($("done-yard"), Math.floor(d.pieces / PER), "");
+    $("done-score").textContent = groups.first.length + " of " + plural(total, "word", "words") + " right on the first try" + (d.newBest ? ". New best score!" : "");
+    var box = $("done-groups"); box.textContent = "";
+    [["second","Got it on the second try"],["missed","Keep practicing these"]].forEach(function(g){
+      if (!groups[g[0]].length) return;
+      var wrap = document.createElement("div"); wrap.className = "group " + g[0];
+      var h = document.createElement("h3"); h.textContent = g[1];
+      var ul = document.createElement("ul"); ul.className = "words";
+      groups[g[0]].forEach(function(w){ var li = document.createElement("li"); li.textContent = showText(w); ul.appendChild(li); });
+      wrap.appendChild(h); wrap.appendChild(ul); box.appendChild(wrap);
+    });
+    $("btn-practice").hidden = (groups.second.length + groups.missed.length) === 0;
+    $("done-unlock").hidden = !d.opened;
+    $("done-unlock").textContent = d.opened ? "You opened " + d.opened + "!" : "";
+  }
+
+  function renderWords(){
+    $("word-input").value = S.words.join("\n");
+    $("word-error").hidden = true;
+    $("unlock-all").checked = !!S.unlockAll;
+    $("read-speak").checked = S.read !== "flash";
+    $("read-flash").checked = S.read === "flash";
+    $("test-note").textContent = "";
+    $("speed-select").value = RATES[S.speed] ? S.speed : "normal";
+    pickVoice();
+    countWords();
+  }
+  function countWords(){
+    var n = parseWords($("word-input").value).length;
+    $("word-count").textContent = "Type one word on each line (" + plural(n, "word", "words") + " so far)";
+  }
+
+  function show(view){
+    if (view === "words" && S.view !== "words") S.prev = S.view === "done" ? "done" : "home";
+    S.view = view;
+    ["home","play","done","words"].forEach(function(v){ $("view-" + v).hidden = v !== view; });
+    $("btn-words").hidden = view === "play" || view === "words";
+    $("btn-stop").hidden = view !== "play";
+    if (view === "home") renderHome();
+    if (view === "play") renderPlay();
+    if (view === "done") renderDone();
+    if (view === "words") renderWords();
+  }
+
+  /* ---------- photo scan ---------- */
+  function scanStatus(text, isError){
+    var p = $("scan-status"); p.textContent = text; p.className = isError ? "note error" : "note";
+  }
+  function scanBusy(on){
+    $("lbl-camera").classList.toggle("busy", on); $("lbl-pick").classList.toggle("busy", on);
+    $("file-camera").disabled = on; $("file-pick").disabled = on;
+  }
+  function scanOff(){
+    $("lbl-camera").hidden = true; $("lbl-pick").hidden = true;
+    scanStatus("Photo scanning isn't available on this site. Type or paste the words below instead.", false);
+  }
+  function shrink(file){
+    return new Promise(function(resolve){
+      var url;
+      try { url = URL.createObjectURL(file); } catch(e){ resolve(file); return; }
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var max = 1800, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement("canvas"); c.width = Math.round(w*k); c.height = Math.round(h*k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function(b){ URL.revokeObjectURL(url); resolve(b || file); }, "image/jpeg", 0.85);
+        } catch(e){ resolve(file); }
+      };
+      img.onerror = function(){ resolve(file); };
+      img.src = url;
+    });
+  }
+  function onPhoto(input){
+    var file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    scanBusy(true);
+    scanStatus("Reading the photo. This can take up to a minute.", false);
+    sampleReady.then(function(sample){
+      if (!sample){ scanOff(); return null; }
+      return Promise.resolve(sample.limits ? sample.limits() : null).then(function(lim){
+        if (lim && lim.images === false) throw { code:"no_images" };
+        return shrink(file);
+      }).then(function(blob){
+        return sample(SCAN_PROMPT, { images:[blob], cache:false });
+      }).then(function(res){
+        var text = String((res && res.text) || "").trim();
+        var found = /^none\.?$/i.test(text) ? [] : parseWords(text, true);
+        if (!found.length){ scanStatus("No spelling words found in that photo. Try again with the sheet flat, well lit, and filling the picture.", true); return; }
+        var current = parseWords($("word-input").value);
+        var merged = parseWords(current.concat(found).join("\n"));
+        $("word-input").value = merged.join("\n");
+        countWords();
+        scanStatus("Found " + plural(found.length, "word", "words") + ". Check them against the sheet, fix any mistakes, then tap Save. Take another photo to add more.", false);
+      });
+    }).catch(function(err){
+      var code = err && err.code;
+      if (code === "not_granted" || code === "no_images") scanOff();
+      else if (code === "rate_limited") scanStatus("Too many photos in a row. Wait a minute, then try again.", true);
+      else scanStatus("The photo couldn't be read. Try again, or type the words below.", true);
+    }).then(function(){ scanBusy(false); });
+  }
+
+  /* ---------- events ---------- */
+  $("kb").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".key") : null;
+    if (!b || b.disabled) return;
+    var k = b.dataset.k;
+    if (k === "check") check(); else if (k === "back") backspace(); else press(k);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || S.view !== "play") return;
+    var t = e.target && e.target.tagName;
+    if (t === "TEXTAREA" || t === "INPUT") return;
+    var k = e.key || "";
+    if (k === "Enter"){ e.preventDefault(); if (!e.repeat) check(); }
+    else if (k === "Backspace"){ e.preventDefault(); backspace(); }
+    else if (k === " "){ e.preventDefault(); press(" "); }
+    else if (k.length === 1 && /[a-zA-Z'\-]/.test(k)) press(k.toLowerCase());
+  });
+  $("btn-hear").addEventListener("click", function(){ present(true, true); if (S.session) renderPlay(); });
+  $("btn-stop").addEventListener("click", function(){
+    clearTimeout(timers.next); clearTimeout(timers.flash); hush();
+    S.celebrate = false; S.flashing = false;
+    var s = S.session;
+    if (s && s.phase === "right"){ advance(); if (s.i >= s.list.length){ finish(); return; } }
+    saveSession();
+    show("home");
+  });
+  $("btn-resume").addEventListener("click", function(){
+    var s = S.session; if (!s) return;
+    if (s.phase === "right"){ advance(); if (s.i >= s.list.length){ finish(); return; } }
+    show("play"); begin();
+  });
+  $("btn-random").addEventListener("click", function(){ var l = getLevel(S.level); if (isOpen(l.id)) startSession("random", shuffle(l.words.slice()).slice(0, SET), l.id); });
+  $("btn-all").addEventListener("click", function(){ var l = getLevel(S.level); if (isOpen(l.id)) startSession("all", l.words.slice(), l.id); });
+  $("levels").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".level") : null;
+    if (!b) return;
+    S.level = b.dataset.level; saveProgress(); renderHome();
+    if (isOpen(S.level)) loadClips(S.level);
+  });
+  $("listen").addEventListener("toggle", function(){
+    if (!this.open || $("listen-levels").childNodes.length) return;
+    LEVELS.forEach(function(l){
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = l.name; b.dataset.level = l.id;
+      $("listen-levels").appendChild(b);
+    });
+  });
+  $("listen-levels").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    var l = getLevel(b.dataset.level), ul = $("listen-words");
+    ul.textContent = "";
+    var wait = document.createElement("li"); wait.textContent = "Loading the recordings…"; ul.appendChild(wait);
+    loadClips(l.id).then(function(ok){
+      ul.textContent = "";
+      if (!ok){ var no = document.createElement("li"); no.textContent = "The recordings didn't load. Check the connection and try again."; ul.appendChild(no); return; }
+      l.words.forEach(function(w){
+        var li = document.createElement("li"), wb = document.createElement("button");
+        wb.type = "button"; wb.textContent = showText(w); wb.dataset.word = w; li.appendChild(wb); ul.appendChild(li);
+      });
+    });
+  });
+  $("listen-words").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (b && CLIPS[b.dataset.word]) playClip(CLIPS[b.dataset.word], false, function(){}, true);
+  });
+  $("btn-practice").addEventListener("click", function(){
+    var d = S.done; if (!d) return;
+    var tricky = d.list.filter(function(w){ return d.results[w] !== "first"; });
+    if (tricky.length) startSession("practice", shuffle(tricky), d.level);
+  });
+  $("btn-done-home").addEventListener("click", function(){ show("home"); });
+  $("btn-words").addEventListener("click", function(){ show("words"); });
+  $("btn-back").addEventListener("click", function(){ show(S.prev); });
+  $("btn-clear").addEventListener("click", function(){ $("word-input").value = ""; countWords(); $("word-input").focus(); });
+  $("word-input").addEventListener("input", countWords);
+  $("file-camera").addEventListener("change", function(){ onPhoto(this); });
+  $("file-pick").addEventListener("change", function(){ onPhoto(this); });
+  function testVoice(){
+    $("test-note").textContent = "You should hear the word friend.";
+    var failed = function(){
+      $("test-note").textContent = "This device can't read out loud here. Choose Flash it on the screen.";
+      $("read-flash").checked = true;
+    };
+    if (useRecorded() && !CLIPS.friend){
+      unlockAudio();
+      loadClips("one").then(function(){ sayEntry("friend", false, failed, false); });
+    } else sayEntry("friend", false, failed, true);
+  }
+  $("btn-test").addEventListener("click", testVoice);
+  $("voice-select").addEventListener("change", function(){
+    S.voiceName = this.value; store.set(K.voice, S.voiceName);
+    pickVoice(); testVoice();
+  });
+  $("speed-select").addEventListener("change", function(){
+    S.speed = RATES[this.value] ? this.value : "normal"; store.set(K.speed, S.speed);
+    testVoice();
+  });
+  $("btn-save").addEventListener("click", function(){
+    var list = parseWords($("word-input").value);
+    var changed = list.join("|") !== S.words.join("|");
+    S.words = list;
+    S.read = $("read-flash").checked ? "flash" : "speak";
+    S.unlockAll = $("unlock-all").checked;
+    store.set(K.words, JSON.stringify(list));
+    store.set(K.read, S.read);
+    if (changed){
+      if (S.session && S.session.level === "mine"){ S.session = null; saveSession(); }
+      delete S.best.mine;
+      if (list.length) S.level = "mine"; else if (S.level === "mine") S.level = LEVELS[0].id;
+      S.done = null; S.prev = "home";
+    }
+    saveProgress();
+    show(changed ? "home" : S.prev);
+  });
+  sampleReady.then(function(s){ if (!s) scanOff(); });
+
+  /* ---------- boot ---------- */
+  function validSession(s){
+    return s && typeof s.level === "string" && Array.isArray(s.list) && s.list.length && typeof s.i === "number" && s.i >= 0 && s.i < s.list.length &&
+      typeof s.pieces === "number" && s.results && typeof s.typed === "string";
+  }
+  function start(saved){
+    buildKeyboard();
+    if (saved && saved.view && Array.isArray(saved.words) && saved.unlocked){
+      Object.keys(S).forEach(function(k){ if (saved[k] !== undefined) S[k] = saved[k]; });
+      S.celebrate = false; S.flashing = false;
+      pickVoice();
+      if (S.view === "play" && !validSession(S.session)) S.view = "home";
+      if (S.view === "done" && !S.done) S.view = "home";
+      if (S.view === "play" && S.session.phase === "right"){ advance(); if (S.session.i >= S.session.list.length){ finish(); return; } }
+      show(S.view === "words" ? S.prev : S.view);
+      loadClips(S.session ? S.session.level : S.level);
+      return;
+    }
+    var list = store.json(K.words);
+    S.words = Array.isArray(list) ? parseWords(list.join("\n")) : [];
+    S.read = store.get(K.read) === "flash" ? "flash" : "speak";
+    S.voiceName = store.get(K.voice) || "";
+    S.speed = RATES[store.get(K.speed)] ? store.get(K.speed) : "normal";
+    pickVoice();
+    var prog = store.json(K.progress);
+    if (prog && typeof prog === "object"){
+      S.unlocked = (prog.unlocked && typeof prog.unlocked === "object") ? prog.unlocked : {};
+      S.best = (prog.best && typeof prog.best === "object") ? prog.best : {};
+      S.unlockAll = !!prog.unlockAll;
+      S.level = typeof prog.level === "string" ? prog.level : "one";
+    }
+    var sess = store.json(K.session);
+    S.session = validSession(sess) ? sess : null;
+    show("home");
+    loadClips(S.session ? S.session.level : S.level);
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot){ try { hot.snapshot(function(){ return JSON.parse(JSON.stringify(S)); }); } catch(e){} }
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
