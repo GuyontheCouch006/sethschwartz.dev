@@ -126,6 +126,13 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .opt{position:relative}
 .opts.locked .opt{pointer-events:none;background:#e4e9f4}
 .opts.locked .opt>*{visibility:hidden}
+.optw{display:flex;flex-direction:column;gap:5px;min-width:0}
+.optw .opt{width:100%}
+.xb{border:1.5px solid #9aa3b3;border-radius:8px;background:var(--card);color:var(--ink-soft);font-family:var(--body);font-weight:700;font-size:13px;line-height:1;min-height:34px;padding:4px 2px;white-space:nowrap}
+.xb::before{content:'\2715';color:var(--bad);font-weight:800;margin-right:5px}
+.xb.on{background:#eef1f6;border-style:dashed}
+.xb.on::before{content:'\21A9';color:var(--ink-soft)}
+.xb:active{transform:translateY(1px)}
 .opt.xed{box-shadow:none;background:#eef1f6}
 .opt.xed>*{opacity:.35}
 .opt.xed::after{content:'';position:absolute;inset:6px;background:linear-gradient(to top right,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to top left,transparent calc(50% - 3px),var(--bad) calc(50% - 3px),var(--bad) calc(50% + 3px),transparent calc(50% + 3px))}
@@ -140,6 +147,9 @@ main{flex:1;min-height:0;overflow:auto;padding:6px 16px 20px}
 .fb{min-height:76px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
 .fb p{flex:1;min-width:180px;max-height:8.6em;overflow:auto;align-self:stretch}
 .acts{display:flex;flex-direction:column;gap:8px;align-self:center}
+.fbmain{flex:1;min-width:180px;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch}
+.fbmain p{flex:0 1 auto;width:100%;min-width:0;align-self:auto}
+.fbmain .flag{margin-top:auto;padding-bottom:0;align-self:flex-start}
 .fb b{font-family:var(--display);font-size:19px}
 .fb .good{color:var(--good)}.fb .bad{color:var(--bad)}
 @media (orientation:landscape) and (max-height:780px) and (min-width:700px){
@@ -1802,7 +1812,7 @@ function stash() {
     const o = { at: Date.now(), build: BUILD, mode: s.mode };
     if (s.mode === 'practice') Object.assign(o, { type: s.type, i: s.i, total: s.total, res: s.res, stars: s.stars, qid: s.q && s.q.id, done: !!s.done, tries: s.tries || 0 });
     if (s.mode === 'drill') Object.assign(o, { streak: s.streak });
-    if (s.mode === 'test') Object.assign(o, { kind: s.kind, code: s.code, i: s.i, sel: s.sel, ms: s.ms, end: s.end, start: s.start });
+    if (s.mode === 'test') Object.assign(o, { kind: s.kind, code: s.code, i: s.i, sel: s.sel, xs: s.xs, ms: s.ms, end: s.end, start: s.start });
     localStorage.setItem(SKEY, JSON.stringify(o));
   } catch (e) { }
 }
@@ -1814,7 +1824,7 @@ function resume() {
     if (o.mode === 'test') {
       if (o.build !== BUILD || !TEST[o.kind]) { unstash(); home(); toast('Puzzle Gym was updated, so that test could not be continued.'); return true; }
       const qs = buildTest(o.code, o.kind);
-      session = { mode: 'test', kind: o.kind, code: o.code, qs, i: Math.min(o.i, qs.length - 1), sel: o.sel, ms: o.ms, end: o.end, start: o.start, t0: Date.now() };
+      session = { mode: 'test', kind: o.kind, code: o.code, qs, i: Math.min(o.i, qs.length - 1), sel: o.sel, xs: qs.map((_, k) => (o.xs && o.xs[k]) || []), ms: o.ms, end: o.end, start: o.start, t0: Date.now() };
       session.q = qs[session.i];
       if (Date.now() >= o.end) { finishTest(true); return true; }
       stopTimer(); timer = setInterval(tick, 500); renderQ();
@@ -1975,20 +1985,32 @@ function renderQ() {
       ${test ? `<div class="chip">Code ${s.code}</div><div class="clock" id="clock" aria-label="Time left"></div>` : dots}
     </div>
     <div class="stem">${stemHTML(q)}</div>
-    <div class="opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<button class="opt" data-opt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`).join('')}</div>
+    <div class="opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => { const b = `<button class="opt" data-opt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`; return test ? `<div class="optw">${b}<button class="xb" data-x="${i}"></button></div>` : b; }).join('')}</div>
     <div class="fb" id="fb" aria-live="polite"></div></section>`;
   paintQ(view, q);
-  if (test) { if (s.sel[s.i] != null) view.querySelectorAll('.opt')[s.sel[s.i]].classList.add('picked'); testFb(); tick(); }
+  if (test) { paintX(); testFb(); tick(); }
   else $('#fb').innerHTML = `<p>Tap the one that fits, then tap Submit.</p>`;
   stash();
 }
 const WLABEL = a => a.kind === 'flip' ? 'Watch it flip' : a.kind === 'fold' ? 'Watch it fold' : 'Watch it turn';
 const reportBtn = k => `<button class="flag" data-report="${k}">Report this puzzle</button>`;
-const watchBtn = q => (q.anim ? `<button class="btn quiet" data-watch="cur">${WLABEL(q.anim)}</button>` : '') + reportBtn('cur');
+const watchBtn = q => q.anim ? `<button class="btn quiet" data-watch="cur">${WLABEL(q.anim)}</button>` : '';
+/* tests: show which answers are picked and which are crossed out */
+function paintX() {
+  const s = session, xs = s.xs[s.i], btns = view.querySelectorAll('.opt');
+  btns.forEach((b, k) => { const x = xs.includes(k); b.classList.toggle('xed', x); b.classList.toggle('picked', s.sel[s.i] === k); });
+  view.querySelectorAll('.xb').forEach((b, k) => { const x = xs.includes(k); b.textContent = x ? 'Put back' : 'Cross out'; b.classList.toggle('on', x); b.setAttribute('aria-label', (x ? 'Put back answer ' : 'Cross out answer ') + LET[k]); });
+}
+function crossOut(i) {
+  const s = session; if (!s || s.mode !== 'test') return;
+  const xs = s.xs[s.i], at = xs.indexOf(i);
+  if (at >= 0) xs.splice(at, 1); else { xs.push(i); if (s.sel[s.i] === i) s.sel[s.i] = null; }
+  tone([at >= 0 ? 520 : 300]); paintX(); stash();
+}
 function choose(i) {
   const s = session; if (!s) return;
   const q = s.q, btns = view.querySelectorAll('.opt');
-  if (s.mode === 'test') { s.sel[s.i] = i; btns.forEach((b, k) => b.classList.toggle('picked', k === i)); tone([520]); stash(); return; }
+  if (s.mode === 'test') { s.sel[s.i] = i; const at = s.xs[s.i].indexOf(i); if (at >= 0) s.xs[s.i].splice(at, 1); paintX(); tone([520]); stash(); return; }
   if (s.done || btns[i].disabled) return;
   s.pick = i; btns.forEach((b, k) => b.classList.toggle('picked', k === i)); tone([520]);
   $('#fb').innerHTML = `<p>${s.hint ? s.hint + '<br>' : ''}<b>You picked ${LET[i]}.</b> Tap Submit, or tap a different answer to change it.</p><div class="acts"><button class="btn go" data-act="submit">Submit</button></div>`;
@@ -2008,7 +2030,7 @@ function submitPick() {
       else if (S.streak > 0 && S.streak % 5 === 0) toast(S.streak + ' in a row!');
     }
     addStars(gain); tone(first ? [660, 880] : [660]);
-    $('#fb').innerHTML = `<p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
+    $('#fb').innerHTML = `<div class="fbmain"><p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>${reportBtn('cur')}</div><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
   } else {
     btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; s.tries++;
     const tag = q.tags[i];
@@ -2017,7 +2039,7 @@ function submitPick() {
     if (s.tries >= 2) {
       s.done = true; btns.forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('right'); });
       fillAnswer($('.stem', view), q);
-      $('#fb').innerHTML = `<p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
+      $('#fb').innerHTML = `<div class="fbmain"><p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p>${reportBtn('cur')}</div><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
       if (q.anim) watch(q);
     } else { s.hint = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]}`; $('#fb').innerHTML = `<p>${s.hint} Try again.</p>`; }
   }
@@ -2104,7 +2126,7 @@ function drillLock() {
   else { s.streak = 0; tone([200]); }
   const head = ok ? `<p><b class="good">${clean ? 'Yes, ' + LET[i] + '! A clean one. +2 stars' : 'Yes, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>`
     : `<p><b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} <b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>`;
-  drillUI(head + `<div class="acts">${watchBtn(q)}<button class="btn go" data-act="dnext">${s.streak >= 10 ? 'Finish' : 'Next puzzle'}</button></div>`);
+  drillUI(`<div class="fbmain">${head}${reportBtn('cur')}</div><div class="acts">${watchBtn(q)}<button class="btn go" data-act="dnext">${s.streak >= 10 ? 'Finish' : 'Next puzzle'}</button></div>`);
   bar(); save();
 }
 function drillNext() {
@@ -2131,12 +2153,12 @@ function testIntro(kind) {
   session = { mode: 'intro', kind, code };
   view.innerHTML = `<section class="page"><h1>${T.name}</h1>
     <div class="panel"><p class="muted">Test code</p><p class="code">${code}</p><p class="lead" style="margin-top:10px">Type this code on another tablet to get the very same test.</p></div>
-    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes, in four parts: Pattern Completion, Reasoning by Analogy, Serial Reasoning, then Spatial Visualization. Each part starts easy and gets harder. No hints this time. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
+    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes, in four parts: Pattern Completion, Reasoning by Analogy, Serial Reasoning, then Spatial Visualization. Each part starts easy and gets harder. No hints this time. You can cross out answers you know are wrong. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
     <div class="row"><button class="btn go" data-act="begin">Start the clock</button><button class="btn" data-view="home">Not now</button></div></section>`;
 }
 function beginTest() {
   const { kind, code } = session, qs = buildTest(code, kind);
-  session = { mode: 'test', kind, code, qs, i: 0, q: qs[0], sel: qs.map(() => null), ms: qs.map(() => 0), end: Date.now() + TEST[kind].secs * 1000, start: Date.now(), t0: Date.now() };
+  session = { mode: 'test', kind, code, qs, i: 0, q: qs[0], sel: qs.map(() => null), xs: qs.map(() => []), ms: qs.map(() => 0), end: Date.now() + TEST[kind].secs * 1000, start: Date.now(), t0: Date.now() };
   stopTimer(); timer = setInterval(tick, 500); renderQ();
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -2149,7 +2171,7 @@ function tick() {
 function leaveQ() { const s = session; s.ms[s.i] += Date.now() - s.t0; }
 function testFb() {
   const s = session, last = s.i + 1 >= s.qs.length;
-  $('#fb').innerHTML = `<p class="muted">Pick an answer, then tap ${last ? 'Finish' : 'Next'}. You can change it first, and Back lets you fix an earlier one.</p><button class="btn" data-act="back" ${s.i === 0 ? 'disabled' : ''}>Back</button><button class="btn go" data-act="next">${last ? 'Finish' : 'Next'}</button>`;
+  $('#fb').innerHTML = `<p class="muted">Cross out the ones you know are wrong. Pick an answer, then tap ${last ? 'Finish' : 'Next'}. Back lets you fix an earlier one.</p><button class="btn" data-act="back" ${s.i === 0 ? 'disabled' : ''}>Back</button><button class="btn go" data-act="next">${last ? 'Finish' : 'Next'}</button>`;
 }
 function askFinish() {
   const s = session, open = s.sel.filter(v => v == null).length; s.t0 = Date.now();
@@ -2226,7 +2248,7 @@ const keyBody = (q, k, sel, taken, pickable) => { const el = pickable ? 'button'
       ${pickable ? '<p class="exmsg" aria-live="polite">Tap the one you think fits, then tap Submit.</p>' : ''}
       <p class="why"><b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>
       <ul class="whynot">${q.options.map((o, i) => i === q.answer ? '' : `<li class="${sel === i ? 'mine' : ''}"><b>${LET[i]}</b><span>${sel === i ? 'Your pick. ' : ''}${q.whys[i] || ''}</span></li>`).join('')}</ul>
-      <div class="row keyacts">${q.anim ? `<button class="btn quiet" data-watch="${k}">${WLABEL(q.anim)}</button>` : ''}${reportBtn(k)}</div></div></div>`; };
+      <div class="row keyacts">${reportBtn(k)}${q.anim ? `<button class="btn quiet" data-watch="${k}">${WLABEL(q.anim)}</button>` : ''}</div></div></div>`; };
 const exampleItem = (q, k) => `<article class="key hide" data-ex="${k}"><header><span class="kind">Try it. Tap the one that fits.</span></header>${keyBody(q, k, null, false, true)}
     <div class="row"><button class="btn go" data-reveal="${k}">Show the answer</button><button class="btn" data-newex="${k}">New example</button></div></article>`;
 let trainType = 'pc';
@@ -2384,12 +2406,13 @@ function reportText() {
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-excheck],[data-dopt],[data-report],[data-reason],[data-showrep]'); if (!t || t.disabled) return;
+  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-x],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-excheck],[data-dopt],[data-report],[data-reason],[data-showrep]'); if (!t || t.disabled) return;
   const d = t.dataset;
   if (d.go) startPractice(d.go);
   else if (d.test) testIntro(d.test);
   else if (d.view) { if (d.view === 'report') report(); else goHome(); }
   else if (d.opt) choose(+d.opt);
+  else if (d.x) crossOut(+d.x);
   else if (d.dopt) drillTap(+d.dopt);
   else if (d.act === 'drill') startDrill();
   else if (d.act === 'dlock') drillLock();
