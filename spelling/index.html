@@ -134,7 +134,8 @@ details.listen .row{margin:10px 0}
 .feedback{min-height:1.5em;margin:0;text-align:center;font-weight:700}
 .feedback.good{color:var(--pine)}
 .feedback.bad{color:var(--scarf)}
-.hear-row{display:flex;justify-content:center;min-height:44px}
+.hear-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.hear-row .btn{padding:8px 14px}
 
 .kb{display:flex;flex-direction:column;gap:7px}
 .kb-row{display:flex;gap:5px;justify-content:center}
@@ -277,6 +278,8 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span id="hear-label">Hear it again</span>
       </button>
+      <button class="btn" id="btn-sentence" type="button" hidden>Sentence</button>
+      <button class="btn" id="btn-definition" type="button" hidden>Definition</button>
     </div>
     <div class="kb" id="kb" role="group" aria-label="Keyboard"></div>
   </main>
@@ -335,7 +338,7 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     </div>
     <details class="listen" id="listen">
       <summary>Check how the recorded words sound</summary>
-      <p class="note">Pick a level, then tap any word to hear its recording.</p>
+      <p class="note">Pick a level, then tap any word to hear its recording, followed by its sentence and definition.</p>
       <div class="row" id="listen-levels"></div>
       <ul class="words tap" id="listen-words"></ul>
     </details>
@@ -347,7 +350,7 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
 (function(){
   "use strict";
   var LEVELS = [{"id":"one","name":"One Bee","words":["ran","wind","leg","dirt","rod","good","most","hurt","shy","bunny","down","steps","drink","silly","sick","path","mist","stars","truck","fire","still","hello","bush","late","pump","shell","yarn","wings","sharp","easy","body","house","rich","shift","heart","tusk","shoot","seal","even","dive","claws","crack","come","fine","winter","apple","sound","mossy","yellow","shine","chips","beans","mouth","spray","year","truth","paper","rabbit","feed","tallest","inside","frozen","speak","cliffs","whale","market","flock","crunch","lizard","beware","sparkle","sweater","nurse","wrong","hopped","money","cabin","darkness","always","sprout","carve","shadows","morning","alive","earth","friend","lovely","return","half","swift","grandfather","footprints","fear","thirsty","peer","gentle","riddle","voice","peach","pancakes","illness","lead","groan","sloth","knit","cloak","parade","whistle","total","indoors","trouble","relax","finish","holiday","safety","stout","spiders","entire","library","guide","hospital","mustard","company","ginger","narrow","medium","pennies","hiking","foolish","afraid","remember","result","charming","source","pearls","tangy","beasts","shivering","barge","grumpily","smoothly","cottage","humble","seventy","dangle","distance","breeze","soared","frazzled","bamboo"]},{"id":"two","name":"Two Bee","words":["buttons","cuddle","puffy","tiptoed","clever","basement","burlap","wetlands","invite","butterflies","kelp","property","carefully","sniffling","beneath","tractor","permit","awning","fickle","relief","lunar","boycotting","molten","elite","woven","proclaim","thimble","custody","granola","warrior","rigid","fierce","laughter","salary","disappear","hurdler","lounge","jovial","inferior","December","duration","dictionary","business","reinstate","examine","versus","lullaby","opposite","tissues","marlin","Halloween","compliment","compromise","incident","Japanese","investment","bifocals","cutlery","chisel","fundraiser","geologist","bellowed","organism","quail","atmosphere","disappointment","truant","pamphlet","helium","suggested","chimpanzees","desperate","annoyance","interruption","concentrate","piñata","territory","stragglers","albino","ridiculous","monorail","exploratory","indigo","bratwurst","alphabetical","integrity","Oregon","rebuttal","prejudice","solidarity","calico","sputnik","cartridge","segregation","tortillas","civilian","fertilizer|fertiliser","apprentice","synthetic","Caesar","sorceress","glamorous","salamanders","suspension","singularity","fictitious","convertible","snarkiness","battalion","collateral","initiation","mascara","perimeter","precedent","materialize|materialise","magnesium","meticulous","haddock","hypothermia","optometrist","megahertz","cosmodrome","arthritis","schnauzer","insurrection","regolith","pentathletes","persnickety","fascism","pheasants","predecessor","Senegal","reservoir","duende","conscious","Polaroid","carrion","matrilineal","piteously","arnica","elliptical","glaucoma","iridium","adrenaline","cemetery","staccato","rendezvous","romerillo","dachshund","Aeolus"]},{"id":"three","name":"Three Bee","words":["newt","thrummed","censers","lapels","generosity","burnished","embankment","unrelenting","wallowing","imperial","mortar","arsonists","mewling","generator","persistent","authority","panoramic","Doberman","dominion","decisively","gauntlets","inanimate","lemmings","auditory","appetizing","sentinels","frequency","self-sufficient","prospective","subscription","blithely","conspicuous","preconception","procession","tenuous","perpendicular","hemisphere","seminal","saxophone","torrential","reluctance","consulate","canter","sauntered","propeller","modish","cuisine","juniper","settee","unconscious","influenza","palazzo","finesse","foliage","odorant|odourant","irrelevant","curriculum","quizzically","crocheted","diplomatically","enigmatic","increments","apologetic","calibrate","hypothesis","reassurance","credenza","comprehensible","protectorate","Delaware","phenomenon","trenchant","pulmonary","undulating","alleviate","despondent","approximation","phantasmal","legation","echolocation","glycerin|glycerine","brazier|brasier","diffidence","conflagration","alabaster","arachnid","butane","thermotaxis","arugula","pathologically","cataract","inaugurate","vibrometer","affinities","quiche","bioluminescence","mayonnaise","embodiment","euphemism","chickadee","sputum","porpoises","acolyte","asymmetric","cerulean","psychological","innocuous","sharpei","cul-de-sac","assemblage","Tripoli","endothermy","electrolytes","leprosy","neurological","éclair","ototoxic","eureka","mysticetes","irascibility","Aphrodite","annelids","Eritrea","a cappella","bogong moth","kerosene|kerosine","forsythia","Amharic","yakuza","Pennsylvania","salicylic acid","Gloucester","sensilla","ampulla","stomatopods","prosciutto","eponymous","solenodon","frankincense","chitinous","Presbyterian","Sierra Leone","trichobothria","Krio","lactobacillus","Bildungsroman","Cappadocia","Addis Ababa","spes phthisica","vibrissae"]}];
-  var CLUES = {"mist":"The morning mist hid the hills.","claws":"The cat has sharp claws.","whale":"A whale swims in the ocean.","shoot":"Shoot the ball into the hoop.","wind":"The wind is blowing.","lead":"Lead the way.","knit":"Grandma can knit a scarf.","morning":"I wake up in the morning.","peer":"Peer through the window.","groan":"He let out a groan.","compliment":"She gave me a nice compliment.","censers":"The censers held burning incense.","canter":"The horse began to canter."};
+  var CLUES = {};
   var PER = 4, SET = 25, MAX_WORDS = 200, PASS = 0.8;
   var SILENCE = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAACQAABCAARUVFRUVFRUVFRUVdXV1dXV1dXV1dXXR0dHR0dHR0dHR0i4uLi4uLi4uLi4uioqKioqKioqKiorq6urq6urq6urq60dHR0dHR0dHR0dHo6Ojo6Ojo6Ojo6P//////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQD8AAAAAAAAAQgDeb0IwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
   var CLIP_RATES = { slow:0.88, normal:1, fast:1.12 };
@@ -495,10 +498,35 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     if (!clipLoads[levelId]){
       clipLoads[levelId] = fetch("audio/" + levelId + ".json")
         .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-        .then(function(data){ Object.keys(data).forEach(function(k){ CLIPS[k] = data[k]; }); return true; })
+        .then(function(data){ Object.keys(data).forEach(function(k){ CLIPS[k] = data[k]; }); loadMore(levelId); return true; })
         .catch(function(){ clipLoads[levelId] = null; return false; });
     }
     return clipLoads[levelId];
+  }
+  /* Sentence and definition recordings: a second, larger file per level, fetched after the words. */
+  var MORE = {}, moreLoads = {};
+  function loadMore(levelId){
+    if (levelIndex(levelId) < 0) return Promise.resolve(false);
+    if (!moreLoads[levelId]){
+      moreLoads[levelId] = fetch("audio/" + levelId + "-more.json")
+        .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(data){
+          Object.keys(data).forEach(function(k){ MORE[k] = data[k]; });
+          if (S.view === "play" && S.session) renderPlay();
+          return true;
+        })
+        .catch(function(){ return false; });
+    }
+    return moreLoads[levelId];
+  }
+  function playQueue(list){
+    var i = 0;
+    (function next(){
+      if (i >= list.length) return;
+      playClip(list[i++], false, function(){}, true);
+      var seq = speakSeq;
+      getPlayer().onended = function(){ if (seq === speakSeq) setTimeout(function(){ if (seq === speakSeq) next(); }, 350); };
+    })();
   }
   function getPlayer(){ if (!player){ player = new Audio(); player.preload = "auto"; } return player; }
   function unlockAudio(){
@@ -508,6 +536,7 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     var seq = ++speakSeq;
     try {
       var a = getPlayer();
+      a.onended = null;
       try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch(e){}
       try { if (tts) tts.stop(); } catch(e){}
       a.pause();
@@ -826,7 +855,7 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     }
     else if (s.msg === "reveal"){ fb.textContent = "Read the word, then tap Next word."; }
     else if (s.note === "novoice"){ fb.textContent = "No voice on this device, so the word flashes instead."; }
-    else if (s.note === "tap"){ fb.textContent = "Tap Hear it again to hear the word."; }
+    else if (s.note === "tap"){ fb.textContent = "Tap the speaker button to hear the word."; }
 
     /* keys */
     var locked = !typing || S.flashing;
@@ -841,7 +870,9 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     $("key-hyphen").hidden = joined.indexOf("-") < 0;
     $("key-space").hidden = joined.indexOf(" ") < 0;
     $("btn-hear").hidden = !typing || S.flashing;
-    $("hear-label").textContent = S.read === "flash" ? "Show the word again" : "Hear it again";
+    var extra = !!(typing && !S.flashing && S.read !== "flash" && useRecorded() && MORE[word]);
+    $("btn-sentence").hidden = !extra; $("btn-definition").hidden = !extra;
+    $("hear-label").textContent = S.read === "flash" ? "Show the word again" : (extra ? "Word again" : "Hear it again");
   }
   function addLabel(box, text){ var l = document.createElement("span"); l.className = "label"; l.textContent = text; box.appendChild(l); }
 
@@ -973,6 +1004,12 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
     else if (k.length === 1 && /[a-zA-Z'\-]/.test(k)) press(k.toLowerCase());
   });
   $("btn-hear").addEventListener("click", function(){ present(true, true); if (S.session) renderPlay(); });
+  function playMore(which){
+    var s = S.session, m = s && s.phase === "typing" ? MORE[s.list[s.i]] : null;
+    if (m && m[which]) playClip(m[which], false, function(){}, true);
+  }
+  $("btn-sentence").addEventListener("click", function(){ playMore(0); });
+  $("btn-definition").addEventListener("click", function(){ playMore(1); });
   $("btn-stop").addEventListener("click", function(){
     clearTimeout(timers.next); clearTimeout(timers.flash); hush();
     S.celebrate = false; S.flashing = false;
@@ -1018,7 +1055,7 @@ select{font:inherit;color:inherit;background:var(--snow);border:2px solid var(--
   });
   $("listen-words").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("button") : null;
-    if (b && CLIPS[b.dataset.word]) playClip(CLIPS[b.dataset.word], false, function(){}, true);
+    if (b && CLIPS[b.dataset.word]) playQueue([CLIPS[b.dataset.word]].concat(MORE[b.dataset.word] || []));
   });
   $("btn-practice").addEventListener("click", function(){
     var d = S.done; if (!d) return;
