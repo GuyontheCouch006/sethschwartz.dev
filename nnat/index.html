@@ -242,6 +242,95 @@ svg.qbox.filled{animation:pop .35s ease-out}
 @keyframes bump{40%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.opt.shake,.chip.bump,svg.qbox.filled{animation:none}}
 
+/* grade switch, read-aloud button, review */
+.grades{display:inline-flex;margin-top:10px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.grades button{border:0;background:none;padding:8px 16px;font-family:var(--display);font-weight:700;font-size:16px;min-height:42px;color:var(--ink)}
+.grades button.on{background:var(--ink);color:#fff}
+.saybtn{display:inline-flex;align-items:center;gap:6px}
+.saybtn svg{width:22px;height:22px;flex:none}
+.lesson .saybtn{margin:2px 0 8px}
+.knote{margin-left:auto;color:var(--ink-soft);font-size:14px;font-weight:400}
+#review.onlymiss .key.hit{display:none}
+.page h3{margin:12px 0 6px}
+
+/* tests: flag, numbered panel, daily test */
+.flagbtn{display:inline-flex;align-items:center;gap:6px}
+.play.test .fb{min-height:0}
+.play.test .fb p{flex:1 1 100%;margin:0}
+.play.test .fb .btn{padding:8px 14px;min-height:46px}
+.play.test .fb .btn.go{margin-left:auto;min-width:96px}
+.flagbtn svg{width:20px;height:20px;flex:none;color:var(--ink-soft)}
+.flagbtn.on{background:#fde9a8}
+.flagbtn.on svg{color:var(--bad)}
+.qpanel{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:3px solid var(--ink);border-radius:18px 18px 0 0;padding:12px 16px 18px;max-height:62vh;overflow:auto;transform:translateY(105%);transition:transform .2s;box-shadow:0 -6px 24px rgba(22,38,74,.25)}
+.play.showpanel .qpanel{transform:none}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phead b{font-family:var(--display);font-size:20px}
+.pcount{color:var(--ink-soft);font-size:15px;margin:2px 0 8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.pgrid button{position:relative;border:2px solid var(--ink);border-radius:9px;background:var(--card);color:var(--ink);font-family:var(--display);font-weight:700;font-size:17px;min-height:44px;padding:0;font-variant-numeric:tabular-nums}
+.pgrid button.ans{background:var(--blue);color:#fff}
+.pgrid button.cur{outline:3px solid var(--yellow);outline-offset:1px}
+.pgrid button svg{position:absolute;top:-7px;right:-5px;width:17px;height:17px;color:var(--bad);background:var(--card);border-radius:4px}
+.plegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;color:var(--ink-soft);font-size:13px}
+.plegend span{display:inline-flex;align-items:center;gap:5px}
+.plegend i{width:14px;height:14px;border:2px solid var(--ink);border-radius:4px;background:var(--card);display:inline-flex}
+.plegend i.ans{background:var(--blue)}
+.plegend i.fl{border:0;width:16px;height:16px;color:var(--bad)}
+.plegend i.fl svg{width:16px;height:16px}
+.tests .btn small.streak{font-weight:700;margin-top:2px;align-self:flex-start;text-align:left}
+.station.miss{background:#fdeceb}
+.station.miss .blurb{color:var(--ink);margin-bottom:0}
+.station:disabled{opacity:.6;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.qpanel{transition:none}}
+@media (orientation:landscape) and (max-height:780px) and (min-width:700px){
+  .play.test .fb p.muted{display:none}
+}
+/* wide landscape tablets: the panel sits beside the puzzle all the time */
+@media (orientation:landscape) and (max-height:780px) and (min-width:1000px){
+  .play.test{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 172px;max-width:1340px}
+  .play.test{position:relative}
+  .play.test .qpanel{position:absolute;top:0;left:0;right:0;bottom:auto;transform:none;grid-column:3;grid-row:2/4;border:3px solid var(--ink);border-radius:16px;padding:10px;max-height:100%;overflow:auto;box-shadow:none;z-index:auto}
+  .play.test .pbtn,.play.test .pclose{display:none}
+  .play.test .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .play.test .pgrid button{min-height:34px;font-size:15px;border-radius:7px}
+  .play.test .pgrid button svg{width:14px;height:14px;top:-6px;right:-4px}
+  .play.test .qpanel.many .pgrid button{min-height:29px;font-size:14px;border-width:1.5px}
+  .play.test .qpanel .pcount{margin-bottom:6px}
+  .play.test .qpanel .plegend{margin-top:7px;gap:2px 10px;font-size:12px}
+}
+@media (min-height:781px) and (min-width:1180px){
+  .play.test{grid-template-columns:minmax(0,1fr) 190px;max-width:1120px}
+  .play.test>.top{grid-column:1/-1}
+  .play.test>.stem,.play.test>.opts,.play.test>.fb{grid-column:1}
+  .play.test{position:relative}
+  .play.test .qpanel{position:absolute;top:0;left:0;right:0;bottom:auto;transform:none;grid-column:2;grid-row:2/5;border:3px solid var(--ink);border-radius:16px;padding:10px;max-height:100%;overflow:auto;box-shadow:none;z-index:auto}
+  .play.test .pbtn,.play.test .pclose{display:none}
+  .play.test .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .play.test .pgrid button{min-height:36px;font-size:15px}
+}
+
+/* report: speed tiles, progress chart */
+.stat3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chartwrap{position:relative}
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.cgrid{stroke:#dbe3ef;stroke-width:1}
+.ctext{font-family:var(--body);font-size:12px;fill:var(--ink-soft)}
+.cval{font-family:var(--body);font-size:13px;font-weight:700;fill:var(--ink)}
+.cline{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cdot{fill:var(--blue);stroke:var(--card);stroke-width:2}
+.cdot.on{r:7}
+.chit{fill:transparent;cursor:pointer;outline:none}
+.chit:focus-visible{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.tip{position:absolute;transform:translate(12px,-120%);background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.25;pointer-events:none;white-space:nowrap;z-index:2;display:flex;flex-direction:column}
+.tip[hidden]{display:none}
+.tip.flip{transform:translate(calc(-100% - 12px),-120%)}
+.tip b{font-size:17px}
+.ctable{margin-top:8px}
+.ctable summary{cursor:pointer;color:var(--ink-soft);min-height:36px;display:flex;align-items:center}
+.ctable table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.ctable th,.ctable td{text-align:left;padding:4px 18px 4px 0;border-bottom:1px solid #dbe3ef;font-size:15px}
+
 </style>
 </head>
 <body>
@@ -812,7 +901,9 @@ function genPC(level) {
   return q;
 }
 
-const KIND = {}, REG = { pc: [], ra: [], sr: [], sv: [] };
+const KIND = {}, REG = { pc: [], ra: [], sr: [], sv: [] }, REGK = { pc: [], ra: [] };
+/* kindergarten (NNAT Level A) has its own, simpler kinds and only two types */
+function registerK(kind, type, fn, w) { KIND[kind] = { type, fn }; REGK[type] = REGK[type].filter(k => k.kind !== kind); REGK[type].push({ kind, w: w || [1, 1, 1] }); }
 /* add a puzzle kind: fn(level) returns a puzzle or null; w = how often it comes up at levels 1, 2, 3 */
 function register(kind, type, fn, w) { KIND[kind] = { type, fn }; REG[type] = REG[type].filter(k => k.kind !== kind); REG[type].push({ kind, w: w || [1, 1, 1] }); }
 register('pc', 'pc', genPC, [1, 1, 1]);
@@ -828,20 +919,155 @@ function genKind(kind, level) {
   if (level > 1) return genKind(kind, level - 1);
   throw new Error('no puzzle from ' + kind);
 }
-function gen(type, level) {
+function gen(type, level, grade) {
   level = Math.max(1, Math.min(3, level || 1));
-  const list = REG[type].filter(k => k.w[level - 1] > 0), tot = list.reduce((a, k) => a + k.w[level - 1], 0);
+  const list = (grade === 0 ? REGK : REG)[type].filter(k => k.w[level - 1] > 0), tot = list.reduce((a, k) => a + k.w[level - 1], 0);
   let r = rand() * tot, kind = list[list.length - 1].kind;
   for (const k of list) { r -= k.w[level - 1]; if (r < 0) { kind = k.kind; break; } }
   return genKind(kind, level);
 }
 const x = { rnd, pick, coin, shuffle, mod, clone, rand, n1, COL, CNAME, FILLS, SYM, DIR, HOLD, INNER, SNAME, NUM, an, joinAnd, cap, dirSay, desc, the, P, reg, PTS, SHAPE, halfPts, part, boxBg, LW, fig, sig, base, matrix, mutate, chooseD, finish, figOpt, PCN, PCW, TAU, elFig, elSig, ELN, ELO, diff, sampleSig };
-return { gen, genKind, register, registerPat, kinds: () => Object.keys(KIND), REG, x, NEAR, fig, matrix, optFn, stemFn, diff, RGB, COL, SHAPE, seed, unseed, hash, shuffle, rand };
+return { gen, genKind, register, registerK, REGK, registerPat, kinds: () => Object.keys(KIND), REG, x, NEAR, fig, matrix, optFn, stemFn, diff, RGB, COL, SHAPE, seed, unseed, hash, shuffle, rand };
 })();
 
 
 </script>
 <script>
+/* Kindergarten puzzles (NNAT Level A): Pattern Completion and Reasoning by Analogy only.
+   Big, simple pictures. Every wrong answer is wrong in one plain way that a five-year-old can see. */
+(function (NN) {
+'use strict';
+const X = NN.x, { pick, rand, coin, shuffle, clone, mod } = X;
+const PCN = X.PCN, TAU = Math.PI * 2;
+const two = c => PCN[c[0]] + ' and ' + PCN[c[1]];
+const WORD = { stripes: 'stripes', checker: 'squares', dots: 'dots', rings: 'rings', boxes: 'square rings' };
+const saySpec = p => p.kind === 'dots' ? `${PCN[p.cols[1]]} dots on ${PCN[p.cols[0]]}` : `${two(p.cols)} ${WORD[p.kind]}`;
+
+function kPat(level, kind, cols) {
+  const p = { kind, cols: cols.slice(), ph: rand() * 0.15 };
+  if (kind === 'stripes') { p.per = 0.2 + rand() * 0.06; p.a = level === 1 ? pick([0, Math.PI / 2]) : pick([0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]); }
+  else if (kind === 'checker') p.per = 0.22 + rand() * 0.06;
+  else if (kind === 'dots') { p.per = 0.24 + rand() * 0.05; p.r = 0.3; }
+  else { p.per = 0.15 + rand() * 0.04; p.cx = 0.5 + rand() * 0.5; p.cy = 0.35 + rand() * 0.3; }
+  return p;
+}
+function genKPC(level) {
+  const kinds = level === 1 ? ['stripes', 'stripes', 'checker'] : level === 2 ? ['stripes', 'checker', 'dots', 'rings'] : ['stripes', 'checker', 'dots', 'rings', 'boxes'];
+  const kind = pick(kinds), cols = shuffle([0, 1, 4]).slice(0, 2), other = [0, 1, 4].find(c => !cols.includes(c));
+  const base = kPat(level, kind, cols), spec = { base, inner: null, mask: null }, w = WORD[kind];
+  const vw = 0.42 + rand() * 0.08, vh = 0.3 + rand() * 0.06;
+  let x = 0.12 + rand() * (1.38 - vw - 0.12), y = 0.1 + rand() * (0.8 - vh);
+  if (base.cx != null) { const a = rand() * TAU; x = Math.min(1.38 - vw, Math.max(0.12, base.cx + 0.12 * Math.cos(a) - vw / 2)); y = Math.min(0.9 - vh, Math.max(0.1, base.cy + 0.1 * Math.sin(a) - vh / 2)); }
+  const view = { x, y, w: vw, h: vh }, correct = { s: spec, v: view, fx: false, fy: false }, cs = X.sampleSig(correct);
+  const counts = {}; cs.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+  if (Object.keys(counts).length < 2 || Math.min(...Object.values(counts)) / cs.length < 0.2) return null;
+  const V = [], add = (b, tag, why, v, fx, fy) => V.push({ s: { base: b, inner: null, mask: null }, v: v || view, tag, why, fx: !!fx, fy: !!fy });
+  const mk = f => { const b = clone(base); f(b); return b; };
+  /* wrong color: one color is swapped for a color that is not in the picture at all */
+  add(mk(b => { b.cols[1] = other; }), 'color', `This one has ${PCN[other]}. The picture has no ${PCN[other]}.`);
+  add(mk(b => { b.cols[0] = other; }), 'color', `This one has ${PCN[other]}. The picture has no ${PCN[other]}.`);
+  /* wrong pattern: a different kind of picture in the same colors */
+  const alt = shuffle(['stripes', 'checker', 'dots'].filter(k => k !== kind));
+  for (const k of alt) add(kPat(1, k, cols), 'pattern', `This one has ${WORD[k]}. The picture has ${w}.`);
+  add(mk(b => { b.kind = 'stripes'; b.a = 0; b.cols = [cols[0], cols[0]]; }), 'pattern', `This one is all ${PCN[cols[0]]}. The ${w} are missing.`);
+  if (kind === 'stripes') add(mk(b => { b.a += Math.PI / 2; }), 'turn', 'The stripes go the wrong way.');
+  /* wrong size */
+  add(mk(b => { b.per *= 0.42; if (b.r) b.r = 0.3; }), 'scale', `The ${w} are too small.`);
+  add(mk(b => { b.per *= 2.2; }), 'scale', `The ${w} are too big.`);
+  if (level > 1) {
+    add(mk(b => { b.ph += b.per / 2; }), 'place', `The ${w} do not line up with the picture.`);
+    add(base, 'flip', 'This piece is turned around, so it does not line up.', view, true, true);
+  }
+  const groups = {}; for (const v of V) (groups[v.tag] = groups[v.tag] || []).push(v);
+  const order = shuffle(Object.keys(groups)), picked = [], sigs = [], NEAR = 0.3;
+  for (let round = 0; round < 4 && picked.length < 4; round++) for (const t of order) {
+    const v = groups[t][round]; if (!v || picked.length >= 4) continue;
+    const s = X.sampleSig(v);
+    if (X.diff(s, cs) < NEAR || sigs.some(o => X.diff(s, o) < NEAR)) continue;
+    picked.push({ o: { pc: v, sg: s }, tag: v.tag, why: v.why }); sigs.push(s);
+  }
+  if (picked.length < 4) return null;
+  const explain = `The picture has ${saySpec(base)}. This piece has the same ${w}, and they line up.`;
+  const q = X.finish('pc', level, { pc: spec }, { pc: correct, sg: cs }, picked, explain, { hole: { x: x / 1.5, y, w: vw / 1.5, h: vh }, ar: vw / vh });
+  q.prompt = 'Which piece finishes the picture?';
+  return q;
+}
+
+/* ---------- reasoning by analogy: one plain change, done again in the bottom row ---------- */
+const KSHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'];
+const KCOL = ['blue', 'yellow', 'green'];
+function genKRA(level) {
+  const T = pick(level === 1 ? [['color'], ['color'], ['size']]
+    : level === 2 ? [['color'], ['size'], ['inside'], ['count'], ['shape']]
+      : [['count'], ['shape'], ['turn'], ['inside'], ['color', 'size']]);
+  const has = a => T.includes(a), SN = X.SNAME, CN = X.CNAME;
+  const pool = has('turn') ? ['triangle', 'arrow'] : has('inside') ? ['circle', 'square', 'diamond', 'hexagon'] : KSHAPES;
+  const A = X.base({ shape: pick(pool), fill: pick(KCOL) });
+  if (has('turn')) A.rot = pick([0, 90, 270]);
+  if (has('size')) A.size = pick(['big', 'small']);
+  if (has('count')) A.count = level === 3 ? pick([1, 2]) : 1;
+  const prm = {};
+  if (has('color')) prm.to = pick(KCOL.concat('white').filter(c => c !== A.fill));
+  if (has('shape')) prm.s2 = pick(KSHAPES.filter(s => s !== A.shape));
+  if (has('inside')) prm.inner = { shape: pick(['circle', 'square', 'star'].filter(s => s !== A.shape)), fill: pick(X.FILLS.filter(c => c !== A.fill)) };
+  /* the bottom row starts from a picture that differs in one plain way: its shape, or its color when the shape is what changes */
+  const C = clone(A);
+  if (has('shape')) C.fill = pick(KCOL.filter(c => c !== A.fill));
+  else C.shape = pick(pool.filter(s => s !== A.shape));
+  const apply = (f, only) => {
+    const g = clone(f), on = a => has(a) && (!only || only === a);
+    if (on('color')) g.fill = prm.to;
+    if (on('size')) g.size = g.size === 'small' ? 'big' : 'small';
+    if (on('turn')) g.rot = mod(g.rot + 180, 360);
+    if (on('count')) g.count += 1;
+    if (on('inside')) g.inner = clone(prm.inner);
+    if (on('shape')) g.shape = prm.s2;
+    return g;
+  };
+  const B = apply(A), D = apply(C), c = [];
+  c.push({ f: C, tag: 'nochange', why: 'This one did not change.' });
+  if (T.length === 2) {
+    c.push({ f: apply(C, 'color'), tag: 'size', why: 'The size did not change.' });
+    c.push({ f: apply(C, 'size'), tag: 'color', why: 'The color did not change.' });
+  }
+  c.push({ f: B, tag: 'copy', why: 'This is the picture from the top row. Look at the bottom row.' });
+  for (const t of T) {
+    if (t === 'color') { const g = clone(D), left = KCOL.concat('white').filter(v => v !== C.fill && v !== prm.to); g.fill = pick(left); c.push({ f: g, tag: 'color', why: `This one is ${CN[g.fill]}. It should be ${CN[prm.to]}.` }); }
+    if (t === 'turn') { const g = clone(D); g.rot = mod(C.rot + pick([90, 270]), 360); c.push({ f: g, tag: 'turn', why: 'It points the wrong way.' }); }
+    if (t === 'count') { const g = clone(D); g.count = D.count + 1; c.push({ f: g, tag: 'count', why: 'This one has too many.' }); }
+    if (t === 'inside') {
+      const g = clone(D); g.inner.shape = pick(['circle', 'square', 'star'].filter(s => s !== prm.inner.shape && s !== D.shape)); c.push({ f: g, tag: 'inside', why: 'The shape inside is wrong.' });
+      const h = clone(D); h.inner.fill = pick(X.FILLS.filter(v => v !== prm.inner.fill && v !== D.fill)); c.push({ f: h, tag: 'inside', why: 'The shape inside is the wrong color.' });
+    }
+    if (t === 'shape') { const g = clone(D); g.shape = pick(KSHAPES.filter(s => s !== prm.s2 && s !== C.shape)); c.push({ f: g, tag: 'shape', why: `It should turn into ${X.an(SN[prm.s2])}.` }); }
+  }
+  /* answers that make the right change but break something that should stay the same */
+  const keep = [];
+  if (!has('shape')) { const g = clone(D); g.shape = pick(pool.filter(s => s !== D.shape && s !== A.shape).concat(pool.filter(s => s !== D.shape)).slice(0, 1)); keep.push({ f: g, tag: 'shape', why: `The shape should still be ${X.an(SN[D.shape])}.` }); }
+  if (!has('color')) { const g = clone(D); g.fill = pick(KCOL.concat('white').filter(v => v !== D.fill && !(g.inner && v === g.inner.fill))); keep.push({ f: g, tag: 'color', why: `The color should still be ${CN[D.fill]}.` }); }
+  if (!has('size') && !has('count') && !has('inside')) { const g = clone(D); g.size = 'small'; keep.push({ f: g, tag: 'size', why: 'It should not get smaller.' }); }
+  if (!has('count') && !has('inside') && !has('size')) { const g = clone(D); g.count = 2; keep.push({ f: g, tag: 'count', why: 'There should be just one.' }); }
+  for (const k of shuffle(keep)) c.push(k);
+  const ds = X.chooseD(D, c); if (!ds) return null;
+  const pl = (A.count || 1) > 1, say = [];
+  for (const t of T) {
+    if (t === 'color') say.push(`turns ${CN[prm.to]}`);
+    if (t === 'size') say.push(A.size === 'small' ? 'gets big' : 'gets small');
+    if (t === 'turn') say.push('flips upside down');
+    if (t === 'count') say.push('gets one more');
+    if (t === 'inside') say.push(`gets ${X.an(CN[prm.inner.fill] + ' ' + SN[prm.inner.shape])} inside`);
+    if (t === 'shape') say.push(`turns into ${X.an(SN[prm.s2])}`);
+  }
+  const nameA = has('shape') ? `${CN[A.fill]} ${SN[A.shape]}` : SN[A.shape], nameC = has('shape') ? `${CN[C.fill]} ${SN[C.shape]}` : SN[C.shape];
+  const explain = `On top, the ${nameA} ${say.join(' and ')}. So the ${nameC} ${say.join(' and ')} too.`;
+  const extra = has('turn') ? { anim: { kind: 'rot', deg: 180, from: X.fig(C), to: X.fig(D) } } : null;
+  return X.finish('ra', level, X.matrix([X.fig(A), X.fig(B), X.fig(C), null], 2), X.figOpt(D), ds, explain, extra);
+}
+
+NN.registerK('k-pc', 'pc', genKPC, [1, 1, 1]);
+NN.registerK('k-ra', 'ra', genKRA, [1, 1, 1]);
+})(typeof NN !== 'undefined' ? NN : require('./engine.js'));
+
 /* Pattern Completion pictures: scales, fields of shapes, arrows, ribbon webs, triangles, bricks, nested rings.
    Each picture is a pure function (x, y) => color index: 0 blue, 1 yellow, 2 white, 3 dark line, 4 green. */
 (function (NN) {
@@ -1749,28 +1975,35 @@ return { gen, genKind, register, registerPat, kinds: () => Object.keys(KIND), RE
 'use strict';
 const $ = (s, el) => (el || document).querySelector(s);
 const view = $('#view');
-const KEY = 'puzzlegym.v1';
-const TYPES = ['pc', 'ra', 'sr', 'sv'];
-const TNAME = { pc: 'Pattern Completion', ra: 'Reasoning by Analogy', sr: 'Serial Reasoning', sv: 'Spatial Visualization', mix: 'Mixed Practice' };
+const KEYS = { 3: 'puzzlegym.v1', 0: 'puzzlegym.k.v1' }, GKEY = 'puzzlegym.grade';
+/* grade 3 is NNAT Level D (four kinds). Grade 0 is kindergarten, NNAT Level A: Pattern Completion and Reasoning by Analogy only. */
+let GRADE = 3; try { if (localStorage.getItem(GKEY) === '0') GRADE = 0; } catch (e) { }
+const isK = () => GRADE === 0;
+const GTYPES = { 3: ['pc', 'ra', 'sr', 'sv'], 0: ['pc', 'ra'] }, GNAME = { 3: '3rd grade', 0: 'Kindergarten' };
+let TYPES = GTYPES[GRADE];
+const TNAME = { pc: 'Pattern Completion', ra: 'Reasoning by Analogy', sr: 'Serial Reasoning', sv: 'Spatial Visualization', mix: 'Mixed Practice', miss: 'My Misses' };
 const TBLURB = { pc: 'Find the piece that fills the hole.', ra: 'See what changes. Do it again.', sr: 'Every row uses the same pictures.', sv: 'Stack, fold or turn shapes in your head.' };
 const RANKS = [[0, 'Rookie'], [20, 'Pattern Spotter'], [50, 'Shape Detective'], [100, 'Puzzle Pro'], [170, 'Matrix Master'], [260, 'Brain Champion']];
 const MEDALS = [5, 15, 30], MEDAL_NAME = ['Bronze', 'Silver', 'Gold'];
-const TEST = { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 3, sr: 3, sv: 4 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 12, sr: 10, sv: 18 }, name: 'Full practice test' } };
+const TESTS = { 3: { mini: { n: 12, secs: 480, plan: { pc: 2, ra: 3, sr: 3, sv: 4 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 8, ra: 12, sr: 10, sv: 18 }, name: 'Full practice test' } },
+  0: { mini: { n: 12, secs: 480, plan: { pc: 6, ra: 6 }, name: 'Mini test' }, full: { n: 48, secs: 1800, plan: { pc: 24, ra: 24 }, name: 'Full practice test' } } };
+let TEST = TESTS[GRADE];
 const LET = 'ABCDE';
-const BUILD = 'f252b54';                       // short fingerprint of the puzzle code this page was built from
+const BUILD = '9f89d32';                       // short fingerprint of the puzzle code this page was built from
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbxxKYGCPuwua2rUUf0vzAdwEaBOHbUxDaZHCAhpmnfuLZe1T5KYKLxXqamt3MjEaQk/exec'.replace(/^\/\*.*\*\/$/, ''); // where reports are sent, when one is set up
 const REASONS = { two: 'Two answers look right', wrong: 'The right answer looks wrong', see: 'Hard to see the difference', explain: 'The explanation is confusing', other: 'Something else' };
 /* build a puzzle from a fresh seed and remember the seed, so a reported puzzle can be drawn again later */
 function make(type, level, kind) {
   const seed = (Math.random() * 4294967296) >>> 0; NN.seed(seed);
-  const q = kind ? NN.genKind(kind, level) : NN.gen(type, level); NN.unseed();
-  q.id = [BUILD, kind ? 'k' : 'g', kind || type, level, seed.toString(36)].join('.'); return q;
+  const q = kind ? NN.genKind(kind, level) : NN.gen(type, level, GRADE); NN.unseed();
+  q.id = [BUILD, (kind ? 'k' : 'g') + (isK() ? '0' : ''), kind || type, level, seed.toString(36)].join('.'); return q;
 }
 function replay(id) {
   const p = String(id).split('.'); if (p[0] !== BUILD) return null;
   try {
-    if (p[1] === 't') return buildTest(p[3], p[2])[+p[4]] || null;
-    NN.seed(parseInt(p[4], 36)); const q = p[1] === 'k' ? NN.genKind(p[2], +p[3]) : NN.gen(p[2], +p[3]); NN.unseed(); q.id = id; return q;
+    const g = p[1].slice(1) === '0' ? 0 : 3, m = p[1][0];
+    if (m === 't') return buildTest(p[3], p[2], g)[+p[4]] || null;
+    NN.seed(parseInt(p[4], 36)); const q = m === 'k' ? NN.genKind(p[2], +p[3]) : NN.gen(p[2], +p[3], g); NN.unseed(); q.id = id; return q;
   } catch (e) { NN.unseed(); return null; }
 }
 const PACE = 37.5;
@@ -1793,44 +2026,57 @@ const TAGS = {
   fold: ['Folding', 'Slides a shape into the square without flipping it, or leans it the wrong way. Fold a real paper flap over an edge and use the Watch it fold button.', 'When it folds in, it flips over. Which way does it point now?'],
   layer: ['Which shape is on top', 'Mixes up which shape lies over the other. Use two paper cutouts and ask which one you would see whole.', 'Check the top row. Which shape is on top?'],
   fill: ['Plain, dotted or striped', 'Misses whether a shape is plain, dotted or striped. Have them say the fill out loud along with the shape.', 'Plain, dotted or striped? Check the fill.'],
+  pattern: ['Kind of pattern', 'Picks a piece with the right colors but the wrong picture, such as dots where there are stripes. Name the pattern out loud before looking at the pieces.', 'Stripes, squares or dots? Look at the picture again.'],
   scale: ['Stripe size', 'Picks stripes that are too wide or too thin. Compare the width right at the edge of the hole.', 'The stripes are the wrong size.']
 };
 
 /* ---------- saved progress (kept on this tablet only) ---------- */
-const GRADE = 3; // NNAT Level D covers grades 3 and 4: same four kinds as grade 2, harder puzzles
-const fresh = () => ({ v: 1, grade: GRADE, stars: 0, streak: 0, best: 0, sound: true, rounds: 0, lvl: { pc: 2, ra: 2, sr: 2, sv: 2 }, up: { pc: 0, ra: 0, sr: 0, sv: 0 }, down: { pc: 0, ra: 0, sr: 0, sv: 0 },
+const fresh = () => ({ v: 1, grade: GRADE, stars: 0, streak: 0, best: 0, sound: true, rounds: 0, hist: [], miss: {}, missL: {}, tm: { ok: [0, 0], no: [0, 0] }, lv: { pc: {}, ra: {}, sr: {}, sv: {} }, days: {}, daily: { last: '', streak: 0, best: 0, ok: 0, n: 0 }, lvl: isK() ? { pc: 1, ra: 1, sr: 1, sv: 1 } : { pc: 2, ra: 2, sr: 2, sv: 2 }, up: { pc: 0, ra: 0, sr: 0, sv: 0 }, down: { pc: 0, ra: 0, sr: 0, sv: 0 },
   by: { pc: { n: 0, ok: 0, ms: 0 }, ra: { n: 0, ok: 0, ms: 0 }, sr: { n: 0, ok: 0, ms: 0 }, sv: { n: 0, ok: 0, ms: 0 } }, tags: {}, tagT: { pc: {}, ra: {}, sr: {}, sv: {} }, tests: [], reports: [],
   rush: { pc: 0, ra: 0, sr: 0, sv: 0 }, easy: { pc: 0, ra: 0, sr: 0, sv: 0 }, drill: { n: 0, clean: 0, xright: 0, best: 0 } });
 let S = fresh(), session = null, keyQs = [], timer = null, watching = null;
-function load() { try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { const old = o.grade !== GRADE; S = Object.assign(fresh(), o); if (old) { for (const t of TYPES) S.lvl[t] = Math.max(2, S.lvl[t] || 1); S.grade = GRADE; } } } } catch (e) { } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function load() { S = fresh(); try { const t = localStorage.getItem(KEYS[GRADE]); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { const old = GRADE === 3 && o.grade !== 3; S = Object.assign(fresh(), o); if (!o.tm && TYPES.some(t => o.by && o.by[t] && o.by[t].n)) S.partial = 1; if (old) { for (const t of TYPES) S.lvl[t] = Math.max(2, S.lvl[t] || 1); S.grade = 3; } } } } catch (e) { } }
+function setGrade(g) {
+  if (g === GRADE || !KEYS[g]) return; const snd = S.sound; save(); hush();
+  GRADE = g; try { localStorage.setItem(GKEY, String(g)); } catch (e) { }
+  TYPES = GTYPES[g]; TEST = TESTS[g]; load(); S.sound = snd; save(); bar(); home();
+}
+/* calendar days on this tablet's clock */
+const dayKey = d => { d = d ? new Date(d) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayBefore = d => { d = d ? new Date(d) : new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+const dayLabel = k => { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+/* the daily test: one mini test per day and grade, the same on every tablet */
+const dailyCode = d => 'DAY' + dayKey(d).slice(2).replace(/-/g, '');
+const dayStreak = () => (S.daily.last === dayKey() || S.daily.last === dayBefore()) ? S.daily.streak : 0;
+const testName = t => t.daily ? 'Daily test' : TEST[t.kind].name;
+function save() { try { localStorage.setItem(KEYS[GRADE], JSON.stringify(S)); } catch (e) { } }
 const SKEY = 'puzzlegym.session';
 function unstash() { try { localStorage.removeItem(SKEY); } catch (e) { } }
 function stash() {
   try {
     const s = session; if (!s || !['practice', 'drill', 'test'].includes(s.mode)) return unstash();
-    const o = { at: Date.now(), build: BUILD, mode: s.mode };
+    const o = { at: Date.now(), build: BUILD, mode: s.mode, grade: GRADE, hid: s.hid };
     if (s.mode === 'practice') Object.assign(o, { type: s.type, i: s.i, total: s.total, res: s.res, stars: s.stars, qid: s.q && s.q.id, done: !!s.done, tries: s.tries || 0 });
     if (s.mode === 'drill') Object.assign(o, { streak: s.streak });
-    if (s.mode === 'test') Object.assign(o, { kind: s.kind, code: s.code, i: s.i, sel: s.sel, xs: s.xs, ms: s.ms, end: s.end, start: s.start });
+    if (s.mode === 'test') Object.assign(o, { kind: s.kind, code: s.code, i: s.i, sel: s.sel, xs: s.xs, fl: s.fl, ms: s.ms, end: s.end, start: s.start });
     localStorage.setItem(SKEY, JSON.stringify(o));
   } catch (e) { }
 }
 /* called once when the page opens: pick up a round, drill or test that was under way */
 function resume() {
   let o = null; try { o = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { }
-  if (!o || !o.mode || Date.now() - o.at > 3 * 3600e3) { unstash(); return false; }
+  if (!o || !o.mode || Date.now() - o.at > 3 * 3600e3 || (o.grade == null ? 3 : o.grade) !== GRADE) { unstash(); return false; }
   try {
     if (o.mode === 'test') {
       if (o.build !== BUILD || !TEST[o.kind]) { unstash(); home(); toast('Puzzle Gym was updated, so that test could not be continued.'); return true; }
       const qs = buildTest(o.code, o.kind);
-      session = { mode: 'test', kind: o.kind, code: o.code, qs, i: Math.min(o.i, qs.length - 1), sel: o.sel, xs: qs.map((_, k) => (o.xs && o.xs[k]) || []), ms: o.ms, end: o.end, start: o.start, t0: Date.now() };
+      session = { mode: 'test', kind: o.kind, code: o.code, qs, i: Math.min(o.i, qs.length - 1), sel: o.sel, xs: qs.map((_, k) => (o.xs && o.xs[k]) || []), fl: qs.map((_, k) => (o.fl && o.fl[k]) ? 1 : 0), ms: o.ms, end: o.end, start: o.start, t0: Date.now() };
       session.q = qs[session.i];
       if (Date.now() >= o.end) { finishTest(true); return true; }
       stopTimer(); timer = setInterval(tick, 500); renderQ();
-    } else if (o.mode === 'drill') { session = { mode: 'drill', streak: o.streak || 0 }; drillQ(); }
+    } else if (o.mode === 'drill') { session = { mode: 'drill', streak: o.streak || 0, hid: o.hid }; drillQ(); }
     else {
-      session = { mode: 'practice', type: o.type, i: o.i, total: o.total, res: o.res || [], stars: o.stars || 0 };
+      session = { mode: 'practice', type: o.type, i: o.i, total: o.total, res: o.res || [], stars: o.stars || 0, hid: o.hid };
       const q = (!o.done && !o.tries) ? replay(o.qid) : null;
       if (q) { session.q = q; session.tries = 0; session.done = false; session.pick = null; session.hint = ''; session.t0 = Date.now(); renderQ(); }
       else { if (o.done || o.tries) session.i++; session.res = session.res.slice(0, session.i); if (session.i >= session.total) roundEnd(); else newQ(); }
@@ -1850,6 +2096,21 @@ function goHome() {
 const rankOf = st => { let i = 0; RANKS.forEach((r, k) => { if (st >= r[0]) i = k; }); return i; };
 const medalsOf = t => MEDALS.filter(m => S.by[t].ok >= m).length;
 const starSVG = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#f6c42d" stroke="#16264a" stroke-width="2" stroke-linejoin="round">${NN.SHAPE.star(8.5)}</g></svg>`;
+
+/* ---------- read aloud, for kindergarten ---------- */
+let lastSay = '';
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\+(\d)/g, 'plus $1').replace(/\s+/g, ' ').trim(); };
+function speak(html) {
+  try {
+    const sy = window.speechSynthesis; if (!sy || !window.SpeechSynthesisUtterance || !html) return;
+    sy.cancel(); const v = new SpeechSynthesisUtterance(plain(html)); v.rate = 0.9; v.lang = 'en-US'; sy.speak(v);
+  } catch (e) { }
+}
+function hush() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
+/* remember the words for the Hear it button; say them now unless sound is off or quiet is set */
+function kSay(html, quiet) { if (!isK()) return; lastSay = html; if (!quiet && S.sound) speak(html); }
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const sayBtn = () => isK() ? `<button class="btn quiet saybtn" data-act="say" aria-label="Hear it again">${SPK}<span>Hear it</span></button>` : '';
 
 /* ---------- little rewards ---------- */
 let actx = null;
@@ -1891,10 +2152,25 @@ function addStars(n) {
   const c = $('#starchip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   if (after > before) { toast('New rank: ' + RANKS[after][1] + '!'); confetti(); tone([523, 659, 784, 1047]); }
 }
+/* keep the last rounds and drills, puzzle by puzzle, so a grown-up can look back at them */
+function logItem(q, pick, ms) {
+  const s = session; if (!s || !q || !q.id) return;
+  if (!s.hid || !S.hist.some(h => h.d === s.hid)) { s.hid = Date.now(); S.hist.unshift({ d: s.hid, mode: s.mode, type: s.mode === 'drill' ? 'drill' : s.type, b: BUILD, items: [] }); S.hist = S.hist.slice(0, 30); }
+  const h = S.hist.find(e => e.d === s.hid); if (h && h.items.length < 60) h.items.push([q.id, pick, Math.round(ms / 1000), pick === q.answer ? 1 : 0]);
+}
 function record(type, ok, ms, tag, q) {
   const b = S.by[type], m0 = medalsOf(type);
   if (!ok && q) { if (q.level === 1) S.easy[type]++; if (ms > 0 && ms < RUSH_MS) S.rush[type]++; }
   b.n++; if (ok) b.ok++; b.ms += Math.max(0, Math.min(ms, 120000));
+  const dk = dayKey(), dd = S.days[dk] || (S.days[dk] = [0, 0]); dd[1]++; if (ok) dd[0]++;
+  { const ks = Object.keys(S.days).sort(); while (ks.length > 120) delete S.days[ks.shift()]; }
+  if (q) {
+    const L = S.lv[type], e = L[q.level] || (L[q.level] = [0, 0]); e[1]++; if (ok) e[0]++;
+    const tm = ok ? S.tm.ok : S.tm.no; tm[0] += Math.max(0, Math.min(ms, 120000)); tm[1]++;
+    /* misses by kind of puzzle: a miss adds one, a right answer on the first try pays one off */
+    if (!ok) { S.miss[q.kind] = Math.min(6, (S.miss[q.kind] || 0) + 1); S.missL[q.kind] = q.level; }
+    else if (S.miss[q.kind]) { if (--S.miss[q.kind] <= 0) { delete S.miss[q.kind]; delete S.missL[q.kind]; } }
+  }
   if (tag) { S.tags[tag] = (S.tags[tag] || 0) + 1; S.tagT[type][tag] = (S.tagT[type][tag] || 0) + 1; }
   const m1 = medalsOf(type); if (m1 > m0) toast(MEDAL_NAME[m1 - 1] + ' medal in ' + TNAME[type] + '!');
 }
@@ -1938,29 +2214,32 @@ const optInner = (q, i, small) => q.type === 'pc' ? `<canvas class="pc-opt" data
 
 /* ---------- home ---------- */
 function home() {
-  stopTimer(); if (session && session.timer) clearTimeout(session.timer); session = null; keyQs = []; unstash();
+  stopTimer(); hush(); if (session && session.timer) clearTimeout(session.timer); session = null; keyQs = []; unstash();
   const r = rankOf(S.stars), next = RANKS[r + 1], lo = RANKS[r][0], pct = next ? Math.round(100 * (S.stars - lo) / (next[0] - lo)) : 100;
   const thumbs = {};
   const card = t => {
-    const q = thumbs[t] = NN.gen(t, 1), m = medalsOf(t);
+    const q = thumbs[t] = NN.gen(t, 1, GRADE), m = medalsOf(t);
     return `<button class="station" data-go="${t}"><span class="thumb">${stemHTML(q, true)}</span><span><h3>${TNAME[t]}</h3><p class="blurb">${TBLURB[t]}</p>
       <span class="meta"><span>Level ${S.lvl[t]} of 3</span><span class="medals" aria-label="${m} of 3 medals">${[0, 1, 2].map(i => `<i class="${i < m ? 'bsg'[i] : ''}"></i>`).join('')}</span></span></span></button>`;
   };
   view.innerHTML = `<section class="home">
     <div class="hello">
-      <div><h1>Puzzle Gym</h1><p class="sub">Third grade practice. Start with Training, then pick a station. Ten puzzles make a round.</p></div>
+      <div><h1>Puzzle Gym</h1><p class="sub">${isK() ? 'Kindergarten practice. Start with Training, then pick a station. Ten puzzles make a round.' : 'Third grade practice. Start with Training, then pick a station. Ten puzzles make a round.'}</p>
+        <div class="grades" role="group" aria-label="Grade">${[0, 3].map(g => `<button data-grade="${g}" class="${g === GRADE ? 'on' : ''}" aria-pressed="${g === GRADE}">${GNAME[g]}</button>`).join('')}</div></div>
       <div class="rank"><div class="line"><span>${RANKS[r][1]}</span><span>${next ? (next[0] - S.stars) + ' stars to ' + next[1] : 'Top rank!'}</span></div><div class="meter"><i style="width:${Math.max(4, pct)}%"></i></div></div>
     </div>
     <div class="cols">
       <div class="stations"><button class="station wide train" data-train="pc"><span><h3>Training</h3><p class="blurb">New here? Learn the steps for each kind of puzzle first.</p></span></button>
         <button class="station wide drill" data-act="drill"><span><h3>Careful Drill</h3><p class="blurb">Look, cross out, check. Can you get 10 in a row with no mistakes?</p><span class="meta"><span>Best clean streak: ${S.drill.best}</span></span></span></button>
         ${TYPES.map(card).join('')}
-        <button class="station wide mix" data-go="mix"><span><h3>Mixed Practice</h3><p class="blurb">All four kinds, one after another.</p></span></button></div>
+        <button class="station wide miss" data-go="miss" ${missKinds().length ? '' : 'disabled'}><span><h3>Practice My Misses</h3><p class="blurb">${missKinds().length ? `${missKinds().length} ${missKinds().length === 1 ? 'kind of puzzle' : 'kinds of puzzle'} to fix. Get one right on the first try to clear a miss.` : 'Nothing to fix right now. Puzzles you miss show up here.'}</p></span></button>
+        <button class="station wide mix" data-go="mix"><span><h3>Mixed Practice</h3><p class="blurb">${isK() ? 'Both kinds, one after another.' : 'All four kinds, one after another.'}</p></span></button></div>
       <aside class="tests">
         <h2>Test time</h2>
         <p>No hints, and the clock runs. Two tablets with the same code get the same test.</p>
         <label for="code">Test code <input id="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Empty = new test"></label>
-        <button class="btn go" data-test="mini">Mini test<small>12 puzzles, 8 minutes</small></button>
+        <button class="btn go" data-test="daily">Today's test<small>${S.daily.last === dayKey() ? `Done today: ${S.daily.ok} of ${S.daily.n}. Tap to do it again.` : `${TEST.mini.n} puzzles, ${TEST.mini.secs / 60} minutes. New every day.`}</small><small class="streak">Day streak: ${dayStreak()}${S.daily.best > dayStreak() ? ', best ' + S.daily.best : ''}</small></button>
+        <button class="btn" data-test="mini">Mini test<small>12 puzzles, 8 minutes</small></button>
         <button class="btn" data-test="full">Full practice test<small>48 puzzles, 30 minutes</small></button>
         <button class="link" data-view="report">Grown-ups: see the report and answer keys</button>
       </aside>
@@ -1970,26 +2249,32 @@ function home() {
 }
 
 /* ---------- practice ---------- */
+const pickType = () => { const r = Math.random(); return isK() ? (r < .5 ? 'pc' : 'ra') : r < .17 ? 'pc' : r < .42 ? 'ra' : r < .63 ? 'sr' : 'sv'; };
+const missKinds = () => { const live = new Set([].concat(...TYPES.map(t => ((isK() ? NN.REGK : NN.REG)[t] || []).map(k => k.kind)))); return Object.keys(S.miss).filter(k => S.miss[k] > 0 && live.has(k)); };
+function pickMiss() { const ks = missKinds(); let r = Math.random() * ks.reduce((a, k) => a + S.miss[k], 0); for (const k of ks) { r -= S.miss[k]; if (r <= 0) return k; } return ks[0]; }
 function startPractice(type) { session = { mode: 'practice', type, i: 0, total: 10, res: [], stars: 0 }; newQ(); }
 function newQ() {
-  const s = session, r = Math.random(), t = s.type === 'mix' ? (r < .17 ? 'pc' : r < .42 ? 'ra' : r < .63 ? 'sr' : 'sv') : s.type;
-  s.q = make(t, S.lvl[t]); s.tries = 0; s.done = false; s.pick = null; s.hint = ''; s.t0 = Date.now(); renderQ();
+  const s = session, mk = s.type === 'miss' ? pickMiss() : null, t = s.type === 'mix' || s.type === 'miss' ? pickType() : s.type;
+  s.q = mk ? make(null, S.missL[mk] || 1, mk) : make(t, S.lvl[t]); s.tries = 0; s.done = false; s.pick = null; s.hint = ''; s.t0 = Date.now(); renderQ();
 }
 function renderQ() {
   const s = session, q = s.q, test = s.mode === 'test';
   const dots = test ? '' : `<div class="dots" aria-label="Puzzle ${s.i + 1} of ${s.total}">${Array.from({ length: s.total }, (_, k) => `<i class="${k < s.res.length ? (s.res[k] ? 'ok' : 'no') : k === s.i ? 'now' : ''}"></i>`).join('')}</div>`;
-  view.innerHTML = `<section class="play">
+  view.innerHTML = `<section class="play${test ? ' test' + (s.panel ? ' showpanel' : '') : ''}">
     <div class="top">
       <button class="btn quiet" data-act="quit">${test ? 'End test' : 'Home'}</button>
-      <div class="where"><strong>${test ? `${TNAME[q.type]}, puzzle ${s.i + 1} of ${s.qs.length}` : TNAME[q.type]}</strong><span>${q.prompt}</span></div>
-      ${test ? `<div class="chip">Code ${s.code}</div><div class="clock" id="clock" aria-label="Time left"></div>` : dots}
+      <div class="where"><strong>${test ? `${TNAME[q.type]}, puzzle ${s.i + 1} of ${s.qs.length}` : TNAME[q.type]}</strong><span>${q.prompt}</span></div>${sayBtn()}
+      ${test ? `<button class="btn quiet pbtn" data-act="panel" aria-expanded="${s.panel ? 'true' : 'false'}">Puzzles</button><div class="chip">Code ${s.code}</div><div class="clock" id="clock" aria-label="Time left"></div>` : dots}
     </div>
     <div class="stem">${stemHTML(q)}</div>
     <div class="opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => { const b = `<button class="opt" data-opt="${i}" aria-label="Answer ${LET[i]}">${optInner(q, i)}<span class="let">${LET[i]}</span></button>`; return test ? `<div class="optw">${b}<button class="xb" data-x="${i}"></button></div>` : b; }).join('')}</div>
-    <div class="fb" id="fb" aria-live="polite"></div></section>`;
+    <div class="fb" id="fb" aria-live="polite"></div>${test ? `<aside class="qpanel${s.qs.length > 24 ? ' many' : ''}" id="qpanel" aria-label="All the puzzles in this test"></aside>` : ''}</section>`;
   paintQ(view, q);
   if (test) { paintX(); testFb(); tick(); }
   else $('#fb').innerHTML = `<p>Tap the one that fits, then tap Submit.</p>`;
+  /* kindergarten: say the question at the start, and again whenever the kind of puzzle changes */
+  const fresh1 = s.said !== q.type; s.said = q.type;
+  kSay(q.prompt + (test ? ' Pick an answer, then tap Next.' : ' Tap the one that fits, then tap Submit.'), !fresh1);
   stash();
 }
 const WLABEL = a => a.kind === 'flip' ? 'Watch it flip' : a.kind === 'fold' ? 'Watch it fold' : 'Watch it turn';
@@ -2000,7 +2285,19 @@ function paintX() {
   const s = session, xs = s.xs[s.i], btns = view.querySelectorAll('.opt');
   btns.forEach((b, k) => { const x = xs.includes(k); b.classList.toggle('xed', x); b.classList.toggle('picked', s.sel[s.i] === k); });
   view.querySelectorAll('.xb').forEach((b, k) => { const x = xs.includes(k); b.textContent = x ? 'Put back' : 'Cross out'; b.classList.toggle('on', x); b.setAttribute('aria-label', (x ? 'Put back answer ' : 'Cross out answer ') + LET[k]); });
+  paintPanel();
 }
+const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 5h11l-2.5 4 2.5 4H6z" fill="currentColor"/></svg>';
+/* the numbered panel: every puzzle in the test, which have an answer, which are flagged. Tap a number to jump. */
+function paintPanel() {
+  const s = session, el = $('#qpanel'); if (!el || !s || s.mode !== 'test') return;
+  const done = s.sel.filter(v => v != null).length, fl = s.fl.filter(Boolean).length;
+  el.innerHTML = `<div class="phead"><b>Puzzles</b><button class="btn quiet pclose" data-act="panel">Close</button></div>
+    <p class="pcount">${done} of ${s.qs.length} answered${fl ? `, ${fl} flagged` : ''}</p>
+    <div class="pgrid">${s.qs.map((q, k) => `<button data-jump="${k}" class="${k === s.i ? 'cur ' : ''}${s.sel[k] != null ? 'ans ' : ''}${s.fl[k] ? 'fl' : ''}" aria-label="Puzzle ${k + 1}${s.sel[k] != null ? ', answered' : ', no answer yet'}${s.fl[k] ? ', flagged' : ''}"${k === s.i ? ' aria-current="true"' : ''}>${k + 1}${s.fl[k] ? FLAG : ''}</button>`).join('')}</div>
+    <p class="plegend"><span><i class="ans"></i>answered</span><span><i></i>no answer</span><span><i class="fl">${FLAG}</i>flagged</span></p>`;
+}
+function jumpTo(k) { const s = session; if (!s || s.mode !== 'test' || !s.qs[k]) return; leaveQ(); s.i = k; s.q = s.qs[k]; s.t0 = Date.now(); s.panel = false; renderQ(); }
 function crossOut(i) {
   const s = session; if (!s || s.mode !== 'test') return;
   const xs = s.xs[s.i], at = xs.indexOf(i);
@@ -2025,23 +2322,25 @@ function submitPick() {
     fillAnswer($('.stem', view), q);
     const gain = first ? 2 : 1; s.stars += gain;
     if (first) {
-      record(t, true, ms, null, q); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
+      record(t, true, ms, null, q); logItem(q, i, ms); s.res.push(1); S.streak++; S.best = Math.max(S.best, S.streak); S.down[t] = 0;
       if (++S.up[t] >= 3 && S.lvl[t] < 3) { S.lvl[t]++; S.up[t] = 0; toast('Level ' + S.lvl[t] + ' puzzles unlocked!'); }
       else if (S.streak > 0 && S.streak % 5 === 0) toast(S.streak + ' in a row!');
     }
     addStars(gain); tone(first ? [660, 880] : [660]);
     $('#fb').innerHTML = `<div class="fbmain"><p><b class="good">${first ? 'Yes, ' + LET[i] + '! +2 stars' : 'You got it, ' + LET[i] + '. +1 star'}</b><br>${q.explain}</p>${reportBtn('cur')}</div><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
+    kSay(`${first ? 'Yes, ' + LET[i] + '!' : 'You got it, ' + LET[i] + '.'} ${q.explain}`);
   } else {
     btns[i].classList.add('wrong', 'shake'); btns[i].disabled = true; s.tries++;
     const tag = q.tags[i];
-    if (first) { record(t, false, ms, tag, q); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
+    if (first) { record(t, false, ms, tag, q); logItem(q, i, ms); s.res.push(0); S.streak = 0; S.up[t] = 0; if (++S.down[t] >= 2 && S.lvl[t] > 1) { S.lvl[t]--; S.down[t] = 0; } }
     tone([200]);
     if (s.tries >= 2) {
       s.done = true; btns.forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add('right'); });
       fillAnswer($('.stem', view), q);
       $('#fb').innerHTML = `<div class="fbmain"><p><b>The answer is ${LET[q.answer]}.</b><br>${q.explain}</p>${reportBtn('cur')}</div><div class="acts">${watchBtn(q)}<button class="btn go" data-act="next">${s.i + 1 >= s.total ? 'Finish round' : 'Next puzzle'}</button></div>`;
+      kSay(`The answer is ${LET[q.answer]}. ${q.explain}`);
       if (q.anim) watch(q);
-    } else { s.hint = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]}`; $('#fb').innerHTML = `<p>${s.hint} Try again.</p>`; }
+    } else { s.hint = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || (TAGS[tag] || TAGS.place)[2]}`; $('#fb').innerHTML = `<p>${s.hint} Try again.</p>`; kSay(s.hint + ' Try again.'); }
   }
   bar(); save(); stash();
   const nb = $('[data-act="next"]'); if (nb && !watching) nb.focus({ preventScroll: true });
@@ -2054,10 +2353,12 @@ function next() {
 }
 function roundEnd() {
   const s = session, ok = s.res.filter(Boolean).length; S.rounds++; save();
+  kSay(`Round done! You got ${ok} of ${s.total}.`);
   if (ok >= 7) { confetti(); tone([523, 659, 784]); }
   view.innerHTML = `<section class="page"><h1>${ok >= 9 ? 'Amazing round!' : ok >= 7 ? 'Great round!' : 'Round done!'}</h1>
     <div class="panel"><p class="big">${ok} of ${s.total}</p><p class="lead">right on the first try. You earned ${s.stars} stars.</p></div>
-    <div class="row"><button class="btn go" data-go="${s.type}">Another round of ${TNAME[s.type]}</button><button class="btn" data-view="home">Pick a new station</button></div></section>`;
+    ${s.type === 'miss' ? `<p class="lead">${missKinds().length ? `${missKinds().length} ${missKinds().length === 1 ? 'kind' : 'kinds'} of puzzle still to fix.` : 'All your misses are fixed!'}</p>` : ''}
+    <div class="row">${s.type === 'miss' && !missKinds().length ? '' : `<button class="btn go" data-go="${s.type}">Another round of ${TNAME[s.type]}</button>`}<button class="btn" data-view="home">Pick a new station</button></div></section>`;
   session = null; unstash(); bar();
 }
 
@@ -2065,13 +2366,13 @@ function roundEnd() {
 /* ---------- careful drill: look, cross out, check ---------- */
 function startDrill() { session = { mode: 'drill', streak: 0 }; drillQ(); }
 function drillQ() {
-  const s = session, r = Math.random(), t = r < .17 ? 'pc' : r < .42 ? 'ra' : r < .63 ? 'sr' : 'sv';
+  const s = session, t = pickType();
   s.q = make(t, Math.random() < .6 ? 1 : 2); s.phase = 'look'; s.crossed = 0; s.sel = null; s.slip = false; s.t0 = Date.now();
   const q = s.q;
   view.innerHTML = `<section class="play">
     <div class="top">
       <button class="btn quiet" data-act="quit">Home</button>
-      <div class="where"><strong>Careful Drill</strong><span>${q.prompt}</span></div>
+      <div class="where"><strong>Careful Drill</strong><span>${q.prompt}</span></div>${sayBtn()}
       <div class="streak"><span>Clean streak</span><div class="dots" id="sdots"></div></div>
     </div>
     <div class="stem">${stemHTML(q)}</div>
@@ -2093,6 +2394,7 @@ function drillUI(msg) {
   else if (s.sel != null) body = `<p><b>You picked ${LET[s.sel]}.</b> Check it against the puzzle one more time.</p><button class="btn" data-act="dcross">Cross it out instead</button><button class="btn go" data-act="dlock">Lock it in</button>`;
   else body = `<p>${msg ? msg + ' ' : ''}${s.crossed < 2 ? `Tap a choice that cannot be right. <b>${s.crossed} of 2</b> crossed out.` : 'Now tap your answer, or keep crossing out.'}</p>`;
   fb.innerHTML = (s.phase === 'done' ? '' : chips) + body;
+  { const key = s.phase + ':' + s.crossed + ':' + s.sel + ':' + (msg || ''), b = body.replace(/<button[\s\S]*?<\/button>/g, ''); kSay(b, s.dsaid === key); s.dsaid = key; }
   stash();
 }
 function drillTap(i) {
@@ -2120,7 +2422,7 @@ function drillLock() {
   const q = s.q, i = s.sel, ok = i === q.answer, clean = ok && !s.slip, btns = view.querySelectorAll('.opt');
   s.phase = 'done'; btns.forEach((b, k) => { b.disabled = true; b.classList.remove('picked'); if (k === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
   fillAnswer($('.stem', view), q);
-  S.drill.n++; record(q.type, ok, Date.now() - s.t0, ok ? null : q.tags[i], q);
+  S.drill.n++; record(q.type, ok, Date.now() - s.t0, ok ? null : q.tags[i], q); logItem(q, i, Date.now() - s.t0);
   if (clean) { s.streak++; S.drill.clean++; S.drill.best = Math.max(S.drill.best, s.streak); addStars(2); tone([660, 880]); }
   else if (ok) { addStars(1); tone([660]); }
   else { s.streak = 0; tone([200]); }
@@ -2142,23 +2444,26 @@ function drillNext() {
 /* ---------- tests ---------- */
 const normCode = v => (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 const randCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
-function buildTest(code, kind) {
-  const plan = TEST[kind].plan, slots = [];
-  for (const t of TYPES) for (let k = 0; k < plan[t]; k++) { const f = (k + .5) / plan[t]; slots.push({ t, lvl: f < .2 ? 1 : f < .6 ? 2 : 3 }); }
-  const qs = slots.map((s, i) => { NN.seed(NN.hash(code + '|' + kind + '|g' + GRADE + '|v2|' + i)); const q = NN.gen(s.t, s.lvl); q.id = [BUILD, 't', kind, code, i].join('.'); return q; });
+function buildTest(code, kind, grade) {
+  if (grade == null) grade = GRADE;
+  const plan = TESTS[grade][kind].plan, slots = [];
+  for (const t of GTYPES[grade]) for (let k = 0; k < plan[t]; k++) { const f = (k + .5) / plan[t]; slots.push({ t, lvl: f < .2 ? 1 : f < .6 ? 2 : 3 }); }
+  const qs = slots.map((s, i) => { NN.seed(NN.hash(code + '|' + kind + '|g' + grade + '|v2|' + i)); const q = NN.gen(s.t, s.lvl, grade); q.id = [BUILD, grade === 0 ? 't0' : 't', kind, code, i].join('.'); return q; });
   NN.unseed(); return qs;
 }
 function testIntro(kind) {
-  const inp = $('#code'), code = normCode(inp ? inp.value : '') || randCode(), T = TEST[kind];
+  const daily = kind === 'daily'; if (daily) kind = 'mini';
+  const inp = $('#code'), code = daily ? dailyCode() : normCode(inp ? inp.value : '') || randCode(), T = TEST[kind];
   session = { mode: 'intro', kind, code };
-  view.innerHTML = `<section class="page"><h1>${T.name}</h1>
-    <div class="panel"><p class="muted">Test code</p><p class="code">${code}</p><p class="lead" style="margin-top:10px">Type this code on another tablet to get the very same test.</p></div>
-    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes, in four parts: Pattern Completion, Reasoning by Analogy, Serial Reasoning, then Spatial Visualization. Each part starts easy and gets harder. No hints this time. You can cross out answers you know are wrong. Pick an answer, then tap Next. You can go back and change answers until the time is up.</p>
-    <div class="row"><button class="btn go" data-act="begin">Start the clock</button><button class="btn" data-view="home">Not now</button></div></section>`;
+  view.innerHTML = `<section class="page"><h1>${daily ? "Today's test" : T.name}</h1>
+    <div class="panel"><p class="muted">Test code</p><p class="code">${code}</p><p class="lead" style="margin-top:10px">${daily ? `Every tablet set to ${GNAME[GRADE]} gets this same test today. A new one comes tomorrow. Day streak so far: ${dayStreak()}.` : 'Type this code on another tablet to get the very same test.'}</p></div>
+    <p class="lead">${T.n} puzzles in ${T.secs / 60} minutes, in ${isK() ? 'two parts: Pattern Completion, then Reasoning by Analogy' : 'four parts: Pattern Completion, Reasoning by Analogy, Serial Reasoning, then Spatial Visualization'}. Each part starts easy and gets harder. No hints this time. You can cross out answers you know are wrong. Pick an answer, then tap Next. If you are not sure, flag the puzzle and come back to it. You can change answers until the time is up.</p>
+    <div class="row"><button class="btn go" data-act="begin">Start the clock</button><button class="btn" data-view="home">Not now</button>${sayBtn()}</div></section>`;
+  kSay(`This is a test with ${T.n} puzzles. No hints this time. Pick an answer, then tap Next. Tap Start the clock when you are ready.`);
 }
 function beginTest() {
   const { kind, code } = session, qs = buildTest(code, kind);
-  session = { mode: 'test', kind, code, qs, i: 0, q: qs[0], sel: qs.map(() => null), xs: qs.map(() => []), ms: qs.map(() => 0), end: Date.now() + TEST[kind].secs * 1000, start: Date.now(), t0: Date.now() };
+  session = { mode: 'test', kind, code, qs, i: 0, q: qs[0], sel: qs.map(() => null), xs: qs.map(() => []), fl: qs.map(() => 0), ms: qs.map(() => 0), end: Date.now() + TEST[kind].secs * 1000, start: Date.now(), t0: Date.now() };
   stopTimer(); timer = setInterval(tick, 500); renderQ();
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -2171,12 +2476,14 @@ function tick() {
 function leaveQ() { const s = session; s.ms[s.i] += Date.now() - s.t0; }
 function testFb() {
   const s = session, last = s.i + 1 >= s.qs.length;
-  $('#fb').innerHTML = `<p class="muted">Cross out the ones you know are wrong. Pick an answer, then tap ${last ? 'Finish' : 'Next'}. Back lets you fix an earlier one.</p><button class="btn" data-act="back" ${s.i === 0 ? 'disabled' : ''}>Back</button><button class="btn go" data-act="next">${last ? 'Finish' : 'Next'}</button>`;
+  $('#fb').innerHTML = `<p class="muted">Pick an answer, then tap ${last ? 'Finish' : 'Next'}. Not sure? Flag it.</p><button class="btn flagbtn ${s.fl[s.i] ? 'on' : ''}" data-act="flag" aria-pressed="${s.fl[s.i] ? 'true' : 'false'}">${FLAG}<span>${s.fl[s.i] ? 'Flagged' : 'Flag'}</span></button><button class="btn" data-act="back" ${s.i === 0 ? 'disabled' : ''}>Back</button><button class="btn go" data-act="next">${last ? 'Finish' : 'Next'}</button>`;
 }
 function askFinish() {
-  const s = session, open = s.sel.filter(v => v == null).length; s.t0 = Date.now();
-  if (!open) return finishTest(false);
-  $('#fb').innerHTML = `<p><b>${open} ${open === 1 ? 'puzzle has' : 'puzzles have'} no answer yet.</b></p><button class="btn" data-act="firstopen">Go to the first one</button><button class="btn go" data-act="finish">Finish anyway</button>`;
+  const s = session, open = s.sel.filter(v => v == null).length, fl = s.fl.filter(Boolean).length; s.t0 = Date.now();
+  if (!open && !fl) return finishTest(false);
+  const parts = []; if (open) parts.push(`${open} ${open === 1 ? 'puzzle has' : 'puzzles have'} no answer yet`); if (fl) parts.push(`${fl} ${fl === 1 ? 'is' : 'are'} flagged to come back to`);
+  $('#fb').innerHTML = `<p><b>${parts.join(' and ')}.</b></p><button class="btn" data-act="firstopen">Go to the first one</button><button class="btn go" data-act="finish">${open ? 'Finish anyway' : 'Finish now'}</button>`;
+  kSay(parts.join(' and ') + '.');
 }
 function finishTest(timeUp) {
   const s = session; if (!s || s.mode !== 'test') return;
@@ -2185,22 +2492,58 @@ function finishTest(timeUp) {
   const by = { pc: [0, 0], ra: [0, 0], sr: [0, 0], sv: [0, 0] }; let ok = 0;
   s.qs.forEach((q, k) => { const sel = s.sel[k], good = sel === q.answer; by[q.type][1]++; if (good) { by[q.type][0]++; ok++; } record(q.type, good, s.ms[k], good || sel == null ? null : q.tags[sel], sel == null ? null : q); });
   const secs = Math.min(TEST[s.kind].secs, Math.round((Date.now() - s.start) / 1000));
-  S.tests.unshift({ d: Date.now(), kind: s.kind, code: s.code, n: s.qs.length, ok, secs, by }); S.tests = S.tests.slice(0, 12);
+  const daily = s.code === dailyCode(s.start); let newDay = false;
+  if (daily) {
+    const today = dayKey(s.start);
+    if (S.daily.last !== today) { S.daily.streak = S.daily.last === dayBefore(s.start) ? S.daily.streak + 1 : 1; S.daily.last = today; S.daily.best = Math.max(S.daily.best || 0, S.daily.streak); newDay = true; }
+    S.daily.ok = ok; S.daily.n = s.qs.length;
+  }
+  /* seconds on right and on wrong answers in this test */
+  const tt = { ok: [0, 0], no: [0, 0] }; s.qs.forEach((q, k) => { if (s.sel[k] == null) return; const e = s.sel[k] === q.answer ? tt.ok : tt.no; e[0] += s.ms[k] / 1000; e[1]++; });
+  S.tests.unshift({ d: Date.now(), kind: s.kind, code: s.code, n: s.qs.length, ok, secs, by, b: BUILD, sel: s.sel.slice(), ms: s.ms.map(v => Math.round(v / 1000)), xs: s.xs, fl: s.fl.slice(), daily: daily ? 1 : 0 }); S.tests = S.tests.slice(0, 12);
   addStars(ok); save(); bar();
   if (ok / s.qs.length >= .7) confetti();
+  kSay(`${timeUp ? 'Time is up!' : 'Test done!'} You got ${ok} of ${s.qs.length}.`);
   const done = s; session = null; unstash(); keyQs = done.qs;
   view.innerHTML = `<section class="page"><h1>${timeUp ? 'Time is up!' : 'Test done!'}</h1>
-    <div class="panel"><p class="big">${ok} of ${done.qs.length}</p><p class="lead">right, in ${fmtTime(secs)}. You earned ${ok} stars. Test code <b>${done.code}</b>.</p></div>
+    <div class="panel"><p class="big">${ok} of ${done.qs.length}</p><p class="lead">right, in ${fmtTime(secs)}. You earned ${ok} stars. Test code <b>${done.code}</b>.</p>
+      ${daily ? `<p class="lead"><b>Day streak: ${S.daily.streak}.</b> ${newDay ? "That is today's test done. A new one comes tomorrow." : 'You already did the test today, so the streak stays the same.'}</p>` : ''}</div>
     <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], by[t][0], by[t][1], '')).join('')}</div>
+    ${tt.ok[1] && tt.no[1] ? `<p class="muted">Right answers took about ${Math.round(tt.ok[0] / tt.ok[1])} seconds each. Wrong answers took about ${Math.round(tt.no[0] / tt.no[1])} seconds each.</p>` : ''}
     <div class="row"><button class="btn go" data-view="home">Back to the gym</button><button class="btn" data-view="report">Grown-up report</button></div>
     <h2>Answer key</h2>${done.qs.map((q, k) => keyItem(q, k, done.sel[k], true)).join('')}</section>`;
   paintKeys();
 }
 const fmtTime = s => Math.floor(s / 60) + ' min ' + (s % 60) + ' sec';
 const barRow = (name, ok, n, extra, weak) => `<div class="barrow ${weak ? 'weak' : ''}"><span><b>${name}</b>${extra ? `<small>${extra}</small>` : ''}</span><span class="meter"><i style="width:${n ? Math.max(3, Math.round(100 * ok / n)) : 0}%"></i></span><span>${n ? ok + ' of ' + n : 'none yet'}</span></div>`;
-function keyItem(q, k, sel, taken) {
+function keyItem(q, k, sel, taken, note) {
   const chip = !taken ? '' : sel == null ? '<span class="tag skip">No answer</span>' : sel === q.answer ? '<span class="tag ok">Right</span>' : '<span class="tag no">Missed</span>';
-  return `<article class="key"><header><span class="num">${k + 1}</span><span class="kind">${TNAME[q.type]}</span>${chip}</header>${keyBody(q, k, sel, taken)}</article>`;
+  return `<article class="key ${taken && sel === q.answer ? 'hit' : ''}"><header><span class="num">${k + 1}</span><span class="kind">${TNAME[q.type]}</span>${chip}${note ? `<span class="knote">${note}</span>` : ''}</header>${keyBody(q, k, sel, taken)}</article>`;
+}
+const whenStr = d => new Date(d).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const histName = h => h.mode === 'drill' ? 'Careful Drill' : (TNAME[h.type] || h.type) + ' practice';
+/* a grown-up looks back at one test, round or drill: every puzzle, the child's answer, the right answer and why */
+function review(src, i) {
+  let rows = [], title = '', sub = '', d = 0;
+  try {
+    if (src === 't') {
+      const t = S.tests[i]; if (!t || !t.sel || t.b !== BUILD) return;
+      rows = buildTest(t.code, t.kind).map((q, k) => ({ q, pick: t.sel[k], note: [t.sel[k] == null ? '' : (t.ms[k] || 0) + ' sec', t.xs && t.xs[k] && t.xs[k].length ? 'crossed out ' + t.xs[k].slice().sort().map(n => LET[n]).join(', ') : '', t.fl && t.fl[k] ? 'flagged' : ''].filter(Boolean).join(', ') }));
+      title = testName(t); d = t.d; sub = `Code ${t.code}. ${t.ok} of ${t.n} right in ${fmtTime(t.secs)}.`;
+    } else {
+      const h = S.hist[i]; if (!h || h.b !== BUILD) return;
+      rows = h.items.map(it => ({ q: replay(it[0]), pick: it[1], note: `first pick, ${it[2]} sec` })).filter(r => r.q);
+      title = histName(h); d = h.d; sub = `${rows.filter(r => r.pick === r.q.answer).length} of ${rows.length} right on the first try.`;
+    }
+  } catch (e) { return; }
+  if (!rows.length) return;
+  stopTimer(); hush(); session = null; unstash(); keyQs = rows.map(r => r.q);
+  const miss = rows.filter(r => r.pick !== r.q.answer).length;
+  view.innerHTML = `<section class="page" id="review"><div class="row"><button class="btn quiet" data-view="report">Back to the report</button></div>
+    <h1>Review: ${title}</h1><p class="lead">${whenStr(d)}. ${sub}</p>
+    ${miss && miss < rows.length ? `<div class="row"><button class="btn" data-act="missed" aria-pressed="false">Show only the ${miss} missed</button></div>` : ''}
+    ${(PICKW = 'Their pick', rows.map((r, k) => keyItem(r.q, k, r.pick, true, r.note)).join(''))}</section>`;
+  PICKW = 'Your pick'; view.scrollTop = 0; paintKeys();
 }
 function paintKeys() {
   const items = Array.from(view.querySelectorAll('.key')); let k = 0;
@@ -2243,24 +2586,32 @@ const LESSONS = {
     { kind: 'sv-tuck', title: 'Folding from sides and corners', steps: ['Find every piece outside the square, on a side or at a corner.', 'Fold each one over the edge or corner it touches. It lands inside, flipped.', 'It stays on the same side or corner and keeps its color.'] },
     { kind: 'turn', title: 'Turning', steps: ['Pick one colored square or one corner to watch.', 'In the top row, see where it went. A quarter turn, a half turn or a mirror flip?', 'Move the same spot the same way in the bottom picture.', 'Check a second spot to be sure.'] }] }
 };
+const LESSONS_K = {
+  pc: { what: 'A picture has a piece missing. Find the piece that fits.', parts: [
+    { kind: 'k-pc', title: 'Fill the hole', steps: ['Look at the big picture. What do you see? Stripes, squares or dots?', 'What colors are in it? Say them out loud.', 'Find the piece with the same picture and the same colors.', 'Cross out any piece with a color that is not in the picture.'] }] },
+  ra: { what: 'The top row shows a change. Do the same change in the bottom row.', parts: [
+    { kind: 'k-ra', title: 'Do it again', steps: ['Look at the top row. What happened to the first picture?', 'Say it out loud. Did it change color? Did it get big or small?', 'Now look at the bottom picture. Do the same thing to it.', 'Do not pick the one from the top row.'] }] }
+};
+const lessons = () => isK() ? LESSONS_K : LESSONS;
+let PICKW = 'Your pick'; // a grown-up's review says Their pick
 const keyBody = (q, k, sel, taken, pickable) => { const el = pickable ? 'button' : 'div'; return `<div class="key-body"><div class="key-stem">${stemHTML(q, true)}</div><div>
-      <div class="key-opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<${el} class="kopt ${i === q.answer ? 'right' : sel === i ? 'wrong' : ''}"${pickable ? ` data-expick="${k}:${i}" aria-label="Answer ${LET[i]}"` : ''}>${optInner(q, i, true)}<span class="let">${LET[i]}</span>${i === q.answer ? '<span class="mark">Right answer</span>' : sel === i ? '<span class="mark">Your pick</span>' : ''}</${el}>`).join('')}</div>
+      <div class="key-opts" style="--ar:${q.ar || 1}">${q.options.map((o, i) => `<${el} class="kopt ${i === q.answer ? 'right' : sel === i ? 'wrong' : ''}"${pickable ? ` data-expick="${k}:${i}" aria-label="Answer ${LET[i]}"` : ''}>${optInner(q, i, true)}<span class="let">${LET[i]}</span>${i === q.answer ? '<span class="mark">Right answer</span>' : sel === i ? `<span class="mark">${PICKW}</span>` : ''}</${el}>`).join('')}</div>
       ${pickable ? '<p class="exmsg" aria-live="polite">Tap the one you think fits, then tap Submit.</p>' : ''}
       <p class="why"><b>The answer is ${LET[q.answer]}.</b> ${q.explain}</p>
-      <ul class="whynot">${q.options.map((o, i) => i === q.answer ? '' : `<li class="${sel === i ? 'mine' : ''}"><b>${LET[i]}</b><span>${sel === i ? 'Your pick. ' : ''}${q.whys[i] || ''}</span></li>`).join('')}</ul>
+      <ul class="whynot">${q.options.map((o, i) => i === q.answer ? '' : `<li class="${sel === i ? 'mine' : ''}"><b>${LET[i]}</b><span>${sel === i ? PICKW + '. ' : ''}${q.whys[i] || ''}</span></li>`).join('')}</ul>
       <div class="row keyacts">${reportBtn(k)}${q.anim ? `<button class="btn quiet" data-watch="${k}">${WLABEL(q.anim)}</button>` : ''}</div></div></div>`; };
 const exampleItem = (q, k) => `<article class="key hide" data-ex="${k}"><header><span class="kind">Try it. Tap the one that fits.</span></header>${keyBody(q, k, null, false, true)}
     <div class="row"><button class="btn go" data-reveal="${k}">Show the answer</button><button class="btn" data-newex="${k}">New example</button></div></article>`;
 let trainType = 'pc';
 function train(type) {
-  stopTimer(); session = null; unstash(); trainType = LESSONS[type] ? type : 'pc';
-  const L = LESSONS[trainType]; keyQs = L.parts.map(p => make(null, 1, p.kind));
+  stopTimer(); hush(); session = null; unstash(); trainType = lessons()[type] ? type : 'pc';
+  const L = lessons()[trainType]; keyQs = L.parts.map(p => make(null, 1, p.kind));
   view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
     <h1>Training</h1>
     <div class="row">${TYPES.map(t => `<button class="btn ${t === trainType ? 'blue' : ''}" data-train="${t}" aria-pressed="${t === trainType}">${TNAME[t]}</button>`).join('')}</div>
     <p class="lead">${L.what}</p>
-    ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2><ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
-    <div class="panel"><h3>On test day</h3><ul class="tips"><li><b>Look</b> at the puzzle before you look at the answers.</li><li><b>Cross out</b> the answers that cannot be right.</li><li><b>Check</b> your pick against the puzzle before you move on. Easy puzzles count just as much as hard ones.</li><li>Stuck? Pick the best one left and move on.</li><li>You get about half a minute for each puzzle.</li><li>Try to answer every puzzle.</li></ul></div>
+    ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2>${isK() ? `<button class="btn quiet saybtn" data-saysteps="${k}" aria-label="Hear the steps">${SPK}<span>Hear the steps</span></button>` : ''}<ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
+    <div class="panel"><h3>On test day</h3><ul class="tips"><li><b>Look</b> at the puzzle before you look at the answers.</li><li><b>Cross out</b> the answers that cannot be right.</li><li><b>Check</b> your pick against the puzzle before you move on. Easy puzzles count just as much as hard ones.</li><li>Stuck? Pick the best one left and move on.</li>${isK() ? '' : '<li>You get about half a minute for each puzzle.</li>'}<li>Try to answer every puzzle.</li></ul></div>
     <div class="row"><button class="btn go" data-go="${trainType}">Practice ${TNAME[trainType]}</button></div></section>`;
   view.scrollTop = 0; paintKeys();
 }
@@ -2278,7 +2629,7 @@ function checkExample(k) {
   else { tiles[i].classList.add('wrong'); msg.innerHTML = `<b class="bad">Not ${LET[i]}.</b> ${q.whys[i] || ''} Try again.`; tone([200]); }
 }
 function newExample(k) {
-  const el = $(`[data-ex="${k}"]`), part = LESSONS[trainType].parts[k]; if (!el || !part) return;
+  const el = $(`[data-ex="${k}"]`), part = lessons()[trainType].parts[k]; if (!el || !part) return;
   exSel[k] = null; keyQs[k] = make(null, 2, part.kind); el.outerHTML = exampleItem(keyQs[k], k); paintQ($(`[data-ex="${k}"]`), keyQs[k]);
 }
 
@@ -2350,6 +2701,48 @@ function showReport(i) {
 function closeWatch() { $('#modal').hidden = true; $('#modal').innerHTML = ''; watching = null; reporting = null; const nb = $('[data-act="next"]'); if (nb) nb.focus({ preventScroll: true }); }
 
 /* ---------- grown-up report ---------- */
+/* ---------- metrics for grown-ups ---------- */
+const secOf = e => e[1] ? e[0] / e[1] / 1000 : null;
+function speedPanel() {
+  const a = secOf(S.tm.ok), b = secOf(S.tm.no);
+  let say = 'Fills in once there are right and wrong answers to compare.';
+  if (a != null && b != null && S.tm.ok[1] + S.tm.no[1] >= 8) say = b < a * 0.7 ? 'Wrong answers come faster than right ones. That points to rushing, so run the Careful Drill before more practice.'
+    : b > a * 1.5 ? 'Wrong answers take much longer than right ones. The misses are puzzles they work hard on, so the gap is understanding, not care. Use Training and Practice My Misses.'
+      : 'Right and wrong answers take about the same time.';
+  return `<div class="panel stat3 two"><div><b>${a == null ? 'n/a' : Math.round(a) + ' sec'}</b>on a right answer (${S.tm.ok[1]} so far)</div><div><b>${b == null ? 'n/a' : Math.round(b) + ' sec'}</b>on a wrong answer (${S.tm.no[1]} so far)</div></div><p class="muted">${say}</p>`;
+}
+function levelPanel() {
+  const rows = [];
+  for (const t of TYPES) for (const l of [1, 2, 3]) { const e = S.lv[t] && S.lv[t][l]; if (e && e[1]) rows.push(barRow(TNAME[t], e[0], e[1], 'Level ' + l, e[1] >= 4 && e[0] / e[1] < .6)); }
+  return rows.length ? `<div class="panel bars">${rows.join('')}</div>` : '<div class="panel"><p>Fills in as puzzles are answered.</p></div>';
+}
+/* right-on-the-first-try by practice day: one line, a marker per day, a tooltip per day and a table view */
+let chartPts = [];
+function dayChart() {
+  const keys = Object.keys(S.days).filter(k => S.days[k][1] > 0).sort().slice(-14);
+  if (!keys.length) { chartPts = []; return '<div class="panel"><p>No practice days yet.</p></div>'; }
+  const W = 640, H = 210, L = 46, R = 50, T = 16, B = 34, pw = W - L - R, ph = H - T - B, n = keys.length;
+  const pts = chartPts = keys.map((k, i) => { const ok = S.days[k][0], tot = S.days[k][1], p = Math.round(100 * ok / tot); return { k, ok, tot, p, x: n === 1 ? L + pw / 2 : L + pw * i / (n - 1), y: T + ph * (1 - p / 100) }; });
+  const band = n === 1 ? pw : pw / (n - 1), step = Math.ceil(n / 7), last = pts[n - 1];
+  const grid = [0, 50, 100].map(v => { const y = T + ph * (1 - v / 100); return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="cgrid"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" class="ctext">${v}%</text>`; }).join('');
+  const xl = pts.map((p, i) => (i % step === 0 && n - 1 - i >= step) || i === n - 1 ? `<text x="${p.x}" y="${H - 10}" text-anchor="middle" class="ctext">${dayLabel(p.k)}</text>` : '').join('');
+  const path = n > 1 ? `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ')}" class="cline"/>` : '';
+  const dots = pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" class="cdot" data-dot="${i}"/>`).join('');
+  const hits = pts.map((p, i) => `<rect x="${(p.x - Math.max(24, band) / 2).toFixed(1)}" y="${T - 8}" width="${Math.max(24, band).toFixed(1)}" height="${ph + 16}" class="chit" data-tip="${i}" tabindex="0" role="img" aria-label="${dayLabel(p.k)}: ${p.ok} of ${p.tot} right on the first try, ${p.p} percent"/>`).join('');
+  return `<div class="panel"><div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" class="chart" role="group" aria-label="Right on the first try, by practice day">${grid}${xl}${path}${dots}<text x="${last.x + 10}" y="${last.y + 5}" class="cval">${last.p}%</text>${hits}</svg><div class="tip" hidden></div></div>
+    <details class="ctable"><summary>Show the days as a table</summary><table><thead><tr><th>Day</th><th>Right first try</th><th>Answered</th><th>Percent</th></tr></thead><tbody>${pts.slice().reverse().map(p => `<tr><td>${dayLabel(p.k)}</td><td>${p.ok}</td><td>${p.tot}</td><td>${p.p}%</td></tr>`).join('')}</tbody></table></details></div>`;
+}
+function wireChart() {
+  const w = $('.chartwrap'); if (!w) return; const tip = $('.tip', w);
+  const hide = () => { tip.hidden = true; w.querySelectorAll('.cdot.on').forEach(c => c.classList.remove('on')); };
+  const show = el => {
+    const p = chartPts[+el.dataset.tip]; if (!p) return; hide();
+    tip.textContent = ''; const b = document.createElement('b'); b.textContent = p.p + '%'; const sp = document.createElement('span'); sp.textContent = `${dayLabel(p.k)}, ${p.ok} of ${p.tot} right`; tip.append(b, sp);
+    tip.style.left = (100 * p.x / 640) + '%'; tip.style.top = (100 * p.y / 210) + '%'; tip.classList.toggle('flip', p.x > 440); tip.hidden = false;
+    const c = w.querySelector(`[data-dot="${el.dataset.tip}"]`); if (c) c.classList.add('on');
+  };
+  w.querySelectorAll('.chit').forEach(el => { el.addEventListener('pointerenter', () => show(el)); el.addEventListener('focus', () => show(el)); el.addEventListener('click', () => show(el)); el.addEventListener('pointerleave', hide); el.addEventListener('blur', hide); });
+}
 function reportData() {
   const n = TYPES.reduce((a, t) => a + S.by[t].n, 0), ok = TYPES.reduce((a, t) => a + S.by[t].ok, 0), ms = TYPES.reduce((a, t) => a + S.by[t].ms, 0);
   const tags = Object.keys(S.tags).filter(k => TAGS[k] && S.tags[k] >= 2).sort((a, b) => S.tags[b] - S.tags[a]).slice(0, 4).map(k => {
@@ -2362,7 +2755,7 @@ function reportData() {
   return { n, ok, secs: n ? ms / n / 1000 : 0, tags, weak: weak && acc(weak) < .8 ? weak : null, slow, acc, sec, rush: sum(S.rush), rushTop: top(S.rush), easy: sum(S.easy), easyTop: top(S.easy) };
 }
 function report() {
-  stopTimer(); session = null; unstash();
+  stopTimer(); hush(); session = null; unstash();
   const R = reportData(), enough = R.n >= 8;
   const focus = [];
   if (R.weak) focus.push(`<li class="type"><b>${TNAME[R.weak]}</b><br>Lowest score so far: ${S.by[R.weak].ok} of ${S.by[R.weak].n} right on the first try. Do a round or two at this station first.</li>`);
@@ -2372,17 +2765,31 @@ function report() {
   if (R.slow) focus.push(`<li class="type"><b>Speed in ${TNAME[R.slow]}</b><br>About ${Math.round(R.sec(R.slow))} seconds per puzzle. The real test leaves about ${Math.round(PACE)} seconds each.</li>`);
   view.innerHTML = `<section class="page"><div class="row"><button class="btn quiet" data-view="home">Back to the gym</button></div>
     <h1>Report for grown-ups</h1>
-    <p class="lead muted">Set for third grade (NNAT Level D, grades 3 and 4). Saved on this tablet only. Every wrong answer in Puzzle Gym breaks exactly one rule, so the misses show which idea needs work.</p>
+    <p class="lead muted">${isK() ? 'Set for kindergarten (NNAT Level A, which has only Pattern Completion and Reasoning by Analogy).' : 'Set for third grade (NNAT Level D, grades 3 and 4).'} Kindergarten and 3rd grade keep separate reports; switch grades on the home screen. Saved on this tablet only. Every wrong answer in Puzzle Gym breaks exactly one rule, so the misses show which idea needs work.</p>
     <div class="panel stat3"><div><b>${R.n}</b>puzzles answered</div><div><b>${R.n ? Math.round(100 * R.ok / R.n) + '%' : 'n/a'}</b>right on the first try</div><div><b>${R.n ? Math.round(R.secs) + ' sec' : 'n/a'}</b>per puzzle (test pace is about ${Math.round(PACE)})</div></div>
     <h2>Where to focus</h2>
-    ${!enough ? `<div class="panel"><p>Not enough puzzles yet. This fills in after about 8 answers.</p></div>` : focus.length ? `<ul class="focus">${focus.join('')}</ul>` : `<div class="panel"><p>No weak spot stands out. Keep mixing all four kinds, then try a timed test.</p></div>`}
+    ${!enough ? `<div class="panel"><p>Not enough puzzles yet. This fills in after about 8 answers.</p></div>` : focus.length ? `<ul class="focus">${focus.join('')}</ul>` : `<div class="panel"><p>No weak spot stands out. Keep mixing ${isK() ? 'both' : 'all four'} kinds, then try a timed test.</p></div>`}
     <h2>Careful habits</h2>
     <div class="panel stat3"><div><b>${R.rush}</b>rushed misses (wrong in under ${RUSH_MS / 1000} seconds)</div><div><b>${R.easy}</b>misses on easy puzzles</div><div><b>${S.drill.best}</b>best clean streak in the Careful Drill</div></div>
-    <p class="muted">Careful Drill so far: ${S.drill.n} puzzles, ${S.drill.clean} with no mistake. The right answer was crossed out ${S.drill.xright} ${S.drill.xright === 1 ? 'time' : 'times'}.</p>
+    <p class="muted">Careful Drill so far: ${S.drill.n} ${S.drill.n === 1 ? 'puzzle' : 'puzzles'}, ${S.drill.clean} with no mistake. The right answer was crossed out ${S.drill.xright} ${S.drill.xright === 1 ? 'time' : 'times'}.</p>
     <h2>By puzzle kind</h2>
     <div class="panel bars">${TYPES.map(t => barRow(TNAME[t], S.by[t].ok, S.by[t].n, `Level ${S.lvl[t]} of 3${S.by[t].n ? ', about ' + Math.round(R.sec(t)) + ' sec each' : ''}`, R.weak === t)).join('')}</div>
-    <h2>Tests taken</h2>
-    <div class="panel">${S.tests.length ? S.tests.map(t => `<p><b>${t.ok} of ${t.n}</b> on the ${TEST[t.kind].name.toLowerCase()}, code ${t.code}, in ${fmtTime(t.secs)} <span class="muted">(${new Date(t.d).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })})</span></p>`).join('') : '<p>No tests yet.</p>'}</div>
+    <h2>Speed on right and wrong answers</h2>
+    ${speedPanel()}
+    <h2>By level</h2>
+    <p class="muted" style="margin-bottom:8px">Level 1 is the easiest. A red bar marks a level where fewer than 6 in 10 are right.</p>
+    ${levelPanel()}
+    <h2>Progress by day</h2>
+    <p class="muted" style="margin-bottom:8px">Share of puzzles answered right on the first try, for the last ${Math.min(14, Object.keys(S.days).length) || 14} days with practice. Tests count too. Daily test streak: ${dayStreak()}${S.daily.best ? ', best ' + S.daily.best : ''}.</p>
+    ${dayChart()}
+    ${S.partial ? '<p class="muted" style="font-size:15px">These three sections started counting with the update that added them, so they cover fewer puzzles than the totals above.</p>' : ''}
+    <h2>Look back at past work</h2>
+    <p class="muted" style="margin-bottom:8px">Review opens every puzzle with the answer your child gave, the right answer and why. The last 12 tests and 30 rounds are kept.</p>
+    <h3>Tests</h3>
+    <div class="panel">${S.tests.length ? S.tests.map((t, i) => `<p class="rep"><span><b>${t.ok} of ${t.n}</b> on the ${testName(t).toLowerCase()}, code ${t.code}, in ${fmtTime(t.secs)}<br><span class="muted">${whenStr(t.d)}</span></span>${t.sel && t.b === BUILD ? `<button class="btn quiet" data-rev="t:${i}">Review</button>` : '<span class="muted">Score only</span>'}</p>`).join('') : '<p>No tests yet.</p>'}</div>
+    <h3>Practice rounds and drills</h3>
+    <div class="panel">${S.hist.filter(h => h.items.length).length ? S.hist.map((h, i) => !h.items.length ? '' : `<p class="rep"><span><b>${h.items.filter(it => it[3]).length} of ${h.items.length}</b> right on the first try, ${histName(h)}<br><span class="muted">${whenStr(h.d)}</span></span>${h.b === BUILD ? `<button class="btn quiet" data-rev="h:${i}">Review</button>` : '<span class="muted">Score only</span>'}</p>`).join('') : '<p>No rounds yet. Each practice round and drill shows up here once a puzzle has been answered.</p>'}
+      ${S.tests.concat(S.hist).some(e => e.b !== BUILD) ? '<p class="muted" style="margin-top:8px;font-size:15px">"Score only" means the puzzles were made before the last Puzzle Gym update, so the pictures cannot be drawn again.</p>' : ''}</div>
     <h2>Reported puzzles</h2>
     <div class="panel">${S.reports.length ? S.reports.slice(0, 40).map((r, i) => `<p class="rep"><span><b>${TNAME[r.type] || r.type}</b>, level ${r.level} <span class="muted">(${r.kind})</span><br>${REASONS[r.reason] || r.reason} <span class="muted">${new Date(r.t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span></span><button class="btn quiet" data-showrep="${i}">Show it</button></p>`).join('') + `<div class="row" style="margin-top:10px"><button class="btn" data-act="copyreps">Copy all ${S.reports.length} reports</button><button class="btn quiet" data-act="clearreps">Clear the list</button><span class="muted" id="repsmsg" role="status"></span></div>` : '<p>None yet. After any answer, "Report this puzzle" saves that exact puzzle here.</p>'}
       <p class="muted" style="margin-top:8px;font-size:15px">${REPORT_URL ? 'Reports are also sent to the developer: the puzzle code and the reason, nothing else.' : 'Reports stay on this tablet. Use Copy to send them on.'}</p></div>
@@ -2392,23 +2799,34 @@ function report() {
       <div class="row"><button class="btn" data-key="mini">Mini test key</button><button class="btn" data-key="full">Full test key</button></div></div>
     <div class="row"><button class="btn" data-act="copy">Copy this report</button><button class="btn quiet" data-act="reset">Erase progress on this tablet</button><span class="muted" id="repmsg" role="status"></span></div>
     <p class="muted" style="font-size:15px;max-width:65ch">Puzzle Gym makes its own practice puzzles in the four styles used by nonverbal ability tests. It is not made or endorsed by Pearson, and it uses no real test questions. Scores here do not predict a test score.</p></section>`;
-  view.scrollTop = 0;
+  view.scrollTop = 0; wireChart();
 }
 function reportText() {
-  const R = reportData(), L = ['Puzzle Gym report', `${R.n} puzzles, ${R.n ? Math.round(100 * R.ok / R.n) : 0}% right on the first try, about ${Math.round(R.secs)} sec each`];
+  const R = reportData(), L = ['Puzzle Gym report, ' + GNAME[GRADE], `${R.n} puzzles, ${R.n ? Math.round(100 * R.ok / R.n) : 0}% right on the first try, about ${Math.round(R.secs)} sec each`];
   for (const t of TYPES) L.push(`${TNAME[t]}: ${S.by[t].ok} of ${S.by[t].n}, level ${S.lvl[t]}`);
   L.push(`Rushed misses: ${R.rush}. Misses on easy puzzles: ${R.easy}. Best clean streak: ${S.drill.best}. Right answers crossed out: ${S.drill.xright}`);
+  if (secOf(S.tm.ok) != null && secOf(S.tm.no) != null) L.push(`About ${Math.round(secOf(S.tm.ok))} sec on right answers, ${Math.round(secOf(S.tm.no))} sec on wrong answers`);
+  for (const t of TYPES) { const p = [1, 2, 3].filter(l => S.lv[t][l] && S.lv[t][l][1]).map(l => `level ${l}: ${S.lv[t][l][0]} of ${S.lv[t][l][1]}`); if (p.length) L.push(`${TNAME[t]} by level: ${p.join(', ')}`); }
+  L.push(`Daily test streak: ${dayStreak()}, best ${S.daily.best || 0}`);
   if (R.weak) L.push('Weakest kind: ' + TNAME[R.weak]);
   for (const t of R.tags) L.push(`Focus: ${TAGS[t.k][0]} (${t.count} misses)`);
-  for (const t of S.tests) L.push(`Test ${t.code} (${t.kind}): ${t.ok} of ${t.n} in ${fmtTime(t.secs)}`);
+  for (const t of S.tests) L.push(`Test ${t.code} (${t.daily ? 'daily' : t.kind}): ${t.ok} of ${t.n} in ${fmtTime(t.secs)}`);
   return L.join('\n');
 }
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-x],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-excheck],[data-dopt],[data-report],[data-reason],[data-showrep]'); if (!t || t.disabled) return;
+  const t = e.target.closest('[data-go],[data-test],[data-view],[data-opt],[data-x],[data-act],[data-watch],[data-key],[data-train],[data-reveal],[data-newex],[data-expick],[data-excheck],[data-dopt],[data-report],[data-reason],[data-showrep],[data-grade],[data-rev],[data-saysteps],[data-jump]'); if (!t || t.disabled) return;
   const d = t.dataset;
-  if (d.go) startPractice(d.go);
+  if (d.grade) setGrade(+d.grade);
+  else if (d.jump) jumpTo(+d.jump);
+  else if (d.act === 'flag') { const s = session; if (s && s.mode === 'test') { s.fl[s.i] = s.fl[s.i] ? 0 : 1; tone([s.fl[s.i] ? 440 : 520]); testFb(); paintPanel(); stash(); } }
+  else if (d.act === 'panel') { const s = session; if (s && s.mode === 'test') { s.panel = !s.panel; $('.play').classList.toggle('showpanel', s.panel); const pb = $('.pbtn'); if (pb) pb.setAttribute('aria-expanded', s.panel ? 'true' : 'false'); } }
+  else if (d.rev) { const p = d.rev.split(':'); review(p[0], +p[1]); }
+  else if (d.saysteps) { const p = lessons()[trainType].parts[+d.saysteps]; if (p) speak(p.title + '. ' + p.steps.join(' ')); }
+  else if (d.act === 'say') speak(lastSay);
+  else if (d.act === 'missed') { const on = $('#review').classList.toggle('onlymiss'); t.setAttribute('aria-pressed', on); if (!d.label) d.label = t.textContent; t.textContent = on ? 'Show all the puzzles' : d.label; }
+  else if (d.go) startPractice(d.go);
   else if (d.test) testIntro(d.test);
   else if (d.view) { if (d.view === 'report') report(); else goHome(); }
   else if (d.opt) choose(+d.opt);
@@ -2434,7 +2852,7 @@ document.addEventListener('click', e => {
   else if (d.act === 'clearreps') { S.reports = []; save(); report(); }
   else if (d.act === 'begin') beginTest();
   else if (d.act === 'back') { const s = session; if (s && s.mode === 'test' && s.i > 0) { leaveQ(); s.i--; s.q = s.qs[s.i]; s.t0 = Date.now(); renderQ(); } }
-  else if (d.act === 'firstopen') { const s = session, k = s.sel.findIndex(v => v == null); s.i = k; s.q = s.qs[k]; s.t0 = Date.now(); renderQ(); }
+  else if (d.act === 'firstopen') { const s = session, k = Math.max(0, s.sel.findIndex((v, j) => v == null || s.fl[j])); s.i = k; s.q = s.qs[k]; s.t0 = Date.now(); renderQ(); }
   else if (d.act === 'finish') { closeWatch(); finishTest(false); }
   else if (d.act === 'quit') goHome();
   else if (d.act === 'leave') { closeWatch(); home(); }
