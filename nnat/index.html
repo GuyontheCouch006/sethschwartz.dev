@@ -18,6 +18,12 @@
 <meta name="twitter:image" content="https://sethschwartz.dev/nnat/preview.jpg">
 <link rel="icon" type="image/png" href="https://sethschwartz.dev/nnat/icon.png">
 <link rel="apple-touch-icon" href="https://sethschwartz.dev/nnat/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e9eff7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzle Gym">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
@@ -330,6 +336,17 @@ svg.qbox.filled{animation:pop .35s ease-out}
 .ctable summary{cursor:pointer;color:var(--ink-soft);min-height:36px;display:flex;align-items:center}
 .ctable table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
 .ctable th,.ctable td{text-align:left;padding:4px 18px 4px 0;border-bottom:1px solid #dbe3ef;font-size:15px}
+
+/* add-to-home-screen sheet */
+.sheet .steps{margin:0}
+.tests .link+.link{padding-top:0}
+
+/* link to the Turn Trainer page */
+a.btn{text-decoration:none;color:inherit}
+.turnlink{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.turnlink>div{flex:1 1 260px;min-width:0}
+.turnlink h3{margin:0 0 4px}
+.turnlink p{margin:0}
 
 </style>
 </head>
@@ -2212,6 +2229,25 @@ function fillAnswer(root, q) {
 const stemHTML = (q, small) => q.type === 'pc' ? `<canvas class="pc-stem" width="${small ? 330 : 600}" height="${small ? 220 : 400}" role="img" aria-label="Picture with a piece missing"></canvas>` : q.stem;
 const optInner = (q, i, small) => q.type === 'pc' ? `<canvas class="pc-opt" data-i="${i}" width="${small ? 120 : 200}" height="${Math.round((small ? 120 : 200) / q.ar)}"></canvas>` : `<svg viewBox="0 0 100 100" aria-hidden="true">${q.options[i].svg}</svg>`;
 
+/* ---------- add to the home screen (website copy only: it carries the manifest) ---------- */
+const CAN_INSTALL = !!document.querySelector('link[rel="manifest"]');
+const standalone = () => !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; const b = $('#installlink'); if (b) b.hidden = true; toast('Puzzle Gym is on the home screen.'); });
+const installLink = () => CAN_INSTALL && !standalone() ? `<button class="link" id="installlink" data-act="install">Grown-ups: add Puzzle Gym to the home screen</button>` : '';
+function installSheet() {
+  if (installEvt) { const e = installEvt; installEvt = null; try { e.prompt(); } catch (err) { } return; }
+  const m = $('#modal'), ios = isIOS();
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ititle"><h2 id="ititle">Add to the home screen</h2>
+    <p>Puzzle Gym then opens from its own icon, fills the screen, and works without the internet.</p>
+    <ol class="steps">${(ios ? [`Tap the <b>Share</b> button in the browser's toolbar (a square with an arrow pointing up).`, `Tap <b>Add to Home Screen</b>.`, `Tap <b>Add</b>.`] : [`Open the browser's menu.`, `Tap <b>Install app</b> or <b>Add to Home screen</b>.`]).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
+    <p class="muted">${ios ? 'On an iPad or iPhone the home-screen app keeps its own stars and scores. Anything earned in the browser stays in the browser.' : 'No such choice in the menu? Then this browser cannot do it. Puzzle Gym still works here as a web page.'}</p>
+    <div class="row"><button class="btn go" data-act="close">Got it</button></div></div>`;
+  m.hidden = false; $('[data-act="close"]', m).focus({ preventScroll: true });
+}
+
 /* ---------- home ---------- */
 function home() {
   stopTimer(); hush(); if (session && session.timer) clearTimeout(session.timer); session = null; keyQs = []; unstash();
@@ -2242,6 +2278,7 @@ function home() {
         <button class="btn" data-test="mini">Mini test<small>12 puzzles, 8 minutes</small></button>
         <button class="btn" data-test="full">Full practice test<small>48 puzzles, 30 minutes</small></button>
         <button class="link" data-view="report">Grown-ups: see the report and answer keys</button>
+        ${installLink()}
       </aside>
     </div></section>`;
   for (const t of TYPES) paintQ($(`[data-go="${t}"]`), thumbs[t]);
@@ -2610,6 +2647,7 @@ function train(type) {
     <h1>Training</h1>
     <div class="row">${TYPES.map(t => `<button class="btn ${t === trainType ? 'blue' : ''}" data-train="${t}" aria-pressed="${t === trainType}">${TNAME[t]}</button>`).join('')}</div>
     <p class="lead">${L.what}</p>
+    ${CAN_INSTALL ? '<div class="panel turnlink"><div><h3>Turn Trainer</h3><p>Do turned shapes trip you up? Turn them with your own hands, step by step. No scores.</p></div><a class="btn go" href="turns/">Open the Turn Trainer</a></div>' : ''}
     ${L.parts.map((p, k) => `<div class="lesson"><h2>${p.title}</h2>${isK() ? `<button class="btn quiet saybtn" data-saysteps="${k}" aria-label="Hear the steps">${SPK}<span>Hear the steps</span></button>` : ''}<ol class="steps">${p.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${exampleItem(keyQs[k], k)}</div>`).join('')}
     <div class="panel"><h3>On test day</h3><ul class="tips"><li><b>Look</b> at the puzzle before you look at the answers.</li><li><b>Cross out</b> the answers that cannot be right.</li><li><b>Check</b> your pick against the puzzle before you move on. Easy puzzles count just as much as hard ones.</li><li>Stuck? Pick the best one left and move on.</li>${isK() ? '' : '<li>You get about half a minute for each puzzle.</li>'}<li>Try to answer every puzzle.</li></ul></div>
     <div class="row"><button class="btn go" data-go="${trainType}">Practice ${TNAME[trainType]}</button></div></section>`;
@@ -2680,7 +2718,7 @@ function saveReport(reason) {
 }
 /* reports leave the device only when a receiving address has been set up; they carry the puzzle id and reason, nothing about the child */
 function sendReports() {
-  if (!REPORT_URL) return;
+  if (!REPORT_URL || navigator.onLine === false) return;
   /* a report is retried on later visits until the receiver answers "ok", up to three tries per receiving address */
   S.reports.forEach(r => { if (r.u !== REPORT_URL) { r.u = REPORT_URL; r.tries = 0; } });
   const un = S.reports.filter(r => !r.sent && (r.tries || 0) < 3); if (!un.length) return;
@@ -2850,6 +2888,7 @@ document.addEventListener('click', e => {
   else if (d.showrep) showReport(+d.showrep);
   else if (d.act === 'copyreps') { const msg = $('#repsmsg'), txt = JSON.stringify({ build: BUILD, reports: S.reports.map(r => ({ id: r.id, kind: r.kind, type: r.type, level: r.level, reason: r.reason, t: r.t })) }); const fail = () => { msg.textContent = 'Could not copy on this tablet.'; }; try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = 'Copied.'; }, fail); } catch (err) { fail(); } }
   else if (d.act === 'clearreps') { S.reports = []; save(); report(); }
+  else if (d.act === 'install') installSheet();
   else if (d.act === 'begin') beginTest();
   else if (d.act === 'back') { const s = session; if (s && s.mode === 'test' && s.i > 0) { leaveQ(); s.i--; s.q = s.qs[s.i]; s.t0 = Date.now(); renderQ(); } }
   else if (d.act === 'firstopen') { const s = session, k = Math.max(0, s.sel.findIndex((v, j) => v == null || s.fl[j])); s.i = k; s.q = s.qs[k]; s.t0 = Date.now(); renderQ(); }
@@ -2868,6 +2907,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && watching) 
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeWatch(); });
 
 function start() { load(); bar(); if (!resume()) home(); sendReports(); }
+window.addEventListener('online', () => { try { sendReports(); } catch (e) { } });
+if (CAN_INSTALL && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
 const hot = window.claude && window.claude.hot;
 try { if (hot && hot.snapshot) hot.snapshot(() => ({})); } catch (e) { }
 if (hot && hot.ready) hot.ready(start); else start();
