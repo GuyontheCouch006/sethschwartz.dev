@@ -3,7 +3,9 @@
 const V = 'puzzlegym-1';
 const SHELL = V + '-shell', FONTS = V + '-fonts';
 const SCOPE = self.registration.scope;
-const PAGES = [SCOPE, SCOPE + 'index.html'];
+const TURNS = SCOPE + 'turns/';
+/* address asked for -> the address its saved copy is kept under */
+const PAGES = { [SCOPE]: SCOPE, [SCOPE + 'index.html']: SCOPE, [TURNS]: TURNS, [TURNS + 'index.html']: TURNS };
 const ASSETS = ['icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'manifest.webmanifest'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@700;800&display=swap';
 const CSS_HOST = 'fonts.googleapis.com', FILE_HOST = 'fonts.gstatic.com';
@@ -22,6 +24,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
     await c.add(new Request(SCOPE, { cache: 'reload' }));
+    await c.add(new Request(TURNS, { cache: 'reload' })).catch(() => { });
     await Promise.all(ASSETS.map(a => c.add(new Request(SCOPE + a, { cache: 'reload' })).catch(() => { })));
     try { await keepFonts(); } catch (err) { }
     await self.skipWaiting();
@@ -36,15 +39,15 @@ self.addEventListener('activate', e => {
 });
 
 /* the page: fresh copy when online, saved copy when offline or the network is slow */
-function page(e) {
+function page(e, key) {
   const fresh = (async () => {
     const res = await fetch(e.request);
-    if (res.ok && !res.redirected) { const c = await caches.open(SHELL); await c.put(SCOPE, res.clone()); }
+    if (res.ok && !res.redirected) { const c = await caches.open(SHELL); await c.put(key, res.clone()); }
     return res;
   })();
   e.waitUntil(fresh.catch(() => { }));
   return (async () => {
-    const saved = await (await caches.open(SHELL)).match(SCOPE);
+    const saved = await (await caches.open(SHELL)).match(key);
     if (!saved) return fresh;
     return Promise.race([fresh.catch(() => saved), new Promise(done => setTimeout(() => done(saved), 4000))]);
   })();
@@ -75,6 +78,6 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.host === CSS_HOST || u.host === FILE_HOST) { e.respondWith(font(e, r.url, u.host === CSS_HOST)); return; }
   if (!r.url.startsWith(SCOPE)) return;
-  if (r.mode === 'navigate') { if (PAGES.includes(u.origin + u.pathname)) e.respondWith(page(e)); return; }
+  if (r.mode === 'navigate') { const key = PAGES[u.origin + u.pathname]; if (key) e.respondWith(page(e, key)); return; }
   e.respondWith(asset(r));
 });

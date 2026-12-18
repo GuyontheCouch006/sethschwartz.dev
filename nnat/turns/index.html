@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Trainer</title>
+<meta name="claude:search" content="Turn Trainer is a hands-on practice page that teaches children how shapes turn. A child drags and turns shapes, turns one shape to match another, names what changed, follows a star from seat to seat, tells a turn from a mirror picture, and then predicts turns without help. Six short steps with big buttons, no scores and no test questions, in the Puzzle Gym look. Also called rotation training or mental rotation practice.">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#e9eff7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e9eff7;--grid:#d3deed;--card:#fff;--ink:#16264a;--soft:#44557a;--blue:#2463c9;--yellow:#f6c42d;--green:#3a9d6e;--display:'Grandstander','Trebuchet MS',system-ui,sans-serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);color:var(--ink);font-size:18px;line-height:1.4;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:35px 35px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.btn{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:10px 18px;font-family:var(--display);font-weight:700;font-size:19px;box-shadow:0 4px 0 var(--ink);min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--yellow)}
+.btn.quiet{box-shadow:none;background:transparent}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.right{background:var(--yellow)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:16px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:22px}
+.brand svg{width:32px;height:32px}
+.bar .what{font-family:var(--display);font-weight:700;font-size:18px;border:2.5px solid var(--ink);border-radius:999px;padding:2px 14px;background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.steps button{border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:6px 4px;min-height:56px;display:grid;gap:1px;justify-items:center;align-content:center;font-weight:700;font-size:14px;line-height:1.15}
+.steps button b{font-family:var(--display);font-size:20px}
+.steps button.on{background:var(--ink);color:#fff}
+.steps button.done b::after{content:' ✓'}
+@media (max-width:560px){.steps button span{display:none}.steps button{min-height:48px}}
+</style>
+<div class="wrap">
+<header class="bar">
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="17" height="17" rx="3" fill="#2463c9" stroke="#16264a" stroke-width="2.5"/><circle cx="21" cy="21" r="9" fill="#f6c42d" stroke="#16264a" stroke-width="2.5"/></svg>Puzzle Gym</span>
+  <span class="what">Turn Trainer</span><a href="../" style="margin-left:auto;font-weight:700;padding:11px 4px">Back to Puzzle Gym</a>
+</header>
+<nav class="steps" id="steps" aria-label="Training steps"></nav>
+
+<style>
+.stage{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:18px;display:grid;gap:14px;justify-items:center}
+.stage h1{font-size:30px;font-weight:800;justify-self:start}
+.coach{font-size:21px;justify-self:start;min-height:2.8em;max-width:38em}
+.coach b{font-family:var(--display)}
+.ti{width:32px;height:32px;vertical-align:-9px;flex:none}
+.ti path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+.ti path.h{fill:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.ti .ring{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.22}
+.ti .mid{fill:var(--ink);stroke:none}
+.btn .ti{width:40px;height:40px}
+.turns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:470px}
+.turns .btn{justify-content:flex-start;text-align:left;padding:6px 10px;line-height:1.15;font-size:17px}
+.board{display:grid;gap:12px;justify-items:center;width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
+.frame{width:100%;display:grid;gap:4px;justify-items:center}
+.frame.big{max-width:min(460px,56vh)}
+.cap{font-family:var(--display);font-weight:700;font-size:18px}
+.sq{position:relative;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:18px;background:var(--paper);overflow:hidden}
+.sq svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.drag .sq{touch-action:none;cursor:grab}
+.frame.match .sq{background:#fdf3cf;border-width:5px}
+.frame.nomatch .sq{opacity:.55}
+.spin,.mover{transform-box:view-box;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.1,.2,1)}
+.sq svg *{stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.c0{fill:#fff}.c1{fill:var(--c1,#2463c9)}.c2{fill:#f6c42d}.c3{fill:#3a9d6e}
+.ln{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ln.thick{stroke-width:8}
+.tap{fill:transparent;stroke:none!important}
+.star{fill:#f6c42d;stroke-width:2}
+.ghost{opacity:.16}
+.arc path{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1 7}
+.arc path.head{fill:var(--ink);stroke-dasharray:none;stroke-width:1.5}
+.seat{position:absolute;width:21%;height:21%;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed var(--soft);background:rgba(255,255,255,.75);padding:0}
+.seat.pick{border-style:solid;border-color:var(--ink);background:var(--grid)}
+.seat.hit{border:5px solid var(--ink);background:var(--yellow)}
+.picking .seat{pointer-events:none;opacity:.5}
+.picking .part *{pointer-events:all;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:58px}
+.extra:empty{display:none}
+.read{font-family:var(--display);font-weight:700;font-size:20px;text-align:center;min-height:1.3em}
+.goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.goals li{border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:16px;background:var(--card)}
+.goals li.ok{background:var(--yellow)}
+.goals li.ok::before{content:'✓ '}
+.dots{display:flex;gap:7px;justify-content:center;min-height:16px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card)}
+.dots i.f{background:var(--ink)}
+.tricks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.tricks div{border:3px solid var(--ink);border-radius:16px;padding:14px;background:var(--paper)}
+.tricks h3{font-size:21px;margin-bottom:6px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:820px;align-items:start}
+@media (max-width:640px){.trio{grid-template-columns:repeat(2,minmax(0,1fr))}.trio .start{grid-column:1/-1;max-width:48%;justify-self:center}}
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){
+  .wrap{max-width:1100px}
+  .stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"board title" "board coach" "board acts" "board extra" "board dots";column-gap:24px;align-items:start}
+  .stage[data-step="4"]{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+  .stage[data-step="6"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"title" "coach" "board" "acts" "extra" "dots"}
+  #title{grid-area:title}#coach{grid-area:coach;min-height:0}#board{grid-area:board}#acts{grid-area:acts;justify-content:flex-start}#extra{grid-area:extra}#extra .goals{justify-content:flex-start}#dots{grid-area:dots;justify-content:flex-start}
+  .frame.big{max-width:min(460px,calc(100vh - 236px))}
+  .stage[data-step="0"] .frame.big{max-width:min(460px,calc(100vh - 300px))}
+}
+@media (max-width:640px){.turns .btn{font-size:16px;padding:6px 8px;gap:6px}.btn .ti{width:34px;height:34px}.frame.big{max-width:min(100%,42vh)}.goals li{font-size:14px;padding:2px 10px}.tricks{grid-template-columns:minmax(0,1fr)}.stage h1{font-size:26px}.coach{font-size:19px}.btn{font-size:17px;padding:8px 14px}}
+</style>
+<main class="stage" id="stage">
+  <h1 id="title">Turn Trainer</h1>
+  <p class="coach" id="coach" aria-live="polite"></p>
+  <div class="board" id="board"></div>
+  <div class="acts" id="acts"></div>
+  <div class="extra" id="extra"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</main>
+
+<style>
+.grown{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:4px 18px}
+.grown summary{font-family:var(--display);font-weight:700;font-size:20px;padding:12px 0;cursor:pointer}
+.grown h3{font-size:19px;margin:14px 0 4px}
+.grown ul,.grown ol{margin:0 0 6px;padding-left:1.3em}
+.grown li{margin:3px 0}
+.grown .inner{padding-bottom:16px;max-width:44em}
+</style>
+<details class="grown">
+  <summary>For grown-ups: how to use this</summary>
+  <div class="inner">
+    <p>This is practice, not a test. Nothing is scored, and every guess is followed by the shape showing what really happens. Short and often beats long: about five to ten minutes a day.</p>
+    <h3>A one-week plan</h3>
+    <ol>
+      <li>Steps 1 and 2. Turning by hand, then turning to match a goal.</li>
+      <li>Steps 3 and 4. Naming what changed, then following the star from seat to seat.</li>
+      <li>Step 4 again, then Step 5. A turn or a mirror picture?</li>
+      <li>Step 6. Predicting with no star.</li>
+      <li>Steps 4 to 6 again. It should feel quicker.</li>
+    </ol>
+    <h3>Words that help</h3>
+    <ul>
+      <li>"Find the part that points."</li>
+      <li>"One seat over. Which way?"</li>
+      <li>"Is it a turn, or a mirror picture?"</li>
+    </ul>
+    <h3>At the table</h3>
+    <p>Trace a shape on tracing paper or baking paper. Turn the tracing a quarter turn and lay it over a drawing to see if it matches. After a few rounds, ask for a guess before the paper turns.</p>
+    <h3>Let them move</h3>
+    <p>Tilting the head, turning a hand in the air, or turning the tablet is fine. Moving is how the picture in the head gets built. It fades on its own.</p>
+  </div>
+</details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const KEY = 'turntrainer.v1';
+const SEATS = [[0, -50], [50, 0], [0, 50], [-50, 0]], SEATNAME = ['top seat', 'right seat', 'bottom seat', 'left seat'];
+const mod4 = n => ((n % 4) + 4) % 4;
+const TURN = { 1: 'Quarter turn right', '-1': 'Quarter turn left', 2: 'Half turn' };
+const WHY = { 1: 'One seat over, the way clock hands go.', '-1': 'One seat over, the other way from clock hands.', 2: 'Two seats. Straight across.' };
+const ICON = t => { const h = Math.abs(t) === 2; return `<svg class="ti" viewBox="-16 -16 32 32" aria-hidden="true"><circle class="ring" r="11"/><circle class="mid" r="1.6"/><g${t < 0 ? ' transform="scale(-1 1)"' : ''}><path d="${h ? 'M0 -11A11 11 0 0 1 0 11' : 'M0 -11A11 11 0 0 1 11 0'}"/><path class="h" d="${h ? 'M-7.5 11l8.5 -6v12z' : 'M11 7.5l-6 -8.5h12z'}"/></g></svg>`; };
+const TBTN = [[-1, 'Quarter turn left'], [1, 'Quarter turn right'], [-2, 'Half turn left'], [2, 'Half turn right']];
+const turnBtns = act => `<div class="turns">${TBTN.map(([t, n]) => `<button class="btn" data-act="${act}" data-t="${t}">${ICON(t)}<span>${n}</span></button>`).join('')}</div>`;
+const starAt = s => `<path class="star" transform="translate(${SEATS[s][0]} ${SEATS[s][1]})" d="M0 -9.4L2.3 -3.2L8.9 -2.9L3.7 1.2L5.5 7.6L0 3.9L-5.5 7.6L-3.7 1.2L-8.9 -2.9L-2.3 -3.2Z"/>`;
+const arcFrom = (seat, t) => `<g class="arc" transform="rotate(${seat * 90}) scale(${t < 0 ? -1 : 1} 1)"><path d="${Math.abs(t) === 2 ? 'M0 -67A67 67 0 0 1 0 67' : 'M0 -67A67 67 0 0 1 67 0'}"/><path class="head" d="${Math.abs(t) === 2 ? 'M-8 67l12 -7v14z' : 'M67 8l-7 -12h14z'}"/></g>`;
+
+/* shapes: drawn around (0,0); "main" is the seat the pointing part sits in when the shape is upright */
+const S = {
+  arrow: { main: 0, svg: '<path class="c1" d="M0 -50L26 -14H9V40H-9V-14H-26Z"/>' },
+  rocket: { main: 0, svg: '<path class="c2" d="M-16 26L-30 42V20L-16 8ZM16 26L30 42V20L16 8Z"/><path class="c0" d="M0 -50C12 -38 16 -22 16 -8V30H-16V-8C-16 -22 -12 -38 0 -50Z"/><path class="c1" d="M0 -50C7 -43 11 -35 13.5 -26H-13.5C-11 -35 -7 -43 0 -50Z"/><circle class="c2" cx="0" cy="-6" r="7"/>' },
+  house: { main: 0, svg: '<rect class="c2" x="-24" y="-10" width="48" height="50"/><path class="c1" d="M0 -50L34 -10H-34Z"/><rect class="c0" x="-7" y="16" width="14" height="24"/>' },
+  mug: { main: 1, svg: '<g class="part" data-seat="0" data-name="the steam"><path class="ln" d="M-14 -33C-20 -40 -8 -45 -14 -54M2 -33C-4 -40 8 -45 2 -54"/><circle class="tap" cx="-6" cy="-46" r="18"/></g><g class="part" data-seat="1" data-name="the handle"><path class="ln thick" d="M16 -16C62 -22 62 22 16 16"/><circle class="tap" cx="48" cy="0" r="20"/></g><rect class="c1" x="-28" y="-27" width="44" height="54" rx="5"/>' },
+  key: { main: 0, svg: '<path class="c1" d="M-4 -22H4V44H-4Z"/><path class="c1" d="M4 20H18V28H4ZM4 33H14V41H4Z"/><circle class="c1" cx="0" cy="-34" r="15"/><circle class="c0" cx="0" cy="-34" r="6"/>' },
+  F: { svg: '<path class="c1" d="M-20 -44H26V-28H-2V-10H16V6H-2V44H-20Z"/>' },
+  flag: { svg: '<rect class="c0" x="-18" y="38" width="28" height="8" rx="2"/><rect class="c0" x="-7" y="-46" width="6" height="86"/><path class="c1" d="M-1 -44L40 -28L-1 -12Z"/>' }
+};
+const PART = {
+  tri: ['the blue triangle', '<path class="c1" d="M0 -63L14 -40H-14Z"/>'],
+  dot: ['the yellow dot', '<circle class="c2" cx="0" cy="-50" r="12"/>'],
+  bar: ['the green bar', '<rect class="c3" x="-15" y="-57" width="30" height="14" rx="3"/>']
+};
+const tile = parts => parts.map(([k, s]) => `<g class="part" data-seat="${s}" data-name="${PART[k][0]}" transform="rotate(${s * 90})"><rect class="c0" x="-3.5" y="-42" width="7" height="20"/>${PART[k][1]}<circle class="tap" cx="0" cy="-48" r="18"/></g>`).join('') + '<rect class="c0" x="-24" y="-24" width="48" height="48" rx="6"/>';
+
+function frame(id, inner, o = {}) {
+  const seats = o.seats ? SEATS.map((p, i) => `<button class="seat" data-seat="${i}" aria-label="${SEATNAME[i]}" style="left:${(p[0] + 76) / 1.52}%;top:${(p[1] + 76) / 1.52}%"></button>`).join('') : '';
+  return `<div class="frame ${o.cls || ''}" id="${id}"${o.attr || ''}>${o.label ? `<div class="cap">${o.label}</div>` : ''}<div class="sq">${seats}<svg viewBox="-76 -76 152 152" aria-hidden="true"><g class="arcslot"></g>${o.ghost ? `<g class="ghost">${o.ghost}</g>` : ''}<g class="mover"><g class="spin">${inner}</g></g></svg></div>${o.under || ''}</div>`;
+}
+function pose(id, p = {}, instant) {
+  const f = $('#' + id); if (!f) return;
+  const sp = $('.spin', f), mv = $('.mover', f);
+  if (instant) sp.style.transition = mv.style.transition = 'none';
+  sp.style.transform = `rotate(${p.ang || 0}deg)${p.flip ? ' scaleX(-1)' : ''}`;
+  mv.style.transform = `translate(${p.dx || 0}px,${p.dy || 0}px)`;
+  if (p.color) f.style.setProperty('--c1', p.color); else f.style.removeProperty('--c1');
+  if (instant) { sp.getBoundingClientRect(); sp.style.transition = mv.style.transition = ''; }
+}
+
+let P = { done: [0, 0, 0, 0, 0, 0] };
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.done)) { if (j.done.length === 6) P = j; else if (j.done.length === 5) P = { done: [j.done[0], 0, j.done[1], j.done[2], j.done[3], j.done[4]] }; } } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } };
+let step = 0, st = {}, timers = [];
+const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+const say = h => { $('#coach').innerHTML = h; };
+const acts = h => { $('#acts').innerHTML = h; };
+const dots = (n, i) => { $('#dots').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'f' : ''}"></i>`).join(''); };
+const NAMES = ['Turn it', 'Make it match', 'What changed?', 'Musical chairs', 'Turn or flip?', 'In your head'];
+function nav() { $('#steps').innerHTML = NAMES.map((n, i) => `<button data-go="${i}" class="${i === step ? 'on' : ''}${P.done[i] ? ' done' : ''}"${i === step ? ' aria-current="step"' : ''} aria-label="Step ${i + 1}: ${n}${P.done[i] ? ', done' : ''}"><b>${i + 1}</b><span>${n}</span></button>`).join(''); }
+function go(i) { timers.forEach(clearTimeout); timers = []; step = i; st = {}; nav(); $('#dots').innerHTML = ''; $('#extra').innerHTML = ''; $('#stage').dataset.step = i; $('#title').textContent = i < 6 ? `Step ${i + 1}: ${NAMES[i]}` : 'You know your turns'; [s1, sm, s2, s3, s4, s5, fin][i](); }
+function finishStep(msg) { P.done[step] = 1; save(); nav(); say(msg); acts(`<button class="btn" data-act="again">Do this step again</button><button class="btn go" data-act="nextstep">${step < 5 ? 'Next: ' + NAMES[step + 1] : 'See what you learned'}</button>`); }
+
+/* words for a turn of so many degrees (right is positive) */
+function turnWords(ang) {
+  const r = ang % 360, a = Math.abs(r), way = r > 0 ? 'right' : 'left';
+  return a === 0 ? (ang === 0 ? 'no turn yet' : 'all the way around') : a === 90 ? `a quarter turn ${way}` : a === 180 ? 'a half turn' : `a three-quarter turn ${way}`;
+}
+/* drag a shape round its middle; it settles on the nearest quarter turn */
+function dragTurn(fid, get, set) {
+  const sq = $('#' + fid + ' .sq'); let last = null, live = 0;
+  const at = e => { const r = sq.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  sq.addEventListener('pointerdown', e => { if (st.lock) return; last = at(e); live = get(); try { sq.setPointerCapture(e.pointerId); } catch (err) { } });
+  sq.addEventListener('pointermove', e => { if (last == null) return; const a = at(e); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; live += d; pose(fid, { ang: live }, true); });
+  const up = () => { if (last == null) return; last = null; set(Math.round(live / 90) * 90); };
+  sq.addEventListener('pointerup', up); sq.addEventListener('pointercancel', up);
+}
+
+/* ---------- 1. turn it yourself ---------- */
+function s1() {
+  const names = ['arrow', 'rocket', 'house', 'mug', 'key'];
+  st = { i: 0, ang: 0, g: [0, 0, 0, 0], fin: false };
+  const read = () => {
+    const r = st.ang % 360, a = Math.abs(r), way = r > 0 ? 'right' : 'left', other = r > 0 ? 'left' : 'right';
+    $('#read').textContent = st.ang === 0 ? 'This is the start.' : a === 0 ? 'All the way around. Back at the start.' : a === 90 ? `A quarter turn ${way}.` : a === 180 ? 'A half turn. It is upside down.' : `A three-quarter turn ${way}. It looks the same as a quarter turn ${other}.`;
+    if (a === 90) st.g[0] = 1; if (a === 180) st.g[1] = 1; if (a === 270) st.g[2] = 1; if (a === 0 && st.ang !== 0) st.g[3] = 1;
+    $('#goals').innerHTML = ['Quarter turn', 'Half turn', 'Three-quarter turn', 'All the way around'].map((t, k) => `<li class="${st.g[k] ? 'ok' : ''}">${t}</li>`).join('');
+    if (!st.fin && st.g.every(Boolean)) { st.fin = true; P.done[0] = 1; save(); nav(); say('You made every kind of turn. It was the same shape the whole time. Only the way it points changed.'); btns(true); }
+  };
+  const btns = done => acts(`${turnBtns('turn')}<button class="btn quiet" data-act="newshape">New shape</button>${done ? '<button class="btn go" data-act="nextstep">Next: Make it match</button>' : ''}`);
+  const draw = () => {
+    const sh = S[names[st.i % names.length]]; st.ang = 0;
+    $('#board').innerHTML = frame('f1', sh.svg, { ghost: sh.svg, cls: 'big drag' }) + '<p class="read" id="read"></p>';
+    pose('f1', {}, true); read();
+    dragTurn('f1', () => st.ang, a => { st.ang = a; pose('f1', { ang: a }); read(); });
+  };
+  st.on = {
+    turn(b) { st.ang += 90 * +b.dataset.t; pose('f1', { ang: st.ang }); read(); },
+    newshape() { st.i++; draw(); }
+  };
+  say('Drag the shape, or tap a turn button. The curved arrows show which way each one goes. The pale shape is where it started.');
+  $('#extra').innerHTML = '<ul class="goals" id="goals" aria-label="Turns to try"></ul>';
+  btns(false); draw();
+}
+
+/* ---------- 2. make it match ---------- */
+function sm() {
+  /* shape, where yours starts, where the goal sits (degrees, right is positive) */
+  const R = [['arrow', 0, 90], ['rocket', 0, 180], ['house', 0, 270], ['mug', 0, 90], ['key', 90, 270], ['F', 180, 90], ['flag', 270, 180]];
+  st = { r: 0, ang: 0, lock: false };
+  const btns = () => acts(turnBtns('turn'));
+  const moved = () => {
+    const [, a0, goal] = R[st.r], net = st.ang - a0; pose('fy', { ang: st.ang });
+    $('#read').textContent = net === 0 ? 'You have not turned it yet.' : `So far: ${turnWords(net)}.`;
+    if ((((st.ang - goal) % 360) + 360) % 360 !== 0) return;
+    st.lock = true; $$('#acts .btn').forEach(x => { x.disabled = true; });
+    later(() => {
+      $('#fy').classList.add('match'); $('#fg').classList.add('match');
+      const a = Math.abs(net % 360);
+      say(`<b>It matches.</b> You made ${turnWords(net)}.${a === 270 ? ` A quarter turn ${net > 0 ? 'left' : 'right'} gets there too.` : ''}`);
+      acts('<button class="btn go" data-act="next">Next one</button>'); dots(R.length, st.r + 1);
+    }, 750);
+  };
+  const draw = () => {
+    const [sh, a0, goal] = R[st.r]; st.lock = false; st.ang = a0;
+    $('#board').innerHTML = `<div class="pair">${frame('fy', S[sh].svg, { label: 'Yours', cls: 'drag' })}${frame('fg', S[sh].svg, { label: 'Goal' })}</div><p class="read" id="read">You have not turned it yet.</p>`;
+    pose('fy', { ang: a0 }, true); pose('fg', { ang: goal }, true); dots(R.length, st.r); btns();
+    dragTurn('fy', () => st.ang, a => { st.ang = a; moved(); });
+    say('Turn <b>Yours</b> until it looks just like the <b>Goal</b>. Drag it, or tap a turn button.');
+  };
+  st.on = {
+    turn(b) { if (st.lock) return; st.ang += 90 * +b.dataset.t; moved(); },
+    next() { st.r++; if (st.r >= R.length) return finishStep('You can get to any goal by turning. Sometimes a turn left is shorter, and sometimes a turn right is.'); draw(); }
+  };
+  draw();
+}
+
+/* ---------- 3. what changed? ---------- */
+function s2() {
+  const R = [['mug', 'turn', { ang: 90 }], ['key', 'slide', { dx: 24, dy: -22 }], ['flag', 'flip', { flip: true }], ['F', 'color', { color: '#d9532b' }], ['F', 'turn', { ang: -90 }], ['mug', 'flip', { flip: true }], ['key', 'turn', { ang: 180 }]];
+  const WORD = { slide: 'It slid. It points the same way. It only moved over.', turn: 'It turned. Find the part that points: it points a new way now.', flip: 'It flipped. That is a mirror picture. No turn can make it.', color: 'Only the color changed. It did not move at all.' };
+  st = { r: 0, lock: false };
+  const play = () => { pose('fa', {}, true); later(() => pose('fa', R[st.r][2]), 80); };
+  const draw = () => {
+    const [sh, , after] = R[st.r]; st.lock = false;
+    $('#board').innerHTML = `<div class="pair">${frame('fb', S[sh].svg, { label: 'Before' })}${frame('fa', S[sh].svg, { label: 'After' })}</div>`;
+    pose('fa', after, true); dots(R.length, st.r);
+    say('Look at Before and After. What happened to the shape? Tap <b>Show me</b> to watch it happen.');
+    acts(['slide:It slid', 'turn:It turned', 'flip:It flipped', 'color:New color'].map(x => `<button class="btn" data-act="pick" data-k="${x.split(':')[0]}">${x.split(':')[1]}</button>`).join('') + '<button class="btn quiet" data-act="show">Show me</button>');
+  };
+  st.on = {
+    show() { if (!st.lock) say('Watch the After box. What happened to the shape?'); play(); },
+    pick(b) {
+      if (st.lock) return; st.lock = true; const kind = R[st.r][1]; play();
+      say((b.dataset.k === kind ? '<b>Yes.</b> ' : '<b>Watch.</b> ') + WORD[kind]);
+      $$('#acts [data-act="pick"]').forEach(x => { x.disabled = true; if (x.dataset.k === kind) x.classList.add('right'); });
+      $('#acts').insertAdjacentHTML('beforeend', '<button class="btn go" data-act="next">Next one</button>'); dots(R.length, st.r + 1);
+    },
+    next() { st.r++; if (st.r >= R.length) return finishStep('That is the first skill: spotting a turn. A turn makes the pointing part point a new way. A flip makes a mirror picture.'); draw(); }
+  };
+  draw();
+}
+
+/* shared: guess a seat, then watch the truth */
+function guess(fid, s, cur, t, ang0, named) {
+  if (st.lock) return; st.lock = true;
+  const f = $('#' + fid), target = mod4(cur + t);
+  $(`.seat[data-seat="${s}"]`, f).classList.add('pick');
+  pose(fid, { ang: ang0 + t * 90 });
+  later(() => {
+    $$('.seat', f).forEach(x => x.classList.remove('pick')); $(`.seat[data-seat="${target}"]`, f).classList.add('hit');
+    $('.arcslot', f).innerHTML = arcFrom(cur, t);
+    say((s === target ? '<b>Yes.</b> ' : `<b>It landed in the ${SEATNAME[target]}.</b> `) + WHY[t]);
+    acts('<button class="btn go" data-act="next">Next one</button>'); dots(st.n, st.r + 1);
+  }, 850);
+}
+
+/* ---------- 4. musical chairs ---------- */
+function s3() {
+  const R = [['arrow', 0, 1], ['rocket', 0, 1], ['house', 1, 1], ['mug', 0, -1], ['key', 2, 2], ['arrow', 3, -1], ['house', 1, 2]];
+  st = { r: -1, n: R.length, q: 0, presses: 0, lock: false };
+  const demoActs = () => acts(`${turnBtns('d')}${st.presses >= 3 ? '<button class="btn go" data-act="next">Now I guess first</button>' : ''}`);
+  const draw = () => {
+    const [sh, q0, t] = R[st.r], m = S[sh].main; st.lock = false; st.cur = mod4(m + q0); st.t = t; st.ang0 = q0 * 90;
+    $('#board').innerHTML = frame('f3', S[sh].svg + starAt(m), { seats: true, cls: 'big' }); pose('f3', { ang: st.ang0 }, true);
+    dots(R.length, st.r); acts('');
+    say(`${ICON(t)} <b>${TURN[t]}.</b> Which seat will the star land in? Tap the seat.`);
+  };
+  st.on = {
+    d(b) {
+      if (st.busy) return; st.busy = true; const t = +b.dataset.t, from = mod4(st.q); st.q += t; st.presses++;
+      $$('#f3 .seat').forEach(x => x.classList.remove('hit')); $('#f3 .arcslot').innerHTML = '';
+      pose('f3', { ang: st.q * 90 });
+      later(() => { st.busy = false; $(`#f3 .seat[data-seat="${mod4(st.q)}"]`).classList.add('hit'); $('#f3 .arcslot').innerHTML = arcFrom(from, t); say(`<b>${TBTN.find(x => x[0] === t)[1]}.</b> The star moved ${Math.abs(t) === 2 ? '<b>two seats</b>. Straight across, whichever way it turns.' : t === 1 ? '<b>one seat</b>, the way clock hands go.' : '<b>one seat</b>, the other way from clock hands.'}`); demoActs(); }, 800);
+    },
+    next() { st.r++; if (st.r >= R.length) return finishStep('That is the trick: you do not have to turn the whole picture in your head. Watch one part and move it one seat, or two for a half turn.'); draw(); }
+  };
+  st.seat = s => { if (st.r < 0) return; guess('f3', s, st.cur, st.t, st.ang0); };
+  $('#board').innerHTML = frame('f3', S.arrow.svg + starAt(0), { seats: true, cls: 'big' }); pose('f3', {}, true);
+  $('#f3 .seat[data-seat="0"]').classList.add('hit');
+  say('The four circles are seats. The star sits in the top seat. Tap a turn and watch which seat the star moves to.');
+  demoActs();
+}
+
+/* ---------- 5. turn or flip? ---------- */
+function s4() {
+  const R = [['F', 90, 0, 0], ['flag', 180, 0, 1], ['mug', 270, 90, 1], ['key', 90, 180, 0], ['F', 180, 270, 1]], L = ['A', 'B'];
+  st = { r: 0, lock: false };
+  const draw = () => {
+    const [sh, ta, fa, c] = R[st.r]; st.lock = false;
+    const one = i => frame('c' + i, S[sh].svg, { label: L[i], attr: ` data-act="choose" data-i="${i}"`, under: `<button class="btn" data-act="choose" data-i="${i}">${L[i]} is the turn</button>` });
+    $('#board').innerHTML = `<div class="trio">${frame('fs', S[sh].svg, { label: 'Start', cls: 'start' })}${one(0)}${one(1)}</div>`;
+    pose('fs', {}, true); pose('c' + c, { ang: ta }, true); pose('c' + (1 - c), { ang: fa, flip: true }, true);
+    dots(R.length, st.r); acts('');
+    say('One of these is the Start shape after a turn. The other is a mirror picture. Which one can you make by turning?');
+  };
+  st.on = {
+    choose(b) {
+      if (st.lock) return; st.lock = true; const i = +b.dataset.i, [, ta, , c] = R[st.r];
+      $$('#board .btn').forEach(x => { x.disabled = true; });
+      say('Let us test it. Watch the Start shape turn, one quarter at a time.');
+      for (let k = 1; k <= 4; k++) later(() => {
+        pose('fs', { ang: k * 90 });
+        later(() => {
+          if (k * 90 === ta) { $('#c' + c).classList.add('match'); say(`<b>It matches ${L[c]}.</b> Keep watching. Does it ever match ${L[1 - c]}?`); }
+          if (k === 4) {
+            $('#c' + (1 - c)).classList.add('nomatch');
+            say(i === c ? `<b>Yes.</b> A turn makes ${L[c]}. The Start shape went all the way around and never matched ${L[1 - c]}. ${L[1 - c]} is a mirror picture.` : `<b>${L[i]} is a mirror picture.</b> The Start shape went all the way around and never matched it. ${L[c]} is the turn.`);
+            acts('<button class="btn go" data-act="next">Next one</button>'); dots(R.length, st.r + 1);
+          }
+        }, 800);
+      }, 400 + (k - 1) * 1500);
+    },
+    next() { st.r++; if (st.r >= R.length) return finishStep('Try it with your hands. Hold up your left hand and turn it any way you like. It never becomes your right hand. Mirror pictures are like that.'); draw(); }
+  };
+  draw();
+}
+
+/* ---------- 6. in your head ---------- */
+function s5() {
+  const R = [
+    { svg: tile([['tri', 0], ['dot', 1]]), t: 1, pick: true }, { svg: tile([['bar', 2], ['tri', 3], ['dot', 0]]), t: 2, pick: true },
+    { svg: tile([['dot', 1], ['bar', 0]]), t: -1, seat: 1, name: PART.dot[0] }, { svg: tile([['tri', 2], ['dot', 3], ['bar', 1]]), t: 1, seat: 2, name: PART.tri[0] },
+    { svg: tile([['bar', 3], ['dot', 2]]), t: 2, seat: 3, name: PART.bar[0] }, { svg: S.mug.svg, t: -1, seat: 1, name: 'the handle' }
+  ];
+  st = { r: 0, n: R.length, lock: false, cur: null };
+  const ask = (name, pre = '') => say(`${pre}${ICON(st.t)} <b>${TURN[st.t]}.</b> Where will ${name} land? Tap a seat.`);
+  const choose = (seat, name) => { if (st.cur != null) return; st.cur = seat; $('#f5').classList.remove('picking'); $('#f5 .spin').insertAdjacentHTML('beforeend', starAt(seat)); acts(''); ask(name); };
+  const draw = () => {
+    const q = R[st.r]; st.lock = false; st.t = q.t; st.cur = q.pick ? null : q.seat;
+    $('#board').innerHTML = frame('f5', q.svg, { seats: true, cls: 'big' + (q.pick ? ' picking' : '') }); pose('f5', {}, true); dots(R.length, st.r);
+    if (q.pick) { say('Pick one part to watch. Tap it on the shape, or tap its button.'); acts($$('#f5 .part').map(p => `<button class="btn" data-act="part" data-seat="${p.dataset.seat}" data-name="${p.dataset.name}">Watch ${p.dataset.name}</button>`).join('')); }
+    else { acts(''); ask(`<b>${q.name}</b>`, 'No star this time. '); }
+  };
+  st.on = {
+    part(b) { choose(+b.dataset.seat, 'your part'); },
+    next() { st.r++; if (st.r >= R.length) return finishStep('You did that with no star. Pick a part, move it one seat or two, and you know where the whole shape ends up.'); draw(); }
+  };
+  st.part = el => choose(+el.dataset.seat, 'your part');
+  st.seat = s => { if (st.cur == null) return say('First pick a part to watch. Tap it on the shape.'); guess('f5', s, st.cur, st.t, 0); };
+  draw();
+}
+
+/* ---------- the end ---------- */
+function fin() {
+  $('#board').innerHTML = '<div class="tricks"><div><h3>1. Find the pointer</h3><p>Pick one part that sticks out. If it points a new way, the shape turned.</p></div><div><h3>2. Move it one seat</h3><p>Quarter turn: one seat over. Half turn: two seats, straight across.</p></div><div><h3>3. Watch for mirrors</h3><p>A mirror picture looks close, but no turn can make it.</p></div></div>';
+  say('Three tricks to keep. Come back tomorrow and the steps will feel quicker.');
+  acts('<button class="btn go" data-go="0">Start again from Step 1</button><button class="btn" data-go="3">Practice Musical chairs</button>');
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) return go(+g.dataset.go);
+  const seat = e.target.closest('.seat'); if (seat && st.seat) return st.seat(+seat.dataset.seat);
+  const a = e.target.closest('[data-act]');
+  if (a) { const k = a.dataset.act; if (k === 'nextstep') return go(step + 1); if (k === 'again') return go(step); if (st.on && st.on[k]) return st.on[k](a); }
+  const part = e.target.closest('.part'); if (part && st.part) st.part(part);
+});
+const first = P.done.indexOf(0); go(first < 0 ? 0 : first);
+})();
+</script>
+</body>
+</html>
