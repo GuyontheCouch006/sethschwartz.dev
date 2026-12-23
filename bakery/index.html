@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Little Batch Bakery</title>
-<meta name="description" content="Run your own bakery. Take a cookie order, scale the recipe, measure with cups, spoons and a kitchen scale, then mix, bake, sell, make change and count the till. Math practice for grades 3 to 5.">
+<meta name="description" content="Run your own bakery. Take orders from the line before customers lose patience, plan one big bake, measure with cups, spoons and a kitchen scale, then bake, serve, make change and count the till. Math practice for grades 3 to 5.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Little Batch Bakery">
-<meta property="og:description" content="Run your own bakery. Take a cookie order, scale the recipe, measure with cups, spoons and a kitchen scale, then mix, bake, sell, make change and count the till. Math practice for grades 3 to 5.">
+<meta property="og:description" content="Run your own bakery. Take orders from the line before customers lose patience, plan one big bake, measure with cups, spoons and a kitchen scale, then bake, serve, make change and count the till. Math practice for grades 3 to 5.">
 <meta property="og:url" content="https://sethschwartz.dev/bakery/">
 <meta name="theme-color" content="#DDEFE6">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
-/* Layout: a top row (today's order, cash, reviews), then the shop scene (storefront with the line outside,
+/* Layout: a top row (day progress, cash, reviews, next-customer clock), then the shop scene (storefront with the line outside,
    kitchen stations inside), then one work bench for the current station.
    Anything written down (ticket, recipe card, receipt, ledger) is a paper slip in typewriter type. */
 :root{
@@ -274,10 +274,41 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .keys .ok{background:var(--berry);color:var(--on-berry);font-size:1.1rem}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* stations, tickets, patience */
+.lbl{font:700 .8rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--cocoa-soft)}
+.stats .clock{background:var(--butter)}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stn{border:3px solid var(--cocoa);border-radius:14px;background:var(--paper);padding:7px 10px;min-height:56px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0}
+.stn b{font:600 1.05rem/1.15 var(--font-display)}
+.stn span{font-size:.82rem;color:var(--cocoa-soft);overflow-wrap:anywhere}
+.stn[aria-current="true"]{background:var(--cocoa);color:var(--paper)}
+.stn[aria-current="true"] span{color:var(--butter)}
+.stn.hint:not([aria-current="true"]){background:var(--butter);box-shadow:0 4px 0 var(--cocoa);animation:nudge .9s ease-in-out infinite alternate}
+@keyframes nudge{to{transform:translateY(-3px)}}
+@media (max-width:620px){.stations{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hot{position:absolute;top:22%;bottom:4%;background:none;border:0;padding:0;cursor:pointer;z-index:5;border-radius:10px}
+.hot:hover{background:rgba(255,210,87,.25)}
+.sp .fig{display:block;width:100%;height:100%}
+.pat{display:block;background:var(--paper);border:1.5px solid var(--cocoa);border-radius:4px;overflow:hidden}
+.pat b{display:block;height:100%;width:100%;background:var(--good)}
+.pat.warn b{background:#D99A00}
+.pat.low b{background:var(--bad)}
+.sp .pat{position:absolute;left:4%;right:4%;top:-11%;height:8%;min-height:5px}
+.sp .tix{position:absolute;top:-36%;left:50%;transform:translateX(-50%);background:var(--paper);border:1.5px solid var(--cocoa);font:700 11px/1.3 var(--font-slip);padding:0 4px;white-space:nowrap}
+.sp .tix:empty,.sp.gone .pat,.sp.gone .tix{display:none}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.tk{background:var(--paper);border:2px dashed var(--cocoa-soft);padding:10px;display:flex;flex-direction:column;gap:6px;font-family:var(--font-slip);font-size:.92rem}
+.tk .tkq{font:700 1.7rem/1 var(--font-slip)}
+.tk .pat{height:9px}
+.orders{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ord{font:700 1.3rem var(--font-slip);background:var(--paper);border:2px dashed var(--cocoa-soft);padding:4px 10px}
+.plus{font:600 1.3rem var(--font-display)}
+.s-truck.go{animation:deliver2 3s ease-in-out}
+@keyframes deliver2{0%{left:-16%}40%,62%{left:9%}100%{left:-16%}}
 </style>
 </head>
 <body>
-
 <div class="app">
   <header class="top">
     <h1 class="sr" id="shopName">Little Batch Bakery</h1>
@@ -286,10 +317,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div><dt>Day</dt><dd id="stDay">1</dd></div>
       <div><dt>Cash</dt><dd id="stCash">$25.00</dd></div>
       <div><dt>Reviews</dt><dd id="stRep">None yet</dd></div>
+      <div class="clock"><dt>Next customer</dt><dd id="stNext">0:00</dd></div>
     </dl>
+    <button class="chipbtn" id="pauseBtn" data-act="pause" aria-pressed="false">Pause clock</button>
     <button class="chipbtn" id="sndBtn" data-act="sound" aria-pressed="true">Sound on</button>
   </header>
-  <div class="scenewrap" id="sceneWrap"><div class="scene" id="scene" role="img" aria-label="Your bakery"></div></div>
+  <div class="scenewrap" id="sceneWrap"><div class="scene" id="scene" role="group" aria-label="Your bakery"></div></div>
+  <nav class="stations" id="nav" aria-label="Stations in your bakery"></nav>
   <main id="stage" tabindex="-1"></main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -309,6 +343,8 @@ function amt(x,unit){const many=x>1.0001||Math.round(x*8)===0;return frac(x)+' '
 function hex(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));}
 function lerpC(a,b,t){const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 
+const mmss=x=>{x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
+
 /* ---------- the bakery's facts ---------- */
 const ING=[
  {id:'flour',  name:'Flour',          amt:1.25,unit:'cup',  tool:'cup',  color:'#F6EFDD',card:'1¼ cups flour',       pack:'5 lb bag',       packNote:'about 18 cups', adds:18, price:350,w:1.5,hi:'dry and crumbly',lo:'flat and greasy',pn:46,ps:17},
@@ -322,7 +358,6 @@ const ING=[
  {id:'chips',  name:'Chocolate chips',amt:6,   unit:'oz',   tool:'scale',color:'#4A2C1A',card:'6 oz chocolate chips',pack:'12 oz bag',      packNote:'',              adds:12, price:325,w:.8, hi:'more chocolate than cookie',lo:'short on chocolate chips',critHi:.3,critLo:.7,pn:40,ps:8},
 ];
 const byId=Object.fromEntries(ING.map(i=>[i.id,i]));
-const RECIPE={makes:12,temp:375,min:10};
 const BOOK=[
  {id:'banana',title:'Banana bread',makes:'1 loaf',list:['3 ripe bananas','⅓ cup melted butter','¾ cup sugar','1 egg','1 tsp vanilla','1 tsp baking soda','1 pinch salt','1½ cups flour'],oven:'350°F for 60 minutes'},
  {id:'muffin',title:'Blueberry muffins',makes:'12 muffins',list:['2 cups flour','¾ cup sugar','2 tsp baking powder','½ tsp salt','1 egg','1 cup milk','¼ cup oil','1½ cups blueberries'],oven:'400°F for 20 minutes'},
@@ -342,22 +377,39 @@ const CUST=[
 const BAKERS=[{skin:'#F0C9A4',shirt:'#35479A'},{skin:'#8A5A3C',shirt:'#1F7A4A'},{skin:'#C68B5E',shirt:'#C92F55'},{skin:'#E8B88A',shirt:'#7A4FA3'}];
 /* the three ingredients the player measures each day; the helper measures the rest */
 const JOBS=[['flour','butter','chips'],['flour','brown','vanilla'],['sugar','chips','salt'],['flour','egg','soda']];
-const QTYS=[36,24,48,60,36,48];
+const QTYS=[24,12,36,24,12,24,36,12];
 const MONEYBITS=[[1000,'$10','bill'],[500,'$5','bill'],[100,'$1','bill'],[25,'25¢','coin'],[10,'10¢','coin'],[5,'5¢','coin'],[1,'1¢','coin cu']];
 const DOUGH='#E2BE82',RAW='#EFD9A8';
+const FEE=200,MAXT=3,LINE_MAX=5,PICK_X=[41.1,37.3,33.5];
+const ST=['counter','recipes','pantry','bench','oven'];
+const STNAME={counter:'Register',recipes:'Recipes',pantry:'Pantry',bench:'Bench',oven:'Oven'};
 
 /* ---------- state ---------- */
 let S,T={},sound=true;
 function freshDay(){
-  const i=S.day-1;
-  S.d={order:{cust:i%CUST.length,qty:QTYS[i%QTYS.length],no:100+S.day},jobs:JOBS[i%JOBS.length],startCash:S.cash,page:0,recipe:null,batches:1,
-       cart:{},groceries:0,groceryOK:true,trips:0,bowl:{},mixed:0,oven:{temp:350,min:8},baked:null,cookies:0,eaten:0,
-       price:100,sale:null,judge:null,review:null,kept:0,till:null};
+  const avg=repAvg();
+  S.d={started:false,done:false,total:clamp(3+Math.round((avg===null?3.5:avg)-2.5),3,6),arrived:0,
+       gap:Math.max(55,80-(S.day-1)*5),nextIn:0,patLine:Math.max(130,210-(S.day-1)*10),patPick:Math.max(300,440-(S.day-1)*20),
+       custs:[],startCash:S.cash,recipe:null,page:0,plan:null,planN:1,cart:{},groceries:0,fees:0,groceryOK:true,trips:0,
+       bowl:{},stage:'measure',mixed:0,jobs:JOBS[S.bakes%JOBS.length],trays:null,oven:{temp:350,min:8},
+       rack:[],bakes:[],sales:[],lost:0,eaten:0,price:100,sale:null,till:null};
 }
 function fresh(){
-  S={bakery:'Little Batch Bakery',baker:0,day:1,cash:2500,reviews:[],step:'order',
-     stock:{flour:10,butter:8,brown:3,sugar:4,egg:6,vanilla:8,soda:40,salt:100,chips:24}};
+  S={v:3,bakery:'Little Batch Bakery',baker:0,day:1,cash:2500,reviews:[],at:'counter',paused:false,nextId:1,nextNo:101,bakes:0,
+     stock:{flour:12,butter:8,brown:3,sugar:4,egg:6,vanilla:8,soda:40,salt:100,chips:24}};
   freshDay();
+}
+const line=()=>S.d.custs.filter(c=>c.state==='line');
+const waiting=()=>S.d.custs.filter(c=>c.state==='ordered');
+const cust=id=>S.d.custs.find(c=>c.id===id);
+const rackN=()=>S.d.rack.reduce((a,l)=>a+l.n,0);
+const need=()=>waiting().reduce((a,c)=>a+c.qty,0)-rackN()-(S.d.trays?S.d.trays.batches*12:0);
+const dayOver=()=>{const d=S.d;return d.started&&d.arrived>=d.total&&!line().length&&!waiting().length&&!d.sale;};
+const patFrac=c=>clamp(1-c.wait/(c.state==='line'?S.d.patLine:S.d.patPick),0,1);
+const batchWord=n=>n+(n===1?' batch':' batches');
+function arrive(){
+  const d=S.d;if(d.arrived>=d.total||line().length>=LINE_MAX)return false;
+  const id=S.nextId++;d.custs.push({id,c:(id-1)%CUST.length,qty:QTYS[(id-1)%QTYS.length],state:'line',wait:0});d.arrived++;return true;
 }
 
 /* ---------- little helpers ---------- */
@@ -372,6 +424,7 @@ function stars(n){return '<span class="stars" role="img" aria-label="'+n+' out o
 function repAvg(){return S.reviews.length?S.reviews.reduce((a,b)=>a+b,0)/S.reviews.length:null;}
 function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
 
+
 /* ---------- drawings ---------- */
 function face(mood,c){
   const m={happy:'<path d="M35 62 Q50 78 65 62" fill="none" stroke="#3A2319" stroke-width="4" stroke-linecap="round"/>',
@@ -381,7 +434,7 @@ function face(mood,c){
   const brow=mood==='yuck'||mood==='hmm'?'<path d="M30 36 L44 40 M70 36 L56 40" stroke="#3A2319" stroke-width="3" stroke-linecap="round"/>':'';
   return '<svg viewBox="0 0 100 118" aria-hidden="true"><path d="M8 118 Q8 90 50 90 Q92 90 92 118Z" fill="'+c.shirt+'" stroke="#3A2319" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="'+c.skin+'" stroke="#3A2319" stroke-width="3"/><path d="M17 44 Q20 13 50 13 Q80 13 83 44 Q68 28 50 28 Q32 28 17 44Z" fill="'+c.hair+'" stroke="#3A2319" stroke-width="3"/><circle cx="38" cy="48" r="4.5" fill="#3A2319"/><circle cx="62" cy="48" r="4.5" fill="#3A2319"/>'+brow+m+'</svg>';
 }
-function who(mood,html){const c=CUST[S.d.order.cust];return '<div class="who">'+face(mood,c)+'<p class="bubble">'+html+'</p></div>';}
+function who(c,mood,html){return '<div class="who">'+face(mood,c)+'<p class="bubble">'+html+'</p></div>';}
 function cookieSVG(col,bites,chipsN){
   const chips=[[38,34],[62,30],[50,52],[30,58],[70,56],[44,74],[64,74],[52,20],[24,42],[78,40]].slice(0,chipsN);
   const bt=[[88,20,24],[92,68,24],[40,96,26],[10,34,26]].slice(0,bites);
@@ -414,9 +467,10 @@ const butterSVG='<svg viewBox="0 0 250 120" class="tool-svg" aria-hidden="true">
 const eggSVG='<svg viewBox="0 0 250 150" class="tool-svg" aria-hidden="true"><ellipse cx="125" cy="82" rx="44" ry="58" fill="#F3E3CC" stroke="#3A2319" stroke-width="4"/><ellipse cx="110" cy="62" rx="10" ry="16" fill="#FFFDF6" opacity=".7"/></svg>';
 const truckSVG='<svg viewBox="0 0 84 44" aria-hidden="true"><rect x="2" y="6" width="50" height="28" rx="4" fill="#FFFDF6" stroke="#3A2319" stroke-width="3"/><path d="M52 14 H68 L80 24 V34 H52Z" fill="#C92F55" stroke="#3A2319" stroke-width="3"/><circle cx="18" cy="36" r="6" fill="#3A2319"/><circle cx="64" cy="36" r="6" fill="#3A2319"/></svg>';
 
+
 /* ---------- the shop scene ---------- */
-const BX={order:50.5,recipe:55.5,plan:55.5,pantry:66.5,measure:78.2,mix:78.2,bake:89.3,sell:50.5,books:50.5};
-const PLACE={order:'register',recipe:'recipe stand',plan:'recipe stand',pantry:'pantry',measure:'bench',mix:'bench',bake:'oven',sell:'register',books:'register'};
+const BX={counter:54.5,recipes:57,pantry:66.5,bench:78.2,oven:89.3,books:54.5};
+const PLACE={counter:'register',recipes:'recipe book',pantry:'pantry',bench:'bench',oven:'oven',books:'register'};
 const reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const ppl=new Map();let bakerEl=null,sceneFresh=true;
 function sprite(c,baker,mood){
@@ -436,58 +490,51 @@ function sprite(c,baker,mood){
 function sceneBG(){
   const K=' stroke="#3A2319" stroke-width="2.5"';
   let scal='',stripes='',floor='',lamps='';
-  for(let i=0;i<15;i++){const x=(34+i*20.3).toFixed(1),col=i%2?'#FFFDF6':'#C92F55';
-    scal+='<circle cx="'+(+x+10.15)+'" cy="83" r="10.15" fill="'+col+'" stroke="#3A2319" stroke-width="2"/>';
-    stripes+='<rect x="'+x+'" y="62" width="20.4" height="21" fill="'+col+'"/>';}
-  for(let i=0;i<28;i++)floor+='<rect x="'+(340+i*24)+'" y="'+(i%2?176:188)+'" width="24" height="12" fill="#B9A89E"/>';
-  for(const x of [470,640,850])lamps+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="18" stroke="#3A2319" stroke-width="2"/><path d="M'+(x-13)+' 32 Q'+x+' 6 '+(x+13)+' 32Z" fill="#FFD257"'+K+'/>';
+  for(let i=0;i<14;i++){const x=(24+i*19.6).toFixed(1),col=i%2?'#FFFDF6':'#C92F55';
+    scal+='<circle cx="'+(+x+9.8).toFixed(1)+'" cy="83" r="9.8" fill="'+col+'" stroke="#3A2319" stroke-width="2"/>';
+    stripes+='<rect x="'+x+'" y="62" width="19.7" height="21" fill="'+col+'"/>';}
+  for(let i=0;i<30;i++)floor+='<rect x="'+(300+i*24)+'" y="'+(i%2?176:188)+'" width="24" height="12" fill="#B9A89E"/>';
+  for(const x of [475,650,850])lamps+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="18" stroke="#3A2319" stroke-width="2"/><path d="M'+(x-13)+' 32 Q'+x+' 6 '+(x+13)+' 32Z" fill="#FFD257"'+K+'/>';
   const lab=(x,t)=>'<text x="'+x+'" y="54" text-anchor="middle" class="lab">'+t+'</text>';
   return '<svg class="bg" viewBox="0 0 1000 200" aria-hidden="true">'+
-   /* street */
-   '<rect width="340" height="200" fill="#CDE6F4"/><ellipse cx="70" cy="12" rx="36" ry="8" fill="#FFFDF6"/><ellipse cx="250" cy="9" rx="28" ry="6" fill="#FFFDF6"/>'+
-   '<rect y="176" width="340" height="24" fill="#C3CDD1"/><rect y="176" width="340" height="3" fill="#8E9CA1"/>'+
-   /* storefront */
-   '<rect x="24" y="24" width="316" height="152" fill="#FFD257"'+K+'/>'+
-   '<rect x="52" y="30" width="262" height="27" rx="5" fill="#FFFDF6"'+K+'/><text id="signText" x="183" y="50" text-anchor="middle" fill="#3A2319" style="font:600 17px Fredoka,\'Trebuchet MS\',sans-serif"></text>'+
-   scal+stripes+'<rect x="34" y="62" width="304.5" height="21" fill="none"'+K+'/>'+
-   '<rect x="46" y="104" width="196" height="56" fill="#EEF7F8"'+K+'/><line x1="46" y1="146" x2="242" y2="146" stroke="#3A2319" stroke-width="2"/>'+
-   [70,96,122].map(x=>'<circle cx="'+x+'" cy="138" r="8" fill="#CC8E42" stroke="#3A2319" stroke-width="1.5"/>').join('')+
-   '<path d="M160 146 V128 Q182 116 204 128 V146Z" fill="#F6A6B8" stroke="#3A2319" stroke-width="1.5"/><circle cx="182" cy="119" r="4" fill="#C92F55"/>'+
-   '<rect x="262" y="100" width="60" height="76" rx="4" fill="#C92F55"'+K+'/><rect x="271" y="108" width="42" height="30" fill="#EEF7F8" stroke="#3A2319" stroke-width="2"/><circle cx="312" cy="150" r="3.5" fill="#FFD257" stroke="#3A2319" stroke-width="1.5"/>'+
-   /* kitchen */
-   '<rect x="340" width="660" height="176" fill="#FFFDF6"/><rect x="340" y="112" width="660" height="64" fill="#DDEFE6"/><rect x="340" y="110" width="660" height="4" fill="#C9E2D6"/>'+
-   '<rect x="340" y="176" width="660" height="24" fill="#FFFDF6"/>'+floor+'<rect x="340" y="174" width="660" height="3" fill="#3A2319"/>'+
-   '<rect x="336" y="0" width="8" height="98" fill="#3A2319"/>'+lamps+
-   lab(437,'REGISTER')+lab(590,'RECIPES')+lab(744,'PANTRY')+lab(850,'BENCH')+lab(953,'OVEN')+
-   /* counter and register */
-   '<rect x="392" y="134" width="86" height="42" rx="4" fill="#35479A"'+K+'/><rect x="386" y="127" width="98" height="9" rx="2" fill="#A8723A"'+K+'/>'+
-   '<rect x="448" y="105" width="28" height="22" rx="3" fill="#C92F55"'+K+'/><rect x="452" y="109" width="20" height="7" fill="#3A2319"/>'+
-   '<g id="sTray" style="display:none"><rect x="392" y="121" width="46" height="6" rx="2" fill="#C9D3D6" stroke="#3A2319" stroke-width="2"/><circle cx="402" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/><circle cx="415" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/><circle cx="428" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/></g>'+
-   /* recipe stand */
-   '<rect x="587" y="130" width="6" height="44" fill="#A8723A" stroke="#3A2319" stroke-width="2"/><rect x="574" y="170" width="32" height="6" rx="2" fill="#A8723A" stroke="#3A2319" stroke-width="2"/>'+
-   '<path d="M564 116 L590 123 L616 116 V128 L590 135 L564 128Z" fill="#FFFDF6"'+K+'/><line x1="590" y1="123" x2="590" y2="135" stroke="#3A2319" stroke-width="2"/>'+
-   /* fridge and shelves */
+   '<rect width="300" height="200" fill="#CDE6F4"/><ellipse cx="64" cy="12" rx="34" ry="8" fill="#FFFDF6"/><ellipse cx="222" cy="9" rx="26" ry="6" fill="#FFFDF6"/>'+
+   '<rect y="176" width="300" height="24" fill="#C3CDD1"/><rect y="176" width="300" height="3" fill="#8E9CA1"/>'+
+   '<rect x="16" y="24" width="284" height="152" fill="#FFD257"'+K+'/>'+
+   '<rect x="38" y="30" width="244" height="27" rx="5" fill="#FFFDF6"'+K+'/><text id="signText" x="160" y="50" text-anchor="middle" fill="#3A2319" style="font:600 17px Fredoka,\'Trebuchet MS\',sans-serif"></text>'+
+   scal+stripes+'<rect x="24" y="62" width="274.4" height="21" fill="none"'+K+'/>'+
+   '<rect x="34" y="104" width="170" height="56" fill="#EEF7F8"'+K+'/><line x1="34" y1="146" x2="204" y2="146" stroke="#3A2319" stroke-width="2"/>'+
+   [56,82,108].map(x=>'<circle cx="'+x+'" cy="138" r="8" fill="#CC8E42" stroke="#3A2319" stroke-width="1.5"/>').join('')+
+   '<path d="M138 146 V128 Q160 116 182 128 V146Z" fill="#F6A6B8" stroke="#3A2319" stroke-width="1.5"/><circle cx="160" cy="119" r="4" fill="#C92F55"/>'+
+   '<rect x="222" y="100" width="60" height="76" rx="4" fill="#C92F55"'+K+'/><rect x="231" y="108" width="42" height="30" fill="#EEF7F8" stroke="#3A2319" stroke-width="2"/><circle cx="272" cy="150" r="3.5" fill="#FFD257" stroke="#3A2319" stroke-width="1.5"/>'+
+   '<rect x="300" width="700" height="176" fill="#FFFDF6"/><rect x="300" y="112" width="700" height="64" fill="#DDEFE6"/><rect x="300" y="110" width="700" height="4" fill="#C9E2D6"/>'+
+   '<rect x="300" y="176" width="700" height="24" fill="#FFFDF6"/>'+floor+'<rect x="300" y="174" width="700" height="3" fill="#3A2319"/>'+
+   '<rect x="296" y="0" width="8" height="98" fill="#3A2319"/>'+lamps+
+   lab(475,'REGISTER')+lab(609,'RECIPES')+lab(744,'PANTRY')+lab(850,'BENCH')+lab(953,'OVEN')+
+   '<rect x="432" y="134" width="86" height="42" rx="4" fill="#35479A"'+K+'/><rect x="426" y="127" width="98" height="9" rx="2" fill="#A8723A"'+K+'/>'+
+   '<rect x="488" y="105" width="28" height="22" rx="3" fill="#C92F55"'+K+'/><rect x="492" y="109" width="20" height="7" fill="#3A2319"/>'+
+   '<g id="sTray" style="display:none"><rect x="432" y="121" width="46" height="6" rx="2" fill="#C9D3D6" stroke="#3A2319" stroke-width="2"/><circle cx="442" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/><circle cx="455" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/><circle cx="468" cy="117" r="5.5" stroke="#3A2319" stroke-width="1.5"/></g>'+
+   '<rect x="606" y="130" width="6" height="44" fill="#A8723A" stroke="#3A2319" stroke-width="2"/><rect x="593" y="170" width="32" height="6" rx="2" fill="#A8723A" stroke="#3A2319" stroke-width="2"/>'+
+   '<path d="M583 116 L609 123 L635 116 V128 L609 135 L583 128Z" fill="#FFFDF6"'+K+'/><line x1="609" y1="123" x2="609" y2="135" stroke="#3A2319" stroke-width="2"/>'+
    '<rect x="690" y="60" width="54" height="116" rx="6" fill="#C9D3D6"'+K+'/><line x1="690" y1="104" x2="744" y2="104" stroke="#3A2319" stroke-width="2.5"/><rect x="734" y="72" width="4" height="22" rx="2" fill="#3A2319"/><rect x="734" y="112" width="4" height="30" rx="2" fill="#3A2319"/>'+
    '<rect x="752" y="84" width="46" height="92" fill="#EFE3CF"'+K+'/><line x1="752" y1="114" x2="798" y2="114" stroke="#3A2319" stroke-width="2"/><line x1="752" y1="144" x2="798" y2="144" stroke="#3A2319" stroke-width="2"/>'+
    '<rect x="758" y="92" width="15" height="22" rx="2" fill="#FFFDF6" stroke="#3A2319" stroke-width="1.5"/><rect x="779" y="97" width="13" height="17" rx="2" fill="#B9793F" stroke="#3A2319" stroke-width="1.5"/>'+
    '<rect x="757" y="132" width="20" height="12" rx="2" fill="#FFE27A" stroke="#3A2319" stroke-width="1.5"/><rect x="782" y="124" width="11" height="20" rx="2" fill="#4A2C1A" stroke="#3A2319" stroke-width="1.5"/>'+
    '<rect x="758" y="164" width="32" height="10" rx="3" fill="#F3E3CC" stroke="#3A2319" stroke-width="1.5"/>'+
-   /* bench */
    '<rect x="812" y="140" width="6" height="36" fill="#A8723A" stroke="#3A2319" stroke-width="2"/><rect x="882" y="140" width="6" height="36" fill="#A8723A" stroke="#3A2319" stroke-width="2"/><rect x="806" y="132" width="88" height="9" rx="2" fill="#A8723A"'+K+'/>'+
    '<g id="sBowl" style="display:none"><line id="sSpoon" x1="858" y1="120" x2="868" y2="98" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/><path d="M830 116 H872 Q872 132 851 132 Q830 132 830 116Z" fill="#C9D3D6"'+K+'/></g>'+
-   /* oven */
    '<rect x="918" y="94" width="70" height="82" rx="6" fill="#C9D3D6"'+K+'/><rect x="924" y="100" width="58" height="12" rx="3" fill="#3A2319"/><circle cx="934" cy="106" r="3" fill="#FFD257"/><circle cx="946" cy="106" r="3" fill="#FFD257"/>'+
    '<rect id="sOvenWin" x="928" y="120" width="50" height="32" rx="4" fill="#5A4A42" stroke="#3A2319" stroke-width="2.5"/><rect x="932" y="159" width="42" height="6" rx="3" fill="#8E9CA1" stroke="#3A2319" stroke-width="2"/>'+
    '</svg>';
 }
 function buildScene(){
-  const sc=$('#scene');
-  sc.innerHTML=sceneBG()+'<div class="sp baker" id="bakerSp"></div><div class="s-truck" id="sTruck">'+truckSVG+'</div>';
+  const sc=$('#scene'),hot=(to,l,w)=>'<button type="button" class="hot" tabindex="-1" aria-hidden="true" data-act="goto" data-to="'+to+'" style="left:'+l+'%;width:'+w+'%"></button>';
+  sc.innerHTML=sceneBG()+hot('counter',42.4,14)+hot('recipes',57.2,8)+hot('pantry',68.4,12)+hot('bench',80.4,9.6)+hot('oven',91,8.6)+
+    '<div class="sp baker" id="bakerSp"></div><div class="s-truck" id="sTruck">'+truckSVG+'</div>';
   bakerEl=$('#bakerSp');ppl.clear();sceneFresh=true;
 }
 function setSign(){
   const t=$('#signText');if(!t)return;t.textContent=S.bakery;
-  if(S.bakery.length>18){t.setAttribute('textLength','244');t.setAttribute('lengthAdjust','spacingAndGlyphs');}else{t.removeAttribute('textLength');t.removeAttribute('lengthAdjust');}
+  if(S.bakery.length>17){t.setAttribute('textLength','226');t.setAttribute('lengthAdjust','spacingAndGlyphs');}else{t.removeAttribute('textLength');t.removeAttribute('lengthAdjust');}
 }
 function walk(el,x,instant){
   const cur=el.dataset.x==null?null:+el.dataset.x;
@@ -498,35 +545,43 @@ function walk(el,x,instant){
   el.style.transitionDuration=ms+'ms';el.classList.add('walk');el.style.left=x+'%';el.dataset.x=x;
   clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('walk'),ms+40);
 }
-function lineLen(){const a=repAvg();return a===null?3:clamp(Math.round(a*1.3-.5),1,6);}
 function truckGo(){if(reduced)return;const t=$('#sTruck');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}
 function updateScene(){
   const sc=$('#scene'),first=sceneFresh,d=S.d;sceneFresh=false;
-  sc.dataset.step=S.step;sc.classList.toggle('baking',!!T.baking);
+  sc.dataset.step=S.at==='bench'?(d.stage==='mix'&&d.plan?'mix':'measure'):{counter:'order',recipes:'recipe',pantry:'pantry',oven:'bake',books:'books'}[S.at];
+  sc.classList.toggle('baking',!!T.baking);
   setSign();
   if(bakerEl.dataset.look!==String(S.baker)){bakerEl.innerHTML=sprite(BAKERS[S.baker],true);bakerEl.dataset.look=S.baker;}
-  walk(bakerEl,BX[S.step],first);
-  $('#sBowl').style.display=S.step==='measure'||S.step==='mix'?'':'none';
-  const tray=$('#sTray'),trayOn=S.step==='sell'&&d.sale&&d.sale.phase!=='review'&&d.cookies>0;
-  tray.style.display=trayOn?'':'none';
-  if(trayOn)tray.querySelectorAll('circle').forEach(c=>c.setAttribute('fill',d.judge.color));
-  /* who should be standing where: today's customer at the counter, the rest in line outside */
-  const want=new Map(),n=lineLen();
-  if(S.step!=='books')want.set(S.day,36.5);
-  for(let k=1;k<=n;k++)want.set(S.day+k,29.5-(k-1)*4.8);
+  walk(bakerEl,BX[S.at],first);
+  $('#sBowl').style.display=S.at==='bench'||Object.keys(d.bowl).length?'':'none';
+  const tray=$('#sTray'),r=rackN();tray.style.display=r?'':'none';
+  if(r)tray.querySelectorAll('circle').forEach(c=>c.setAttribute('fill',d.rack[0].judge.color));
+  /* the line outside, then the people inside who are waiting for their cookies */
+  const want=new Map();
+  line().forEach((c,k)=>want.set(c.id,25.2-k*4.8));
+  waiting().forEach((c,k)=>want.set(c.id,PICK_X[k]));
+  if(d.sale&&!want.has(d.sale.id)&&ppl.has(d.sale.id))want.set(d.sale.id,+ppl.get(d.sale.id).el.dataset.x);
   want.forEach((x,id)=>{
-    let p=ppl.get(id);
-    if(!p){const el=document.createElement('div');el.className='sp cust';el.innerHTML=sprite(CUST[(id-1)%CUST.length],false,'happy');sc.appendChild(el);p={el,mood:'happy'};ppl.set(id,p);if(!first)walk(el,-6,true);}
+    const c=cust(id);let p=ppl.get(id);
+    if(!p){const el=document.createElement('div');el.className='sp cust';el.innerHTML='<span class="fig"></span><i class="pat" data-pat="'+id+'"><b></b></i><span class="tix"></span>';sc.appendChild(el);p={el,mood:''};ppl.set(id,p);if(!first)walk(el,-6,true);}
+    const rv=d.sale&&d.sale.id===id&&d.sale.review;
+    const mood=rv?(rv.stars>=4?'happy':rv.stars===3?'meh':'yuck'):(patFrac(c)<.25?'meh':'happy');
+    if(p.mood!==mood){p.el.firstChild.innerHTML=sprite(CUST[c.c],false,mood);p.mood=mood;}
+    p.el.classList.toggle('gone',c.state!=='line'&&c.state!=='ordered');
+    p.el.lastChild.textContent=c.state==='ordered'?c.qty:'';
     walk(p.el,x,first);
   });
-  ppl.forEach((p,id)=>{if(!want.has(id)){ppl.delete(id);walk(p.el,-8);setTimeout(()=>p.el.remove(),reduced?0:2800);}});
-  const cur=ppl.get(S.day);
-  if(cur){const r=d.review,mood=r?(r.stars>=4?'happy':r.stars===3?'meh':'yuck'):'happy';
-    if(cur.mood!==mood){cur.el.innerHTML=sprite(CUST[(S.day-1)%CUST.length],false,mood);cur.mood=mood;}}
-  sc.setAttribute('aria-label','Your bakery. The baker is at the '+PLACE[S.step]+'. '+n+(n===1?' customer is':' customers are')+' waiting in line outside.');
+  ppl.forEach((p,id)=>{if(!want.has(id)){ppl.delete(id);p.el.classList.add('gone');walk(p.el,-8);setTimeout(()=>p.el.remove(),reduced?0:2800);}});
+  const nl=line().length,nw=waiting().length;
+  sc.setAttribute('aria-label','Your bakery. The baker is at the '+PLACE[S.at]+'. '+nl+' in line outside, '+nw+' waiting inside for cookies.');
   const w=$('#sceneWrap');
-  if(w.scrollWidth>w.clientWidth+4){const fx=S.step==='order'||S.step==='sell'?40:BX[S.step];
+  if(w.scrollWidth>w.clientWidth+4){const fx=S.at==='counter'||S.at==='books'?40:BX[S.at];
     w.scrollTo({left:Math.max(0,fx/100*sc.offsetWidth-w.clientWidth/2),behavior:first||reduced?'auto':'smooth'});}
+}
+function updatePatience(){
+  S.d.custs.forEach(c=>{if(c.state!=='line'&&c.state!=='ordered')return;
+    const f=patFrac(c),cls=f<.25?'pat low':f<.5?'pat warn':'pat';
+    document.querySelectorAll('[data-pat="'+c.id+'"]').forEach(el=>{if(el.className!==cls)el.className=cls;el.firstElementChild.style.width=(f*100).toFixed(1)+'%';});});
 }
 
 function recipeCard(){
@@ -536,85 +591,161 @@ function stepper(k,label,value,lo,hi,mini){
   return '<div class="stepper'+(mini?' mini':'')+'" role="group" aria-label="'+esc(label)+'"><button type="button" data-act="adj" data-k="'+k+'" data-d="-1" aria-label="Less: '+esc(label)+'"'+(lo?' disabled':'')+'>−</button><output aria-live="polite">'+value+'</output><button type="button" data-act="adj" data-k="'+k+'" data-d="1" aria-label="More: '+esc(label)+'"'+(hi?' disabled':'')+'>+</button></div>';
 }
 
-/* ---------- judging the bake ---------- */
+
+/* ---------- judging a bake ---------- */
 function bakeColor(heat){
   const st=[[-3,'#EFD9A8'],[0,'#CC8E42'],[1.5,'#8A5527'],[3,'#33241D']];
   const h=clamp(heat,-3,3);
   for(let i=1;i<st.length;i++)if(h<=st[i][0])return lerpC(st[i-1][1],st[i][1],(h-st[i-1][0])/(st[i][0]-st[i-1][0]));
   return st[3][1];
 }
-function judge(heat){
-  const d=S.d,n=d.batches,rows=[];let sum=0,wsum=0,min=1;
+function judge(heat,dough){
+  const n=dough.batches,rows=[];let sum=0,wsum=0,min=1;
   for(const it of ING){
-    const target=it.amt*n,have=d.bowl[it.id]||0,ratio=have/target,e=Math.abs(ratio-1);
+    const target=it.amt*n,have=dough.bowl[it.id]||0,ratio=have/target,e=Math.abs(ratio-1);
     const sc=e<=.1?1:Math.max(0,1-(e-.1)/.65);
     const crit=ratio>1?(it.critHi??1):(it.critLo??1);
     const eff=1-crit*(1-sc);
     sum+=eff*it.w;wsum+=it.w;min=Math.min(min,eff);
-    rows.push({it,target,have,ok:e<=.1,eff,over:ratio>1,job:d.jobs.includes(it.id),phrase:ratio>1?it.hi:(it.id==='chips'&&have===0?'missing the chocolate chips':it.lo)});
+    rows.push({it,target,have,ok:e<=.1,eff,over:ratio>1,job:dough.jobs.includes(it.id),phrase:ratio>1?it.hi:(it.id==='chips'&&have===0?'missing the chocolate chips':it.lo)});
   }
-  const a=Math.abs(heat);
-  const ovenScore=1-clamp((a-.6)/2.4,0,1)*.85;
-  let q=(.25*(sum/wsum)+.75*min)*ovenScore;
+  const a=Math.abs(heat),ovenScore=1-clamp((a-.6)/2.4,0,1)*.85;
+  const q=(.25*(sum/wsum)+.75*min)*ovenScore;
   const notes=rows.filter(r=>r.eff<.9).sort((x,y)=>(x.eff-(x.over?.01:0))-(y.eff-(y.over?.01:0))).map(r=>r.phrase);
   let ovenNote='';
   if(a>.6)ovenNote=heat>0?(heat>=2?'burnt':'too dark and crunchy'):(heat<=-2?'raw in the middle':'pale and doughy');
   if(ovenNote)notes.unshift(ovenNote);
-  const uniq=[...new Set(notes)].slice(0,3);
-  const chipsN=clamp(Math.round(8*(d.bowl.chips||0)/(byId.chips.amt*n)),0,10);
-  return {q,stars:clamp(Math.round(5*q),1,5),notes:uniq,ovenOK:a<=.6,ovenScore,color:bakeColor(heat),chipsN,
-          misses:rows.filter(r=>r.job&&!r.ok).map(r=>({name:r.it.name,need:amt(r.target,r.it.unit),had:amt(r.have,r.it.unit)})),hits:rows.filter(r=>r.job&&r.ok).length,ranOut:rows.filter(r=>!r.job&&!r.ok).map(r=>r.it.name.toLowerCase())};
+  return {q,stars:clamp(Math.round(5*q),1,5),notes:[...new Set(notes)].slice(0,3),ovenOK:a<=.6,ovenScore,color:bakeColor(heat),
+          chipsN:clamp(Math.round(8*(dough.bowl.chips||0)/(byId.chips.amt*n)),0,10),
+          misses:rows.filter(r=>r.job&&!r.ok).map(r=>({name:r.it.name,need:amt(r.target,r.it.unit),had:amt(r.have,r.it.unit)})),
+          hits:rows.filter(r=>r.job&&r.ok).length,ranOut:rows.filter(r=>!r.job&&!r.ok).map(r=>r.it.name.toLowerCase())};
 }
 function verdict(j){return j.notes.length?'Hmm. These came out '+list(j.notes)+'.':'Crisp at the edge, soft in the middle, plenty of chocolate. That is a great cookie.';}
-function wtp(){
+function wtp(j){
   let w=125;const avg=repAvg();
   if(avg!==null)w+=Math.round((avg-3.5)*25/5)*5;
-  if(S.d.judge&&S.d.judge.ovenScore<.5)w=Math.round(w*.6/5)*5;
+  if(j&&j.ovenScore<.5)w=Math.round(w*.6/5)*5;
   return Math.max(25,w);
 }
 function handedFor(due){if(due<=0)return 0;for(const b of [500,1000,2000])if(due<=b)return b;return Math.ceil(due/2000)*2000;}
 function billsText(c){if(c===500)return 'a $5 bill';if(c===1000)return 'a $10 bill';const n=c/2000;return n===1?'a $20 bill':['','','two','three','four','five','six','seven','eight'][n]+' $20 bills';}
 const pileTotal=()=>Object.entries(S.d.sale.pile).reduce((a,[k,v])=>a+k*v,0);
+function shortList(){const d=S.d;if(!d.plan)return [];return ING.filter(i=>S.stock[i.id]+(d.bowl[i.id]||0)<i.amt*d.plan.batches-1e-9);}
+function emptyBowl(){const d=S.d;for(const id in d.bowl)S.stock[id]+=d.bowl[id];d.bowl={};}
+function helperFill(){
+  const d=S.d;if(!d.plan)return;
+  for(const i of ING){if(d.jobs.includes(i.id))continue;
+    const give=Math.min(S.stock[i.id],i.amt*d.plan.batches-(d.bowl[i.id]||0));
+    if(give>1e-9){S.stock[i.id]-=give;d.bowl[i.id]=(d.bowl[i.id]||0)+give;}}
+}
+/* which station most needs the baker right now */
+function suggest(){
+  const d=S.d;if(S.at==='books')return null;
+  if(!d.started||d.sale)return 'counter';
+  const r=rackN(),wt=waiting();
+  if(r>0&&wt.some(c=>c.qty<=r))return 'counter';
+  if(line().length&&wt.length<MAXT)return 'counter';
+  if(d.trays)return 'oven';
+  if(d.plan)return shortList().length?'pantry':'bench';
+  if(wt.length&&need()>0)return 'recipes';
+  if(r>0&&wt.length)return 'counter';
+  return dayOver()?'counter':null;
+}
+function navStatus(st){
+  const d=S.d;
+  if(st==='counter'){if(!d.started)return 'Open the shop';if(d.sale)return 'Serving';if(dayOver())return 'Close up';
+    const l=line().length,w=waiting().length;return l?l+' in line':w?w+' waiting for cookies':'Quiet';}
+  if(st==='recipes')return d.plan?'Plan: '+batchWord(d.plan.batches):'No plan yet';
+  if(st==='pantry')return shortList().length?'Running low':'Shelves';
+  if(st==='bench')return d.plan?(d.stage==='mix'?'Mix the dough':'Measure'):(d.trays?'Trays are full':'Needs a plan');
+  return T.baking?'Baking':d.trays?'Trays to bake':'Empty';
+}
 
 /* ---------- views ---------- */
-const batchWord=n=>n+(n===1?' batch':' batches');
+function goBtn(to,label,cls){return '<button class="btn '+(cls||'primary')+'" data-act="goto" data-to="'+to+'">'+label+'</button>';}
+function saleView(){
+  const d=S.d,s=d.sale,c=cust(s.id),cu=CUST[c.c];
+  if(s.phase==='change'){
+    const pile=Object.entries(s.pile).filter(e=>e[1]>0).sort((a,b)=>b[0]-a[0]);
+    const say=(s.haggled?money(s.asked)+' is too much. I will pay <b>'+money(s.price)+'</b> each. ':'')+(s.n<c.qty?'I wanted '+c.qty+', but I’ll take '+s.n+'. ':'')+'Here you go.';
+    return '<div class="cols"><section class="panel"><h2>Make change for '+cu.name+'</h2>'+who(cu,s.haggled||s.n<c.qty?'hmm':'happy',say)+
+      '<dl class="rows"><dt>'+s.n+' cookies × '+money(s.price)+'</dt><dd>'+money(s.due)+'</dd><dt>'+cu.name+' pays with</dt><dd>'+billsText(s.handed)+'</dd></dl></section>'+
+      '<section class="panel"><h3>Take the change from the till</h3><div class="till">'+MONEYBITS.map(m=>'<button type="button" class="cash '+m[2]+'" data-act="cash" data-c="'+m[0]+'" aria-label="Add '+m[1]+'">'+m[1]+'</button>').join('')+'</div>'+
+      '<h3>On the counter: <span id="pileSum">'+money(pileTotal())+'</span></h3><div class="pile">'+(pile.length?pile.map(e=>{const m=MONEYBITS.find(x=>x[0]==e[0]);return '<button type="button" data-act="uncash" data-c="'+e[0]+'" aria-label="Take back one '+m[1]+'">'+m[1]+' × '+e[1]+'</button>';}).join(''):'<span class="note">Nothing yet.</span>')+'</div>'+
+      '<div class="actions"><button class="btn primary" data-act="giveChange">Hand over the change</button></div></section></div>';
+  }
+  const r=s.review,mood=r.stars>=4?'happy':r.stars===3?'meh':'yuck';
+  return '<div class="cols"><section class="panel"><h2>'+cu.name+' takes a bite</h2>'+who(cu,mood,r.first)+
+    '<p class="lead">Money from this sale: <b>'+money(s.kept)+'</b></p><div class="actions"><button class="btn primary" data-act="saleDone">Next</button></div></section>'+
+    '<aside class="slip" aria-label="Customer review"><h3>Review</h3>'+stars(r.stars)+'<p>'+r.lines.join(' ')+'</p><p>— '+cu.name+'</p></aside></div>';
+}
 const V={
-order(){
-  const o=S.d.order,c=CUST[o.cust];
-  return '<div class="cols"><section class="panel"><h2>'+(S.day===1?'Your first customer':'Day '+S.day)+'</h2>'+
-    who('happy','Hi! I’m '+c.name+'. I need <b>'+o.qty+' chocolate chip cookies</b> '+c.why+'.')+
+counter(){
+  const d=S.d;
+  if(!d.started)return '<div class="cols"><section class="panel"><h2>'+(S.day===1?'Open your bakery':'Day '+S.day)+'</h2>'+
+    '<p class="lead"><b>'+d.total+' customers</b> are coming today. Serve them before they get tired of waiting.</p>'+
     (S.day===1?'<div class="field"><label for="bakeryName">Name your bakery</label><input id="bakeryName" maxlength="26" autocomplete="off" value="'+esc(S.bakery)+'"></div>'+
       '<div class="field"><span class="lbl" id="bkLbl">Choose your baker</span><div class="bakers" role="group" aria-labelledby="bkLbl">'+BAKERS.map((b,i)=>'<button type="button" class="bakerpick" data-act="baker" data-n="'+i+'" aria-pressed="'+(i===S.baker)+'" aria-label="Baker '+(i+1)+'">'+sprite(b,true)+'</button>').join('')+'</div></div>':'')+
-    '<div class="actions"><button class="btn primary" data-act="go" data-to="recipe">Take the order</button></div></section>'+
-    '<aside class="slip" aria-label="Order ticket"><h2>Order no. '+o.no+'</h2><hr><dl class="rows"><dt>For</dt><dd>'+c.name+'</dd><dt>Item</dt><dd>Chocolate chip cookies</dd><dt>How many</dt><dd class="big">'+o.qty+'</dd></dl></aside></div>';
+    '<div class="actions"><button class="btn primary" data-act="open">Open the shop</button></div></section>'+
+    '<aside class="slip" aria-label="How a day goes"><h3>How a day goes</h3><ul><li>Take orders at the register.</li><li>Plan your batches at the recipe book.</li><li>Measure and mix at the bench.</li><li>Bake in the oven.</li><li>Serve and make change.</li></ul><hr><p class="note">Several orders can go into one big bake. A new customer comes every '+mmss(d.gap)+'.</p></aside></div>';
+  if(d.sale)return saleView();
+  const ln=line(),wt=waiting(),r=rackN(),full=wt.length>=MAXT;
+  let left='<section class="panel"><h2>Register</h2>';
+  if(T.said)left+=who(CUST[T.said.c],'happy',T.said.html);
+  else if(ln.length)left+=who(CUST[ln[0].c],'happy','Hi! Can I order some cookies?');
+  if(ln.length)left+='<div class="actions"><button class="btn primary" data-act="take"'+(full?' disabled':'')+'>Take '+CUST[ln[0].c].name+'’s order</button>'+(ln.length>1?'<span class="note">'+(ln.length-1)+' more in line</span>':'')+'</div>'+(full?'<p class="note">You can hold three orders. Serve someone first.</p>':'');
+  else if(!T.said)left+='<p class="empty">'+(d.arrived<d.total?'No one is in line right now.':'No more customers are coming today.')+'</p>';
+  left+='<h3>Order tickets</h3>'+(wt.length?'<div class="tickets">'+wt.map(c=>'<div class="tk"><div><b>No. '+c.no+'</b><br>'+CUST[c.c].name+'</div><div class="tkq">'+c.qty+'</div><i class="pat" data-pat="'+c.id+'"><b></b></i><button class="btn small primary" data-act="serve" data-id="'+c.id+'"'+(r?'':' disabled')+'>Serve</button></div>').join('')+'</div>':'<p class="note">No open orders.</p>');
+  if(dayOver())left+='<div class="actions"><button class="btn primary" data-act="closeUp">Close up for the day</button></div>';
+  left+='</section>';
+  let taste='';
+  if(T.tasting){
+    taste=T.bites>=4?'<p class="lead">All gone. Just crumbs.</p>':'<button type="button" class="eat" id="eatBtn" data-act="bite" aria-label="Take a bite of the cookie">'+cookieSVG(T.tj.color,T.bites,T.tj.chipsN)+'</button><p class="note">Tap the cookie to take a bite.</p>';
+    if(T.bites>0)taste+='<p class="lead"><b>'+verdict(T.tj)+'</b></p>';
+  }
+  const canEat=r>0&&(!T.tasting||T.bites>=4);
+  const right='<section class="panel"><h2>Cooling rack</h2><p class="lead"><b class="big">'+r+'</b> '+(r===1?'cookie':'cookies')+'</p>'+
+    (r?'<div class="ckgrid">'+d.rack.map(l=>('<i class="ck" style="--ck:'+l.judge.color+'"></i>').repeat(l.n)).join('')+'</div>':(T.tasting?'':'<p class="empty">Nothing baked yet.</p>'))+taste+
+    (canEat?'<div class="actions"><button class="btn small" data-act="eat">Eat one (leaves '+(r-1)+')</button></div>':'')+
+    '<div class="dial"><span class="lbl">Price for one cookie</span>'+stepper('price','Price for one cookie',money(d.price),d.price<=25,d.price>=250)+'</div>'+
+    '<p class="note">Most bakeries charge $0.75 to $1.25. Great reviews let you charge more.</p></section>';
+  return '<div class="cols">'+left+right+'</div>';
 },
-recipe(){
-  const p=S.d.page,r=BOOK[p];
-  return '<section class="panel"><h2>Find the cookie recipe</h2><div class="book">'+
+recipes(){
+  const d=S.d;
+  if(!d.recipe){const p=d.page,r=BOOK[p];
+    return '<section class="panel"><h2>Find the cookie recipe</h2><div class="book">'+
     '<div class="page left"><h3>Contents</h3><div class="toc">'+BOOK.map((b,i)=>'<button type="button" data-act="page" data-p="'+i+'"'+(i===p?' aria-current="true"':'')+'><span>'+b.title+'</span><span>p. '+(i+1)+'</span></button>').join('')+'</div></div>'+
-    '<div class="page right"><h2>'+r.title+'</h2><p>Makes <b>'+r.makes+'</b></p><ul>'+r.list.map(l=>'<li>'+l+'</li>').join('')+'</ul><p>Bake at <b>'+r.oven+'</b></p><div class="actions"><button class="btn primary" data-act="useRecipe">Bake this one</button></div></div></div></section>';
-},
-plan(){
-  const d=S.d,o=d.order,n=d.batches;
-  return '<div class="cols side">'+recipeCard()+'<section class="panel"><h2>How many batches?</h2><p class="lead">One batch makes <b>12 cookies</b>. The order is for <b>'+o.qty+'</b>.</p>'+
-    stepper('batches','Batches',n,n<=1,n>=6)+
+    '<div class="page right"><h2>'+r.title+'</h2><p>Makes <b>'+r.makes+'</b></p><ul>'+r.list.map(l=>'<li>'+l+'</li>').join('')+'</ul><p>Bake at <b>'+r.oven+'</b></p><div class="actions"><button class="btn primary" data-act="useRecipe">Bake this one</button></div></div></div></section>';}
+  const wt=waiting(),r=rackN(),n=d.planN,locked=d.stage==='mix';
+  return '<div class="cols side">'+recipeCard()+'<section class="panel"><h2>How many batches?</h2><p class="lead">One batch makes <b>12 cookies</b>.</p>'+
+    (wt.length?'<div class="orders"><span class="lbl">Open orders</span>'+wt.map(c=>'<span class="ord">'+c.qty+'</span>').join('<span class="plus" aria-hidden="true">+</span>')+'</div>':'<p class="note">No open orders yet. Take one at the register.</p>')+
+    (r?'<p class="note">'+r+' cookies are already on the rack.</p>':'')+(d.trays?'<p class="note">'+d.trays.batches*12+' cookies are on trays, waiting for the oven.</p>':'')+
+    stepper('planN','Batches',n,n<=1||locked,n>=8||locked)+
     '<div class="trays" aria-label="'+n+' trays of 12 cookies">'+('<div class="tray">'+'<i></i>'.repeat(12)+'</div>').repeat(n)+'</div>'+
-    '<div class="actions"><button class="btn primary" data-act="toBench">Start baking</button></div></section></div>';
+    (locked?'<p class="note">This dough is already being mixed.</p>':'<div class="actions"><button class="btn primary" data-act="setPlan">'+(d.plan?'Change my plan':'That’s my plan')+'</button></div>')+
+    (d.plan?'<p class="lead">Your plan: <b>'+batchWord(d.plan.batches)+'</b>.</p>':'')+'</section></div>';
 },
 pantry(){
   const d=S.d,short=shortList(),sid=short.map(i=>i.id),rest=ING.filter(i=>!sid.includes(i.id)),all=T.allShop||(!short.length&&!T.delivered);
   const row=i=>'<li><div><div class="nm">'+i.name+'</div><div class="pk">'+(S.stock[i.id]<=0?'None left':amt(S.stock[i.id],i.unit)+' left')+'. Sold as: '+i.pack.toLowerCase()+(i.packNote?' ('+i.packNote+')':'')+'</div></div><div class="pr">'+money(i.price)+'</div>'+stepper('cart.'+i.id,i.name,d.cart[i.id]||0,!(d.cart[i.id]>0),(d.cart[i.id]||0)>=9,true)+'</li>';
   const any=ING.some(i=>d.cart[i.id]);
   return '<div class="cols side">'+recipeCard()+'<section class="panel"><h2>'+(short.length?'Time to order groceries':'Your pantry')+'</h2>'+
-    '<p class="lead">'+(short.length?'You are mixing <b>'+batchWord(d.batches)+'</b>. There is not enough <b>'+list(short.map(i=>i.name.toLowerCase()))+'</b>.':'You have enough of everything for <b>'+batchWord(d.batches)+'</b>.')+'</p>'+
+    '<p class="lead">'+(short.length?'Your plan is <b>'+batchWord(d.plan.batches)+'</b>. There is not enough <b>'+list(short.map(i=>i.name.toLowerCase()))+'</b>.':d.plan?'You have enough of everything for <b>'+batchWord(d.plan.batches)+'</b>.':'Plan your batches at the recipe book to see what you need.')+'</p>'+
     (T.delivered?'<div class="delivery">Groceries delivered</div>':'')+
     (short.length?'<ul class="shop">'+short.map(row).join('')+'</ul>':'')+
     (all?'<ul class="shop">'+rest.map(row).join('')+'</ul>':'<div class="actions"><button class="btn plain small" data-act="allShop">Show everything</button></div>')+
-    '<p class="note">Cash in your till: <b>'+money(S.cash)+'</b></p>'+
-    '<div class="actions"><button class="btn" data-act="checkout"'+(any?'':' disabled')+'>Pay and deliver</button><button class="btn primary" data-act="toBench">Go to the bench</button><button class="btn plain small" data-act="go" data-to="plan">Change my plan</button></div></section></div>';
+    '<p class="note">Every delivery costs <b>'+money(FEE)+'</b>, so order everything you need in one trip. Cash in your till: <b>'+money(S.cash)+'</b></p>'+
+    '<div class="actions"><button class="btn primary" data-act="checkout"'+(any?'':' disabled')+'>Pay and deliver</button></div></section></div>';
 },
-measure(){
-  const d=S.d;if(!T.sel)T.sel=d.jobs[0];if(T.level==null)T.level=0;
+bench(){
+  const d=S.d;
+  if(!d.plan)return '<section class="panel"><h2>Bench</h2>'+(d.trays?'<p class="lead">Your trays are full of cookie dough. Bake them in the oven.</p><div class="actions">'+goBtn('oven','Go to the oven')+'</div>':'<p class="lead">Decide how many batches to make before you measure.</p><div class="actions">'+goBtn('recipes','Go to the recipe book')+'</div>')+'</section>';
+  if(d.stage==='mix'){const done=d.mixed>=1;
+    return '<section class="panel"><h2>Mix the dough</h2><div class="mixwrap"><canvas id="mixCv" width="560" height="560" role="img" aria-label="Mixing bowl with your ingredients"></canvas><div class="mixside"><p class="lead">Stir in circles inside the bowl.</p><div class="bar" role="progressbar" aria-label="Mixed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(d.mixed*100)+'"><i id="mixBar" style="width:'+d.mixed*100+'%"></i></div>'+
+    '<div class="actions"><button class="btn hold" id="stirBtn" type="button">Hold to stir</button><button class="btn primary" id="scoopBtn" data-act="scoop"'+(done&&!d.trays?'':' disabled')+'>Scoop onto the trays</button></div>'+
+    (d.trays?'<p class="note">The trays are still full. Bake them first.</p>':'')+(d.mixed===0?'<div class="actions"><button class="btn plain small" data-act="unMix">Back to measuring</button></div>':'')+'</div></div></section>';}
+  if(!T.sel)T.sel=d.jobs[0];if(T.level==null)T.level=0;
   const it=byId[T.sel],have=S.stock[it.id];
   let tool='';
   if(it.tool==='cup'||it.tool==='scale'){
@@ -631,117 +762,117 @@ measure(){
   }
   const mine=d.jobs.map(id=>byId[id]).filter(i=>d.bowl[i.id]>0);
   const helped=ING.filter(i=>!d.jobs.includes(i.id)&&d.bowl[i.id]>0).map(i=>i.name.toLowerCase());
-  const ranOut=ING.filter(i=>!d.jobs.includes(i.id)&&(d.bowl[i.id]||0)<i.amt*d.batches-1e-9).map(i=>i.name.toLowerCase());
+  const ranOut=ING.filter(i=>!d.jobs.includes(i.id)&&(d.bowl[i.id]||0)<i.amt*d.plan.batches-1e-9).map(i=>i.name.toLowerCase());
   return '<div class="stack"><div class="picks" role="group" aria-label="Your ingredients to measure">'+d.jobs.map(id=>{const i=byId[id];return '<button type="button" class="pick'+(d.bowl[i.id]>0?' in':'')+'" data-act="pick" data-id="'+i.id+'" aria-pressed="'+(i.id===T.sel)+'"><b>'+i.name+'</b><span>'+(S.stock[i.id]<=0?'none left':amt(S.stock[i.id],i.unit)+' left')+'</span></button>';}).join('')+'</div>'+
    '<div class="cols kitchen">'+recipeCard()+
-   '<section class="panel"><h2>Measure the '+it.name.toLowerCase()+' for '+batchWord(d.batches)+'</h2>'+tool+(have<=0?'<p class="badc">You are out of '+it.name.toLowerCase()+'. Order more from the pantry.</p>':'')+'</section>'+
+   '<section class="panel"><h2>Measure the '+it.name.toLowerCase()+' for '+batchWord(d.plan.batches)+'</h2>'+tool+(have<=0?'<p class="badc">You are out of '+it.name.toLowerCase()+'. Order more from the pantry.</p>':'')+'</section>'+
    '<section class="panel"><h2>In the bowl</h2>'+(mine.length?'<ul class="bowl-list">'+mine.map(i=>'<li><span>'+i.name+'</span><span class="a">'+amt(d.bowl[i.id],i.unit)+'</span><button class="btn plain small" data-act="takeOut" data-id="'+i.id+'" aria-label="Take the '+i.name.toLowerCase()+' out">Take out</button></li>').join('')+'</ul>':'<p class="empty">Nothing from you yet.</p>')+
      (helped.length?'<p class="note"><span class="tag">Helper</span> Your helper already measured the '+list(helped)+'.</p>':'')+
      (ranOut.length?'<p class="badc">Your helper ran out of '+list(ranOut)+'.</p>':'')+
-     '<div class="actions"><button class="btn primary" data-act="toMix">Done measuring</button><button class="btn plain small" data-act="go" data-to="pantry">Pantry</button></div></section></div></div>';
+     '<div class="actions"><button class="btn primary" data-act="toMix">Done measuring</button></div></section></div></div>';
 },
-mix(){
-  const done=S.d.mixed>=1;
-  return '<section class="panel"><h2>Mix the dough</h2><div class="mixwrap"><canvas id="mixCv" width="560" height="560" role="img" aria-label="Mixing bowl with your ingredients"></canvas><div class="mixside"><p class="lead">Stir in circles inside the bowl.</p><div class="bar" role="progressbar" aria-label="Mixed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(S.d.mixed*100)+'"><i id="mixBar" style="width:'+S.d.mixed*100+'%"></i></div>'+
-    '<div class="actions"><button class="btn hold" id="stirBtn" type="button">Hold to stir</button><button class="btn primary" id="scoopBtn" data-act="go" data-to="bake"'+(done?'':' disabled')+'>Scoop onto the trays</button></div></div></div></section>';
-},
-bake(){
-  const d=S.d,o=d.oven,b=!!T.baking,n=d.batches*12,show=Math.min(n,12);
+oven(){
+  const d=S.d,o=d.oven,b=!!T.baking;
+  if(!d.trays)return '<section class="panel"><h2>Oven</h2><p class="lead">Nothing to bake yet. Mix some dough at the bench first.</p></section>';
+  const n=d.trays.batches*12,show=Math.min(n,12);
   let ck='';for(let i=0;i<show;i++)ck+='<circle class="oven-ck" cx="'+(92+(i%4)*46)+'" cy="'+(128+Math.floor(i/4)*36)+'" r="14" fill="'+RAW+'" stroke="#3A2319" stroke-width="2"/>';
   const oven='<svg viewBox="0 0 320 300" class="oven" aria-hidden="true"><rect x="10" y="10" width="300" height="280" rx="18" fill="#C9D3D6" stroke="#3A2319" stroke-width="4"/><rect x="30" y="26" width="260" height="44" rx="8" fill="#3A2319"/><text x="160" y="56" text-anchor="middle" fill="#FFD257" style="font:700 22px Courier Prime,monospace">'+o.temp+'°F   '+o.min+' min</text><rect x="40" y="90" width="240" height="150" rx="10" fill="'+(b?'#F2A65A':'#5A4A42')+'" stroke="#3A2319" stroke-width="4"/><rect x="56" y="216" width="208" height="8" fill="#8E9CA1"/>'+ck+'<rect x="60" y="254" width="200" height="14" rx="7" fill="#8E9CA1" stroke="#3A2319" stroke-width="3"/></svg>';
-  return '<div class="cols side">'+recipeCard()+'<section class="panel"><h2>'+(b?'Baking…':'Set the oven')+'</h2><p class="lead">'+n+' cookies are scooped and ready on '+d.batches+(d.batches===1?' tray':' trays')+'.</p><div class="toolrow">'+oven+
+  return '<div class="cols side">'+recipeCard()+'<section class="panel"><h2>'+(b?'Baking…':'Set the oven')+'</h2><p class="lead">'+n+' cookies are on '+d.trays.batches+(d.trays.batches===1?' tray':' trays')+'.</p><div class="toolrow">'+oven+
     '<div class="ovenside"><p class="big" id="ovenTime" aria-live="polite">'+(b?o.min+' min left':'Read the card, then set both.')+'</p>'+
     '<div class="dials"><div class="dial"><span class="lbl">Temperature</span>'+stepper('temp','Oven temperature',o.temp+'°F',b||o.temp<=300,b||o.temp>=450)+'</div><div class="dial"><span class="lbl">Timer</span>'+stepper('min','Timer minutes',o.min+' min',b||o.min<=6,b||o.min>=16)+'</div></div>'+
     '<div class="actions"><button class="btn primary" data-act="bake"'+(b?' disabled':'')+'>Bake</button></div></div></div></section></div>';
 },
-sell(){
-  const d=S.d,o=d.order,c=CUST[o.cust],s=d.sale,j=d.judge;
-  let taste='';
-  if(T.tasting){
-    taste=T.bites>=4?'<p class="lead">All gone. Just crumbs.</p>':'<button type="button" class="eat" id="eatBtn" data-act="bite" aria-label="Take a bite of the cookie">'+cookieSVG(j.color,T.bites,j.chipsN)+'</button><p class="note">Tap the cookie to take a bite.</p>';
-    if(T.bites>0)taste+='<p class="lead"><b>'+verdict(j)+'</b></p>';
-  }
-  const canEat=s.phase==='rack'&&d.cookies>0&&(!T.tasting||T.bites>=4);
-  const rack='<section class="panel"><h2>Cooling rack</h2><p class="lead"><b class="big">'+d.cookies+'</b> '+(d.cookies===1?'cookie':'cookies')+'</p><div class="ckgrid" style="--ck:'+j.color+'">'+'<i class="ck"></i>'.repeat(d.cookies)+'</div>'+taste+
-    (canEat?'<div class="actions"><button class="btn" data-act="eat">Eat one (leaves '+(d.cookies-1)+')</button></div>':'')+'</section>';
-  let right='';
-  if(s.phase==='rack'){
-    const n=Math.min(d.cookies,o.qty);
-    right='<section class="panel"><h2>Sell the cookies</h2>'+who('happy','Are my cookies ready? How much is one?')+
-      '<div class="dial"><span class="lbl">Price for one cookie</span>'+stepper('price','Price for one cookie',money(d.price),d.price<=25,d.price>=250)+'</div>'+
-      '<p class="note">Most bakeries charge $0.75 to $1.25. Great reviews let you charge more.</p>'+
-      '<div class="actions"><button class="btn primary" data-act="sellNow">Sell '+n+(n===1?' cookie':' cookies')+'</button></div></section>';
-  }else if(s.phase==='change'){
-    const pile=Object.entries(s.pile).filter(e=>e[1]>0).sort((a,b)=>b[0]-a[0]);
-    const say=(s.haggled?money(s.asked)+' is too much. I will pay <b>'+money(s.price)+'</b> each. ':'')+(s.n<o.qty?'I wanted '+o.qty+', but I’ll take '+s.n+'. ':'')+'Here you go.';
-    right='<section class="panel"><h2>Make change</h2>'+who(s.haggled||s.n<o.qty?'hmm':'happy',say)+
-      '<dl class="rows"><dt>'+s.n+' cookies × '+money(s.price)+'</dt><dd>'+money(s.due)+'</dd><dt>'+c.name+' pays with</dt><dd>'+billsText(s.handed)+'</dd></dl>'+
-      '<h3>Take the change from the till</h3><div class="till">'+MONEYBITS.map(m=>'<button type="button" class="cash '+m[2]+'" data-act="cash" data-c="'+m[0]+'" aria-label="Add '+m[1]+'">'+m[1]+'</button>').join('')+'</div>'+
-      '<h3>On the counter: <span id="pileSum">'+money(pileTotal())+'</span></h3><div class="pile">'+(pile.length?pile.map(e=>{const m=MONEYBITS.find(x=>x[0]==e[0]);return '<button type="button" data-act="uncash" data-c="'+e[0]+'" aria-label="Take back one '+m[1]+'">'+m[1]+' × '+e[1]+'</button>';}).join(''):'<span class="note">Nothing yet.</span>')+'</div>'+
-      '<div class="actions"><button class="btn primary" data-act="giveChange">Hand over the change</button></div></section>';
-  }else{
-    const r=d.review,mood=r.stars>=4?'happy':r.stars===3?'meh':'yuck';
-    right='<section class="panel"><h2>'+c.name+' takes a bite</h2>'+who(mood,r.first)+
-      '<aside class="slip" aria-label="Customer review"><h3>Review</h3>'+stars(r.stars)+'<p>'+r.lines.join(' ')+'</p><p>— '+c.name+'</p></aside>'+
-      '<p class="lead">Money from this sale: <b>'+money(d.kept)+'</b></p>'+
-      '<div class="actions"><button class="btn primary" data-act="go" data-to="books">Close up for the day</button></div></section>';
-  }
-  return '<div class="cols">'+rack+right+'</div>';
-},
 books(){
-  const d=S.d,o=d.order,j=d.judge,s=d.sale,done=d.till!==null,ok=d.till===S.cash,profit=S.cash-d.startCash;
-  const need=Math.ceil(o.qty/12);
+  const d=S.d,done=d.till!==null,ok=d.till===S.cash,profit=S.cash-d.startCash;
+  const served=d.sales.length,salesTotal=d.sales.reduce((a,x)=>a+x.kept,0),left=rackN();
+  const hits=d.bakes.reduce((a,b)=>a+b.hits,0),jobs=d.bakes.reduce((a,b)=>a+b.jobs,0),miss=[],ran=[];
+  d.bakes.forEach((b,i)=>{b.misses.forEach(m=>miss.push(' Bake '+(i+1)+', '+m.name.toLowerCase()+': needed '+m.need+', bowl had '+m.had+'.'));if(b.ranOut.length)ran.push(' In bake '+(i+1)+' your helper ran out of '+list(b.ranOut)+'.');});
+  const badOven=d.bakes.filter(b=>!b.ovenOK),chg=d.sales.filter(x=>x.changeDue>0),chgOK=chg.filter(x=>x.given===x.changeDue).length,shorted=d.sales.filter(x=>x.n<x.qty).length;
   const checks=[
-    [d.batches*12>=o.qty,'Baked enough cookies',batchWord(d.batches)+' × 12 = '+d.batches*12+' cookies for an order of '+o.qty+'.'+(d.batches>need?' That is '+(d.batches-need)*12+' more than you needed.':'')],
-    [j.misses.length===0,'Measured your ingredients',j.hits+' of '+d.jobs.length+' on target.'+j.misses.map(m=>' '+m.name+': needed '+m.need+', bowl had '+m.had+'.').join('')],
-    [j.ovenOK,'Set the oven','You baked at '+d.oven.temp+'°F for '+d.oven.min+' minutes. The card says 375°F for 10 minutes.'],
-    [s.changeDue===0||s.given===s.changeDue,'Made change',s.changeDue===0?'No change was needed.':'Change should be '+money(s.changeDue)+'. You handed over '+money(s.given)+'.'],
+    [d.lost===0,'Kept the line moving',served+' of '+d.total+' customers got cookies.'+(d.lost?' '+d.lost+' got tired of waiting and left.':'')],
+    [served>0&&shorted===0,'Baked enough cookies',!served?'No one got cookies today.':shorted?shorted+(shorted===1?' customer':' customers')+' got fewer cookies than they ordered.':'Every order was filled in '+d.bakes.length+(d.bakes.length===1?' bake.':' bakes.')+(left?' '+left+' cookies were left over.':'')],
   ];
-  if(d.trips)checks.splice(1,0,[d.groceryOK,'Added up the groceries',d.groceryOK?'Your grocery total was right.':'The grocer had to fix your total.']);
-  if(j.ranOut.length)checks.splice(1,0,[false,'Kept the pantry stocked','Your helper ran out of '+list(j.ranOut)+'.']);
+  if(d.bakes.length){
+    checks.push([hits===jobs&&!ran.length,'Measured your ingredients',hits+' of '+jobs+' on target.'+miss.slice(0,4).join('')+ran.join('')]);
+    checks.push([!badOven.length,'Set the oven',badOven.length?'You baked at '+badOven[0].temp+'°F for '+badOven[0].min+' minutes. The card says 375°F for 10 minutes.':'375°F for 10 minutes, as the card says.']);
+  }
+  if(chg.length)checks.push([chgOK===chg.length,'Made change',chgOK+' of '+chg.length+' right.']);
+  if(d.trips){
+    checks.push([d.trips===1,'Shopped in one trip',d.trips===1?'One delivery, one '+money(FEE)+' fee.':d.trips+' deliveries cost '+money(d.fees)+' in fees. One big order would have cost '+money(FEE)+'.']);
+    checks.push([d.groceryOK,'Added up the groceries',d.groceryOK?'Your totals were right.':'The grocer had to fix a total.']);
+  }
   if(done)checks.push([ok,'Counted the till',ok?'Your count matches the drawer.':'You counted '+money(d.till)+'. The drawer has '+money(S.cash)+'.']);
-  const ledger='<aside class="slip" aria-label="Today’s books"><h2>Day '+S.day+' books</h2><p>'+esc(S.bakery)+'</p><hr><dl class="rows"><dt>Cash this morning</dt><dd>'+money(d.startCash)+'</dd><dt>Groceries</dt><dd>− '+money(d.groceries)+'</dd><dt>Cookie sales</dt><dd>+ '+money(d.kept)+'</dd><dt class="total">Cash tonight</dt><dd class="total">'+(done?money(S.cash):'?')+'</dd>'+
+  const today=d.sales.map(x=>x.stars).concat(Array(d.lost).fill(1)),avg=today.length?Math.round(today.reduce((a,b)=>a+b,0)/today.length):0;
+  const ledger='<aside class="slip" aria-label="Today’s books"><h2>Day '+S.day+' books</h2><p>'+esc(S.bakery)+'</p><hr><dl class="rows"><dt>Cash this morning</dt><dd>'+money(d.startCash)+'</dd><dt>Groceries and delivery</dt><dd>− '+money(d.groceries)+'</dd><dt>Cookie sales</dt><dd>+ '+money(salesTotal)+'</dd><dt class="total">Cash tonight</dt><dd class="total">'+(done?money(S.cash):'?')+'</dd>'+
     (done?'<dt>'+(profit>=0?'Profit today':'Loss today')+'</dt><dd class="'+(profit>=0?'good':'badc')+'">'+money(Math.abs(profit))+'</dd>':'')+'</dl>'+
     (done?'<p class="note">Profit is money in minus money out.</p>':'')+'</aside>';
   return '<div class="cols">'+ledger+'<section class="panel"><h2>'+(done?'Today’s report card':'Count your till')+'</h2>'+
-    (done?'<ul class="checks">'+checks.map(c=>'<li><span class="mark '+(c[0]?'ok':'no')+'" aria-hidden="true">'+(c[0]?'✓':'✗')+'</span><div><b>'+c[1]+'</b><span class="sr">'+(c[0]?': right. ':': not right. ')+'</span><small>'+c[2]+'</small></div></li>').join('')+'</ul><p>Today’s review: '+stars(d.review.stars)+'</p>'+(d.cookies-s.n>0?'<p class="note">'+(d.cookies-s.n)+' cookies were left over.</p>':'')+'<div class="actions"><button class="btn primary" data-act="nextDay">Next customer</button></div>'
+    (done?'<ul class="checks">'+checks.map(c=>'<li><span class="mark '+(c[0]?'ok':'no')+'" aria-hidden="true">'+(c[0]?'✓':'✗')+'</span><div><b>'+c[1]+'</b><span class="sr">'+(c[0]?': right. ':': not right. ')+'</span><small>'+c[2]+'</small></div></li>').join('')+'</ul>'+(avg?'<p>Today’s reviews: '+stars(avg)+'</p>':'')+'<div class="actions"><button class="btn primary" data-act="nextDay">Open tomorrow</button></div>'
          :'<p class="lead">How much cash is in the till tonight?</p><div class="actions"><button class="btn primary" data-act="countTill">Count the till</button></div>')+'</section></div>';
 }
 };
 
 /* ---------- actions ---------- */
-function setStep(s){S.step=s;T={};render();window.scrollTo(0,0);}
-function shortList(){const d=S.d;return ING.filter(i=>S.stock[i.id]+(d.bowl[i.id]||0)<i.amt*d.batches-1e-9);}
-function emptyBowl(){const d=S.d;for(const id in d.bowl)S.stock[id]+=d.bowl[id];d.bowl={};}
-function helperFill(){
-  const d=S.d;
-  for(const i of ING){if(d.jobs.includes(i.id))continue;
-    const give=Math.min(S.stock[i.id],i.amt*d.batches-(d.bowl[i.id]||0));
-    if(give>1e-9){S.stock[i.id]-=give;d.bowl[i.id]=(d.bowl[i.id]||0)+give;}}
-}
 function finishSale(){
-  const d=S.d,s=d.sale,o=d.order,j=d.judge;
-  d.kept=s.n===0?0:s.handed-Math.max(s.given||0,s.changeDue);
-  S.cash+=d.kept;
+  const d=S.d,s=d.sale,c=cust(s.id);
+  let left=s.n,j=d.rack[0].judge,most=0;
+  while(left>0&&d.rack.length){const l=d.rack[0],t=Math.min(l.n,left);if(t>most){most=t;j=l.judge;}l.n-=t;left-=t;if(!l.n)d.rack.shift();}
+  s.kept=s.handed-Math.max(s.given||0,s.changeDue);S.cash+=s.kept;
   let st=j.stars;const lines=[];
   lines.push(['','Yikes.','Not great.','They were okay.','Really good cookies.','Best cookies I have had all year.'][j.stars]+(j.notes.length&&j.stars<5?' They were '+list(j.notes)+'.':''));
-  if(s.n<o.qty){st--;lines.push('I ordered '+o.qty+' and only got '+s.n+'.');}
+  if(s.n<c.qty){st--;lines.push('I ordered '+c.qty+' and only got '+s.n+'.');}
   if(s.haggled){st--;lines.push('The first price was too high.');}
   if(s.short){st--;lines.push('I had to ask for the rest of my change.');}
+  if(c.wait/d.patPick>.75){st--;lines.push('The wait was long.');}
   st=clamp(st,1,5);
-  d.review={stars:st,lines,first:s.n===0?'No cookies at all. I will have to go somewhere else.':j.stars>=4?'Mmm! These are wonderful.':j.stars===3?'Hmm. Not bad.':'Oh no. Blech!'};
-  s.phase='review';
+  s.review={stars:st,lines,first:j.stars>=4?'Mmm! These are wonderful.':j.stars===3?'Hmm. Not bad.':'Oh no. Blech!'};
+  s.phase='review';c.state='served';S.reviews.push(st);
+  d.sales.push({qty:c.qty,n:s.n,changeDue:s.changeDue,given:s.given||0,kept:s.kept,stars:st});
   if(st>=4)ding();else if(st<=2)buzz();
 }
 const A={
   sound(){sound=!sound;const b=$('#sndBtn');b.textContent=sound?'Sound on':'Sound off';b.setAttribute('aria-pressed',sound);},
+  pause(){S.paused=!S.paused;updateTop();},
   baker(ds){S.baker=+ds.n;pop();render();},
-  go(ds){if(ds.to==='plan')emptyBowl();setStep(ds.to);},
+  open(){const d=S.d;d.started=true;arrive();arrive();d.nextIn=d.gap;ding();render();},
+  goto(ds){
+    const d=S.d;if(S.at==='books'||S.at===ds.to)return;
+    if(T.baking){toast('Wait for the oven to finish.');return;}
+    if(!d.started){toast('Open the shop first.');return;}
+    if(d.sale){toast('Finish with your customer first.');return;}
+    S.at=ds.to;T={};if(ds.to==='bench'&&d.stage==='measure')helperFill();pop();render();
+  },
+  take(){
+    const c=line()[0];if(!c||waiting().length>=MAXT)return;
+    c.state='ordered';c.wait=0;c.no=S.nextNo++;const cu=CUST[c.c];
+    T.said={c:c.c,html:'I’m '+cu.name+'. I need <b>'+c.qty+' chocolate chip cookies</b> '+cu.why+'.'};ding();render();
+  },
+  serve(ds){
+    const d=S.d,c=cust(+ds.id),r=rackN();if(!c||c.state!=='ordered'||!r)return;
+    const w=wtp(d.rack[0].judge),s={id:c.id,pile:{}};
+    s.n=Math.min(r,c.qty);s.asked=d.price;s.haggled=d.price>w;s.price=s.haggled?w:d.price;
+    s.due=s.n*s.price;s.handed=handedFor(s.due);s.changeDue=s.handed-s.due;
+    d.sale=s;T.said=null;T.tasting=false;
+    if(s.changeDue===0){s.given=0;finishSale();}else{s.phase='change';ding();}
+    render();
+  },
+  cash(ds){const p=S.d.sale.pile;p[ds.c]=(p[ds.c]||0)+1;blip(700,.04,'triangle');render();},
+  uncash(ds){const p=S.d.sale.pile;p[ds.c]=Math.max(0,(p[ds.c]||0)-1);render();},
+  giveChange(){
+    const s=S.d.sale,g=pileTotal();s.given=g;s.short=g<s.changeDue;
+    if(s.short)toast(CUST[cust(s.id).c].name+': “I think I am owed '+money(s.changeDue)+'.”');
+    finishSale();render();
+  },
+  saleDone(){S.d.sale=null;render();},
+  eat(){const d=S.d,l=d.rack[0];if(!l)return;T.tj=l.judge;l.n--;if(!l.n)d.rack.shift();d.eaten++;T.tasting=true;T.bites=0;render();},
+  bite(){T.bites++;blip(240,.06,'square');render();const b=$('#eatBtn');if(b){b.classList.add('chomp');b.focus();}},
+  closeUp(){if(!dayOver())return;S.d.done=true;S.at='books';T={};render();window.scrollTo(0,0);},
   page(ds){S.d.page=clamp(+ds.p,0,BOOK.length-1);pop();render();},
-  useRecipe(){if(BOOK[S.d.page].id!=='ccc'){buzz();toast('The ticket says chocolate chip cookies. Keep looking.');return;}S.d.recipe='ccc';ding();setStep('plan');},
+  useRecipe(){if(BOOK[S.d.page].id!=='ccc'){buzz();toast('Customers are ordering chocolate chip cookies. Keep looking.');return;}S.d.recipe='ccc';ding();render();},
+  setPlan(){const d=S.d;if(d.stage==='mix')return;emptyBowl();d.plan={batches:d.planN};ding();render();},
   adj(ds){
     const d=S.d,dir=+ds.d,k=ds.k;
-    if(k==='batches')d.batches=clamp(d.batches+dir,1,6);
+    if(k==='planN')d.planN=clamp(d.planN+dir,1,8);
     else if(k==='temp')d.oven.temp=clamp(d.oven.temp+25*dir,300,450);
     else if(k==='min')d.oven.min=clamp(d.oven.min+dir,6,16);
     else if(k==='price')d.price=clamp(d.price+5*dir,25,250);
@@ -749,17 +880,11 @@ const A={
     pop();render();
   },
   allShop(){T.allShop=true;render();},
-  toBench(){
-    const short=shortList();
-    if(short.length&&S.step!=='pantry'){setStep('pantry');return;}
-    helperFill();setStep('measure');
-    if(short.length)toast('Still not enough '+list(short.map(i=>i.name.toLowerCase()))+'. The cookies may not turn out.');
-  },
   checkout(){
-    const d=S.d,lines=ING.filter(i=>d.cart[i.id]),correct=lines.reduce((a,i)=>a+i.price*d.cart[i.id],0);
+    const d=S.d,lines=ING.filter(i=>d.cart[i.id]),correct=lines.reduce((a,i)=>a+i.price*d.cart[i.id],0)+FEE;
     if(correct>S.cash){buzz();toast('That is more than the '+money(S.cash)+' in your till. Take something off the order.');return;}
-    askMoney('<b>Grocery order</b><br>'+lines.map(i=>d.cart[i.id]+' × '+money(i.price)+'&nbsp; '+i.name).join('<br>')+'<br><br>What is the total?',c=>{
-      d.trips++;if(c!==correct){d.groceryOK=false;toast('The grocer adds it up again: '+money(correct)+'.');}else ding();
+    askMoney('<b>Grocery order</b><br>'+lines.map(i=>d.cart[i.id]+' × '+money(i.price)+'&nbsp; '+i.name).join('<br>')+'<br>Delivery&nbsp; '+money(FEE)+'<br><br>What is the total?',c=>{
+      d.trips++;d.fees+=FEE;if(c!==correct){d.groceryOK=false;toast('The grocer adds it up again: '+money(correct)+'.');}else ding();
       S.cash-=correct;d.groceries+=correct;lines.forEach(i=>{S.stock[i.id]+=i.adds*d.cart[i.id];});d.cart={};T.delivered=true;render();truckGo();
     });
   },
@@ -771,50 +896,43 @@ const A={
   },
   dump(){
     const d=S.d,it=byId[T.sel],q=it.tool==='cup'?8:2;
-    let a=Math.min(Math.round(T.level*q)/q,S.stock[it.id]);
+    const a=Math.min(Math.round(T.level*q)/q,S.stock[it.id]);
     if(a<=0){toast(it.tool==='cup'?'The cup is empty. Hold the pour button first.':'The scale is empty. Hold the pour button first.');return;}
     S.stock[it.id]=Math.max(0,S.stock[it.id]-a);d.bowl[it.id]=(d.bowl[it.id]||0)+a;T.level=0;pop();render();
   },
   pourBack(){T.level=0;render();},
   takeOut(ds){const d=S.d;S.stock[ds.id]+=d.bowl[ds.id]||0;delete d.bowl[ds.id];render();},
-  toMix(){setStep('mix');},
+  toMix(){S.d.stage='mix';T={};render();},
+  unMix(){S.d.stage='measure';T={};render();},
+  scoop(){
+    const d=S.d;if(d.mixed<1||d.trays)return;
+    d.trays={batches:d.plan.batches,bowl:d.bowl,jobs:d.jobs};d.bowl={};d.plan=null;d.planN=1;d.stage='measure';d.mixed=0;
+    S.bakes++;d.jobs=JOBS[S.bakes%JOBS.length];S.at='oven';T={};pop();render();
+  },
   bake(){
-    if(T.baking)return;const d=S.d,total=d.oven.min;
+    const d=S.d;if(T.baking||!d.trays)return;const total=d.oven.min;
     const heat=(d.oven.temp-375)/25+(d.oven.min-10)*.6,fin=bakeColor(heat),t0=performance.now(),dur=total*320;
     T.baking=true;render();
-    const tick=()=>{
-      if(S.step!=='bake')return;
+    const step=()=>{
+      if(S.at!=='oven'||!T.baking)return;
       const p=Math.min(1,(performance.now()-t0)/dur),el=$('#ovenTime');
       if(el)el.textContent=Math.ceil(total*(1-p))+' min left';
       document.querySelectorAll('.oven-ck').forEach(c=>c.setAttribute('fill',lerpC(RAW,fin,p)));
-      if(p<1)requestAnimationFrame(tick);
-      else{d.baked={heat};d.cookies=12*d.batches;d.judge=judge(heat);d.sale={phase:'rack',pile:{}};ding();setStep('sell');}
+      if(p<1){requestAnimationFrame(step);return;}
+      const tr=d.trays,j=judge(heat,tr);
+      d.rack.push({n:12*tr.batches,judge:j});
+      d.bakes.push({batches:tr.batches,jobs:tr.jobs.length,hits:j.hits,misses:j.misses,ranOut:j.ranOut,ovenOK:j.ovenOK,temp:d.oven.temp,min:d.oven.min});
+      d.trays=null;T={};S.at='counter';ding();render();
     };
-    requestAnimationFrame(tick);
-  },
-  eat(){S.d.cookies--;S.d.eaten++;T.tasting=true;T.bites=0;render();},
-  bite(){T.bites++;blip(240,.06,'square');render();const b=$('#eatBtn');if(b){b.classList.add('chomp');b.focus();}},
-  sellNow(){
-    const d=S.d,s=d.sale,w=wtp();
-    s.n=Math.min(d.cookies,d.order.qty);s.asked=d.price;s.haggled=d.price>w;s.price=s.haggled?w:d.price;
-    s.due=s.n*s.price;s.handed=handedFor(s.due);s.changeDue=s.handed-s.due;s.pile={};
-    if(s.n===0||s.changeDue===0){s.given=0;finishSale();}else{s.phase='change';ding();}
-    render();
-  },
-  cash(ds){const p=S.d.sale.pile;p[ds.c]=(p[ds.c]||0)+1;blip(700,.04,'triangle');render();},
-  uncash(ds){const p=S.d.sale.pile;p[ds.c]=Math.max(0,(p[ds.c]||0)-1);render();},
-  giveChange(){
-    const s=S.d.sale,g=pileTotal();s.given=g;s.short=g<s.changeDue;
-    if(s.short)toast(CUST[S.d.order.cust].name+': “I think I am owed '+money(s.changeDue)+'.”');
-    finishSale();render();
+    requestAnimationFrame(step);
   },
   countTill(){
-    const d=S.d;
-    askMoney('<b>Count the till</b><br>This morning: '+money(d.startCash)+'<br>Groceries: − '+money(d.groceries)+'<br>Cookie sales: + '+money(d.kept)+'<br><br>How much cash is in the till tonight?',c=>{
+    const d=S.d,sales=d.sales.reduce((a,x)=>a+x.kept,0);
+    askMoney('<b>Count the till</b><br>This morning: '+money(d.startCash)+'<br>Groceries and delivery: − '+money(d.groceries)+'<br>Cookie sales: + '+money(sales)+'<br><br>How much cash is in the till tonight?',c=>{
       d.till=c;if(c===S.cash)ding();else buzz();render();
     });
   },
-  nextDay(){S.reviews.push(S.d.review.stars);S.day++;freshDay();setStep('order');},
+  nextDay(){S.day++;freshDay();S.at='counter';T={};render();window.scrollTo(0,0);},
   padKey(ds){padPress(ds.k);},
   padOk(){padPress('ok');}
 };
@@ -839,9 +957,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- things that move ---------- */
-const M={
-order(){const i=$('#bakeryName');if(i)i.addEventListener('input',()=>{S.bakery=i.value.trim()||'Little Batch Bakery';$('#shopName').textContent=S.bakery;setSign();});},
-measure(){
+function mountPour(){
   const btn=$('#pourBtn');if(!btn)return;
   const it=byId[T.sel],isCup=it.tool==='cup',cap=isCup?2:32,rate=isCup?.42:5;
   let on=false,last=0,t0=0;
@@ -864,11 +980,11 @@ measure(){
   btn.addEventListener('contextmenu',e=>e.preventDefault());
   btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){start(e);}});
   btn.addEventListener('keyup',stop);
-},
-mix(){
+}
+function mountMix(){
   const cv=$('#mixCv'),ctx=cv.getContext('2d'),W=560,cx=W/2,cy=W/2,R=236,d=S.d,parts=[];
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  ING.forEach(it=>{const have=d.bowl[it.id]||0;if(!have)return;const n=Math.max(1,Math.round(Math.min(3,have/(it.amt*d.batches))*it.pn));
+  ING.forEach(it=>{const have=d.bowl[it.id]||0;if(!have)return;const n=Math.max(1,Math.round(Math.min(3,have/(it.amt*d.plan.batches))*it.pn));
     for(let i=0;i<n;i++)parts.push({r:Math.sqrt(rnd())*R*.84,a:rnd()*6.283,s:it.ps*(.7+rnd()*.6),c:it.color,chip:it.id==='chips',k:.55+rnd()*.9});});
   let prog=d.mixed,om=0,lastA=null,spoon=null,held=false;
   const draw=()=>{
@@ -886,7 +1002,7 @@ mix(){
     if(Math.abs(om)>.0005){
       for(const p of parts){p.a+=om*p.k;p.r=clamp(p.r+Math.sin(p.a*3+p.k*9)*om*7,4,R*.86);}
       if(prog<1){prog=Math.min(1,prog+Math.abs(om)/(6.283*3.5));d.mixed=prog;$('#mixBar').style.width=prog*100+'%';$('.bar').setAttribute('aria-valuenow',Math.round(prog*100));
-        if(prog>=1){$('#scoopBtn').disabled=false;ding();toast('The dough is ready.');}}
+        if(prog>=1){$('#scoopBtn').disabled=!!d.trays;ding();toast('The dough is ready.');}}
     }
     draw();requestAnimationFrame(loop);
   };
@@ -901,33 +1017,65 @@ mix(){
   sb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')on(e);});
   requestAnimationFrame(loop);
 }
+const M={
+  counter(){const i=$('#bakeryName');if(i)i.addEventListener('input',()=>{S.bakery=i.value.trim()||'Little Batch Bakery';$('#shopName').textContent=S.bakery;setSign();});},
+  bench(){if($('#pourBtn'))mountPour();if($('#mixCv'))mountMix();}
 };
 
-/* ---------- render ---------- */
-function render(){
+/* ---------- render and clock ---------- */
+function updateTop(){
+  const d=S.d;
   $('#shopName').textContent=S.bakery;$('#stDay').textContent=S.day;$('#stCash').textContent=money(S.cash);
   const avg=repAvg();$('#stRep').textContent=avg===null?'None yet':avg.toFixed(1)+' ★';
-  const o=S.d.order,name=CUST[o.cust].name,early=S.step==='order'||S.step==='recipe'||S.step==='plan';
-  $('#strip').textContent=S.step==='order'?'Day '+S.day+'. '+name+' is at the counter.':'Order: '+o.qty+' chocolate chip cookies for '+name+(early?'':'. Plan: '+batchWord(S.d.batches));
-  $('#stage').innerHTML=V[S.step]();
-  if(M[S.step])M[S.step]();
-  updateScene();
+  const served=d.sales.length,togo=d.total-served-d.lost;
+  $('#strip').textContent=!d.started?'Day '+S.day+'. The shop is closed.':S.at==='books'?'Day '+S.day+' is done.':'Day '+S.day+': '+served+' served, '+d.lost+' left, '+togo+' to go';
+  $('#stNext').textContent=!d.started||S.at==='books'?'—':S.paused?'Paused':d.arrived>=d.total?'No more':line().length>=LINE_MAX?'Line is full':mmss(d.nextIn);
+  const pb=$('#pauseBtn');pb.textContent=S.paused?'Start clock':'Pause clock';pb.setAttribute('aria-pressed',!!S.paused);
+}
+function updateNav(){
+  const nav=$('#nav');nav.hidden=S.at==='books';if(nav.hidden)return;
+  const hint=suggest();
+  nav.innerHTML=ST.map(st=>'<button type="button" class="stn'+(st===hint?' hint':'')+'" data-act="goto" data-to="'+st+'"'+(st===S.at?' aria-current="true"':'')+'><b>'+STNAME[st]+'</b><span>'+navStatus(st)+'</span></button>').join('');
+}
+function render(){
+  updateTop();updateNav();
+  $('#stage').innerHTML=V[S.at]();
+  if(M[S.at])M[S.at]();
+  updateScene();updatePatience();
+}
+function tick(){
+  const d=S.d;if(!d.started||d.done||S.paused||T.pad||document.hidden)return;
+  const dt=.25;let changed=false;
+  if(d.arrived<d.total){
+    d.nextIn-=dt;
+    if(d.nextIn<=0){if(arrive()){d.nextIn=d.gap;changed=true;blip(990,.1);}else d.nextIn=0;}
+  }
+  for(const c of d.custs){
+    if(c.state!=='line'&&c.state!=='ordered')continue;
+    if(d.sale&&d.sale.id===c.id)continue;
+    c.wait+=dt;
+    if(c.wait>=(c.state==='line'?d.patLine:d.patPick)){c.state='left';d.lost++;S.reviews.push(1);toast(CUST[c.c].name+' got tired of waiting and left.');buzz();changed=true;}
+  }
+  if(changed){if(S.at==='counter'&&!T.baking)render();else{updateTop();updateNav();updateScene();updatePatience();}}
+  else{updateTop();updatePatience();
+    const h=suggest(),cur=document.querySelector('.stn.hint');if((cur?cur.dataset.to:null)!==h)updateNav();}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
-  const ds=b.dataset,key='[data-act="'+ds.act+'"]'+(ds.k?'[data-k="'+ds.k+'"]':'')+(ds.d?'[data-d="'+ds.d+'"]':'')+(ds.c?'[data-c="'+ds.c+'"]':'')+(ds.n?'[data-n="'+ds.n+'"]':'')+(ds.id?'[data-id="'+ds.id+'"]':'')+(ds.p?'[data-p="'+ds.p+'"]':'');
+  const ds=b.dataset,key='[data-act="'+ds.act+'"]'+(ds.k?'[data-k="'+ds.k+'"]':'')+(ds.d?'[data-d="'+ds.d+'"]':'')+(ds.c?'[data-c="'+ds.c+'"]':'')+(ds.n?'[data-n="'+ds.n+'"]':'')+(ds.id?'[data-id="'+ds.id+'"]':'')+(ds.p?'[data-p="'+ds.p+'"]':'')+(ds.to?'[data-to="'+ds.to+'"]':'');
   const fn=A[ds.act];if(!fn)return;
   fn(ds,b);
-  if(!b.isConnected&&!T.pad){const again=document.querySelector(key);if(again&&!again.disabled)again.focus({preventScroll:true});}
+  if(!b.isConnected&&!T.pad&&!b.classList.contains('hot')){const again=document.querySelector(key+':not(.hot)');if(again&&!again.disabled)again.focus({preventScroll:true});}
 });
 
 function start(data){
-  if(data&&data.S&&data.S.d&&data.S.d.jobs&&V[data.S.step]){S=data.S;if(S.baker==null)S.baker=0;if(S.step==='sell'&&!S.d.sale)S.step='bake';}else fresh();
+  if(data&&data.S&&data.S.v===3&&data.S.d&&V[data.S.at])S=data.S;else fresh();
   T={};buildScene();render();
 }
 try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
 else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+setInterval(tick,250);
 })();
 </script>
 </body>
